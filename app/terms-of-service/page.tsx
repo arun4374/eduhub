@@ -3,29 +3,93 @@ import Link from "next/link"
 import path from "path"
 import { getLastUpdatedDateForFile } from "@/lib/git"
 import {
-  AlertTriangle,
-  Copyright,
-  ExternalLink,
   FileText,
-  Gavel,
-  Landmark,
-  Mail,
+  GraduationCap,
+  ShieldAlert,
+  Calculator,
+  Copyright,
   MessageSquare,
-  User,
+  ExternalLink,
+  AlertTriangle,
+  Gavel,
   XCircle,
+  Landmark,
+  RefreshCw,
+  Mail,
+  Calendar,
 } from "lucide-react"
+
+// Explicit fallback date used only if git history isn't available (e.g. shallow CI clone).
+// Update this ONLY when you change the Terms of Service text below.
+const TERMS_LAST_UPDATED_FALLBACK = "2026-12-20T00:00:00+05:30"
 
 export const metadata: Metadata = {
   title: "Terms of Service | Arivon",
-  description: "Terms and Conditions for using the Arivon platform and its services, available at myarivon.in.",
+  description:
+    "Terms and Conditions for using Arivon (myarivon.in), including Anna University study materials, question papers, syllabus guides, and student calculators.",
   alternates: {
     canonical: "https://myarivon.in/terms-of-service",
   },
 }
 
+const sections = [
+  { id: "acceptance", title: "1. Acceptance of Terms" },
+  { id: "educational-scope", title: "2. Educational Scope" },
+  { id: "acceptable-use", title: "3. Acceptable Use" },
+  { id: "calculators-accuracy", title: "4. Calculators & Accuracy" },
+  { id: "intellectual-property", title: "5. Intellectual Property" },
+  { id: "user-content", title: "6. User Submissions" },
+  { id: "third-party-links", title: "7. External Links" },
+  { id: "disclaimers", title: "8. Disclaimers & Liability" },
+  { id: "indemnification", title: "9. Indemnification" },
+  { id: "termination", title: "10. Termination" },
+  { id: "governing-law", title: "11. Governing Law" },
+  { id: "policy-changes", title: "12. Changes to Terms" },
+  { id: "contact", title: "13. Contact Us" },
+]
+
+function SectionCard({
+  id,
+  icon: Icon,
+  title,
+  children,
+}: {
+  id: string
+  icon: React.ComponentType<{ className?: string }>
+  title: string
+  children: React.ReactNode
+}) {
+  return (
+    <section
+      id={id}
+      className="scroll-mt-24 p-6 sm:p-8 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618]"
+    >
+      <div className="flex items-center gap-3 mb-4">
+        <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 shrink-0">
+          <Icon className="h-5 w-5" />
+        </div>
+        <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-50 tracking-tight">
+          {title}
+        </h2>
+      </div>
+      <div className="prose prose-sm sm:prose-base dark:prose-invert max-w-none prose-p:text-gray-600 dark:prose-p:text-gray-400 prose-li:text-gray-600 dark:prose-li:text-gray-400 prose-strong:text-gray-900 dark:prose-strong:text-gray-100 prose-a:font-semibold prose-a:text-indigo-600 dark:prose-a:text-indigo-400 hover:prose-a:underline">
+        {children}
+      </div>
+    </section>
+  )
+}
+
 export default function TermsOfServicePage() {
-  const filePath = path.join(process.cwd(), "app", "terms-of-service", "page.tsx")
-  const lastUpdatedDate = getLastUpdatedDateForFile(filePath)
+  const filePath = path.join(
+    process.cwd(),
+    "app",
+    "terms-of-service",
+    "page.tsx"
+  )
+  const lastUpdatedDate = getLastUpdatedDateForFile(
+    filePath,
+    TERMS_LAST_UPDATED_FALLBACK
+  )
   const formattedDate = lastUpdatedDate.toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
@@ -33,192 +97,285 @@ export default function TermsOfServicePage() {
   })
 
   return (
-    <main className="bg-white dark:bg-black transition-colors duration-200">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        {/* Page Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+    <main className="relative min-h-[70vh] bg-white dark:bg-[#0F0F0F] transition-colors duration-200 overflow-hidden">
+      {/* Subtle top radial glow */}
+      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[48rem] rounded-full bg-gradient-to-tr from-indigo-500/10 via-violet-500/10 to-sky-500/5 dark:from-indigo-500/15 dark:via-violet-500/10 dark:to-sky-500/5 blur-3xl" />
+
+      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
+        {/* Centered Header */}
+        <div className="text-center max-w-2xl mx-auto space-y-4">
+          <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30">
+            Legal
+          </div>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-gray-50 tracking-tight">
             Terms of Service
           </h1>
-          <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
-            Last Updated: {formattedDate}
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+            The rules, guidelines, and disclaimers governing your use of Arivon
+            (myarivon.in) and its academic resources and tools.
           </p>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 text-xs font-medium text-gray-600 dark:text-gray-400">
+            <Calendar className="h-3.5 w-3.5 text-indigo-500" />
+            <span>
+              Last updated:{" "}
+              <strong className="font-semibold text-gray-900 dark:text-gray-100">
+                {formattedDate}
+              </strong>
+            </span>
+          </div>
         </div>
 
-        {/* Main Content */}
-        <div className="space-y-10">
-          <section>
-            <div className="flex items-start gap-3 mb-4">
-              <FileText className="h-6 w-6 text-indigo-500 shrink-0 mt-1" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-                1. General Scope and Agreement
-              </h2>
-            </div>
-            <div className="prose prose-lg dark:prose-invert max-w-none prose-a:font-semibold prose-a:text-indigo-600 dark:prose-a:text-indigo-400 hover:prose-a:text-indigo-500 dark:hover:prose-a:text-indigo-300 hover:prose-a:underline ml-9">
-              <p>
-                These Terms and Conditions ("T&C") govern the relationship between you ("user," "you") and Arivon ("we," "us," "our") while you interact with our services through our website <strong>myarivon.in</strong> and/or our application.
-              </p>
-              <p>
-                By navigating, accessing, or interacting with our website and/or application, you expressly agree to these T&C without reservation. If you do not agree to these terms, you must not use our services.
-              </p>
-              <p>
-                We reserve the right to modify or adapt these T&C at any time without prior notice. The updated T&C are applicable as soon as they are published on our platform. Your continued use of the service after such changes constitutes your acceptance of the new terms.
-              </p>
-              <p>
-                You are not permitted to use our services for any illegal or unauthorized purpose. You must not attempt to hack, alter, or disrupt the functions of our services, transmit viruses, or conduct any form of attack against our platform's integrity.
-              </p>
-            </div>
-          </section>
+        {/* Quick Contents */}
+        <nav
+          aria-label="Terms of service sections"
+          className="p-5 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-gray-50/70 dark:bg-[#141416]"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3 px-1">
+            Quick Navigation
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {sections.map((section) => (
+              <a
+                key={section.id}
+                href={`#${section.id}`}
+                className="px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 text-gray-700 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              >
+                {section.title}
+              </a>
+            ))}
+          </div>
+        </nav>
 
-          <section>
-            <div className="flex items-start gap-3 mb-4">
-              <Copyright className="h-6 w-6 text-indigo-500 shrink-0 mt-1" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-                2. Intellectual Property and Content
-              </h2>
-            </div>
-            <div className="prose prose-lg dark:prose-invert max-w-none prose-a:font-semibold prose-a:text-indigo-600 dark:prose-a:text-indigo-400 hover:prose-a:text-indigo-500 dark:hover:prose-a:text-indigo-300 hover:prose-a:underline ml-9">
-              <p>
-                The content provided on our services, whether free or paid, is intended for personal, non-commercial use only. All materials available on our services, including text, graphics, logos, and software, are protected by copyright and other intellectual property rights owned by Arivon or its licensors.
-              </p>
-              <p>
-                You are not allowed to reproduce, modify, copy, translate, sell, exploit, or transmit any content from our services without our express written permission. This includes our brand name, logo, and visual identity.
-              </p>
-            </div>
-          </section>
+        {/* Terms Sections */}
+        <div className="space-y-5">
+          <SectionCard
+            id="acceptance"
+            icon={FileText}
+            title="1. Acceptance of Terms"
+          >
+            <p>
+              These Terms of Service (&ldquo;Terms&rdquo;) govern your access to
+              and use of <strong>Arivon</strong> (&ldquo;we&rdquo;,
+              &ldquo;our&rdquo;, or &ldquo;us&rdquo;) via{" "}
+              <strong>myarivon.in</strong> and any official Arivon mobile
+              application.
+            </p>
+            <p>
+              By browsing or using any feature on Arivon, you agree to be bound
+              by these Terms and our{" "}
+              <Link href="/privacy-policy">Privacy Policy</Link>. If you do not
+              agree, please discontinue using the platform.
+            </p>
+          </SectionCard>
 
-          <section>
-            <div className="flex items-start gap-3 mb-4">
-              <User className="h-6 w-6 text-indigo-500 shrink-0 mt-1" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-                3. User Accounts and Registration
-              </h2>
-            </div>
-            <div className="prose prose-lg dark:prose-invert max-w-none prose-a:font-semibold prose-a:text-indigo-600 dark:prose-a:text-indigo-400 hover:prose-a:text-indigo-500 dark:hover:prose-a:text-indigo-300 hover:prose-a:underline ml-9">
-              <p>
-                Some parts of our service may require you to register for an account. Each registration is for a single user only. You are prohibited from sharing your account credentials with anyone else.
-              </p>
-              <p>
-                You are responsible for maintaining the confidentiality of your password and for all activities that occur under your account. You must notify us immediately at <a href="mailto:support@myarivon.in">support@myarivon.in</a> if you suspect any unauthorized use of your account.
-              </p>
-              <p>
-                We may cancel or suspend your access to our services if you share your credentials or violate these terms.
-              </p>
-            </div>
-          </section>
+          <SectionCard
+            id="educational-scope"
+            icon={GraduationCap}
+            title="2. Educational Scope & Non-Affiliation"
+          >
+            <p>
+              Arivon is an independent, student-focused educational resource hub
+              providing question papers, study notes, syllabus checklists,
+              articles, and academic calculators tailored for engineering
+              students.
+            </p>
+            <p>
+              Arivon is <strong>not officially affiliated with, endorsed by, or
+              sponsored by Anna University</strong> or any affiliated college.
+              For official exam schedules, regulations, circulars, and results,
+              always verify directly with official university portals.
+            </p>
+          </SectionCard>
 
-          <section>
-            <div className="flex items-start gap-3 mb-4">
-              <MessageSquare className="h-6 w-6 text-indigo-500 shrink-0 mt-1" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-                4. User-Generated Content
-              </h2>
-            </div>
-            <div className="prose prose-lg dark:prose-invert max-w-none prose-a:font-semibold prose-a:text-indigo-600 dark:prose-a:text-indigo-400 hover:prose-a:text-indigo-500 dark:hover:prose-a:text-indigo-300 hover:prose-a:underline ml-9">
-              <p>
-                If you upload, post, or submit any content (such as comments or questions) to our services, you represent that you have the necessary legal rights to do so.
-              </p>
-              <p>
-                You shall not publish any content that is abusive, obscene, illegal, defamatory, or constitutes fake news. You agree not to impersonate anyone or use our services to transmit malware or spam. Hate speech and discrimination are strictly prohibited.
-              </p>
-              <p>
-                We reserve the right to moderate, censor, modify, or delete any user-generated content or user account that violates these rules, without prior notice or compensation.
-              </p>
-            </div>
-          </section>
+          <SectionCard
+            id="acceptable-use"
+            icon={ShieldAlert}
+            title="3. Acceptable Use"
+          >
+            <p>
+              You agree to use Arivon strictly for lawful, personal, and
+              non-commercial educational purposes. You must not:
+            </p>
+            <ul>
+              <li>
+                Attempt to hack, disrupt, scrape excessively, bypass rate
+                limits, or interfere with servers, APIs, or security controls.
+              </li>
+              <li>
+                Upload malware, spam, or abusive files through the contact or
+                issue-reporting forms.
+              </li>
+              <li>
+                Bulk-copy, resell, or redistribute curated Arivon pages, branding,
+                or compiled datasets as your own commercial product without
+                written permission.
+              </li>
+              <li>
+                Misrepresent yourself or impersonate Arivon staff or faculty.
+              </li>
+            </ul>
+          </SectionCard>
 
-          <section>
-            <div className="flex items-start gap-3 mb-4">
-              <AlertTriangle className="h-6 w-6 text-indigo-500 shrink-0 mt-1" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-                5. Disclaimer of Warranties and Limitation of Liability
-              </h2>
-            </div>
-            <div className="prose prose-lg dark:prose-invert max-w-none prose-a:font-semibold prose-a:text-indigo-600 dark:prose-a:text-indigo-400 hover:prose-a:text-indigo-500 dark:hover:prose-a:text-indigo-300 hover:prose-a:underline ml-9">
-              <p>
-                Our services and all content are provided on an "as is" and "as available" basis. We do not guarantee that the information on our services will be accurate, complete, or error-free. You use our services at your own risk.
-              </p>
-              <p>
-                Arivon, its directors, employees, and affiliates will not be liable for any direct, indirect, incidental, punitive, or special damages of any kind, including loss of profits, revenue, or data, arising from your use of the service.
-              </p>
-              <p>
-                We do not guarantee that the use of our services will be uninterrupted, timely, or secure. We reserve the right to modify or remove services at any time without prior notice.
-              </p>
-            </div>
-          </section>
+          <SectionCard
+            id="calculators-accuracy"
+            icon={Calculator}
+            title="4. Calculators & Academic Accuracy"
+          >
+            <p>
+              Our GPA, CGPA, and Attendance calculators are provided as helpful
+              estimation tools based on commonly used Anna University grade
+              points and credit schemes.
+            </p>
+            <p>
+              Regulations, credit weights, and university policies can change
+              between batches and departments. Always cross-check final grades,
+              credits, and attendance eligibility with your college department
+              or official university mark sheets.
+            </p>
+          </SectionCard>
 
-          <section>
-            <div className="flex items-start gap-3 mb-4">
-              <ExternalLink className="h-6 w-6 text-indigo-500 shrink-0 mt-1" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-                6. Third-Party Links
-              </h2>
-            </div>
-            <div className="prose prose-lg dark:prose-invert max-w-none prose-a:font-semibold prose-a:text-indigo-600 dark:prose-a:text-indigo-400 hover:prose-a:text-indigo-500 dark:hover:prose-a:text-indigo-300 hover:prose-a:underline ml-9">
-              <p>
-                Our services may contain links to third-party websites that are not affiliated with us. We are not responsible for examining or evaluating the content or accuracy of these sites. We are not liable for any harm or damages related to your use of third-party websites.
-              </p>
-            </div>
-          </section>
+          <SectionCard
+            id="intellectual-property"
+            icon={Copyright}
+            title="5. Intellectual Property & Takedown Requests"
+          >
+            <p>
+              The Arivon brand name, logo, interface design, original articles,
+              and source code are owned by Arivon and protected by applicable
+              intellectual property laws.
+            </p>
+            <p>
+              Third-party academic materials (such as previous semester exam
+              papers or reference resources) remain the property of their
+              respective owners and are shared solely for educational reference.
+              If you are a copyright holder and believe any material should be
+              updated, credited, or removed, please contact us at{" "}
+              <a href="mailto:support@myarivon.in">support@myarivon.in</a> or
+              via <Link href="/report">/report</Link> and we will review it
+              promptly.
+            </p>
+          </SectionCard>
 
-          <section>
-            <div className="flex items-start gap-3 mb-4">
-              <Gavel className="h-6 w-6 text-indigo-500 shrink-0 mt-1" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-                7. Indemnification
-              </h2>
-            </div>
-            <div className="prose prose-lg dark:prose-invert max-w-none prose-a:font-semibold prose-a:text-indigo-600 dark:prose-a:text-indigo-400 hover:prose-a:text-indigo-500 dark:hover:prose-a:text-indigo-300 hover:prose-a:underline ml-9">
-              <p>
-                You agree to indemnify, defend, and hold harmless Arivon and our affiliates from any claim or demand, including reasonable attorneys’ fees, made by any third-party due to or arising out of your breach of these T&C or your violation of any law or the rights of a third-party.
-              </p>
-            </div>
-          </section>
+          <SectionCard
+            id="user-content"
+            icon={MessageSquare}
+            title="6. User Submissions & Moderation"
+          >
+            <p>
+              When you submit a comment, contact inquiry, bug report, or
+              optional attachment, you confirm that you have the right to share
+              that content and that it does not infringe third-party rights.
+            </p>
+            <p>
+              You may not submit content that is unlawful, defamatory, obscene,
+              harassing, misleading, or promotes academic dishonesty. We reserve
+              the right to moderate, edit, or remove any submission that
+              violates these Terms without prior notice.
+            </p>
+          </SectionCard>
 
-          <section>
-            <div className="flex items-start gap-3 mb-4">
-              <XCircle className="h-6 w-6 text-indigo-500 shrink-0 mt-1" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-                8. Termination
-              </h2>
-            </div>
-            <div className="prose prose-lg dark:prose-invert max-w-none prose-a:font-semibold prose-a:text-indigo-600 dark:prose-a:text-indigo-400 hover:prose-a:text-indigo-500 dark:hover:prose-a:text-indigo-300 hover:prose-a:underline ml-9">
-              <p>
-                These T&C are effective unless and until terminated by either you or us. You may terminate this agreement by notifying us that you no longer wish to use our services, or by ceasing to access our platform.
-              </p>
-              <p>
-                We may terminate this agreement at our sole discretion, at any time and without notice, if you fail to comply with any term or provision of these T&C.
-              </p>
-            </div>
-          </section>
+          <SectionCard
+            id="third-party-links"
+            icon={ExternalLink}
+            title="7. Third-Party Links & Services"
+          >
+            <p>
+              Arivon may include links to external websites, document hosts,
+              official circulars, or app stores not controlled by us. We do not
+              guarantee the accuracy, availability, or safety of third-party
+              websites and are not responsible for any damages resulting from
+              their use.
+            </p>
+          </SectionCard>
 
-          <section>
-            <div className="flex items-start gap-3 mb-4">
-              <Landmark className="h-6 w-6 text-indigo-500 shrink-0 mt-1" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-                9. Governing Law
-              </h2>
-            </div>
-            <div className="prose prose-lg dark:prose-invert max-w-none prose-a:font-semibold prose-a:text-indigo-600 dark:prose-a:text-indigo-400 hover:prose-a:text-indigo-500 dark:hover:prose-a:text-indigo-300 hover:prose-a:underline ml-9">
-              <p>
-                These T&Cs and any separate agreements whereby we provide you Services shall be governed by and construed in accordance with the laws of <strong>INDIA</strong>. Any disputes will be subject to the exclusive jurisdiction of the courts in that jurisdiction.
-              </p>
-            </div>
-          </section>
+          <SectionCard
+            id="disclaimers"
+            icon={AlertTriangle}
+            title="8. Disclaimers & Limitation of Liability"
+          >
+            <p>
+              Arivon and all study resources are provided on an{" "}
+              <strong>&ldquo;as is&rdquo; and &ldquo;as available&rdquo;</strong>{" "}
+              basis without warranties of any kind. We do not guarantee that
+              every file, syllabus unit, or page will be uninterrupted,
+              up-to-date, or error-free.
+            </p>
+            <p>
+              To the maximum extent permitted by law, Arivon and its
+              contributors shall not be liable for any direct, indirect,
+              incidental, or consequential damages (including academic outcomes,
+              missed deadlines, or loss of data) arising from your use of the
+              platform.
+            </p>
+          </SectionCard>
 
-          <section>
-            <div className="flex items-start gap-3 mb-4">
-              <Mail className="h-6 w-6 text-indigo-500 shrink-0 mt-1" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-                10. Contact Information
-              </h2>
-            </div>
-            <div className="prose prose-lg dark:prose-invert max-w-none prose-a:font-semibold prose-a:text-indigo-600 dark:prose-a:text-indigo-400 hover:prose-a:text-indigo-500 dark:hover:prose-a:text-indigo-300 hover:prose-a:underline ml-9">
-              <p>
-                If you have any questions regarding these Terms of Service, you can contact us directly at: <a href="mailto:support@myarivon.in">support@myarivon.in</a> or by visiting our <Link href="/contact">contact page</Link>.
-              </p>
-            </div>
-          </section>
+          <SectionCard
+            id="indemnification"
+            icon={Gavel}
+            title="9. Indemnification"
+          >
+            <p>
+              You agree to indemnify and hold harmless Arivon and its
+              contributors from any claims, liabilities, or expenses arising out
+              of your misuse of the platform, violation of these Terms, or
+              infringement of any third-party right.
+            </p>
+          </SectionCard>
+
+          <SectionCard id="termination" icon={XCircle} title="10. Termination">
+            <p>
+              You may stop using Arivon at any time. We reserve the right to
+              restrict, suspend, or block access to any part of the platform
+              (including rate-limiting or blocking abusive traffic) if these
+              Terms are violated, without prior notice.
+            </p>
+          </SectionCard>
+
+          <SectionCard
+            id="governing-law"
+            icon={Landmark}
+            title="11. Governing Law"
+          >
+            <p>
+              These Terms are governed by and construed in accordance with the
+              laws of <strong>India</strong>. Any disputes arising in connection
+              with Arivon shall be subject to the exclusive jurisdiction of the
+              competent courts in Tamil Nadu, India.
+            </p>
+          </SectionCard>
+
+          <SectionCard
+            id="policy-changes"
+            icon={RefreshCw}
+            title="12. Changes to These Terms"
+          >
+            <p>
+              We may revise these Terms as Arivon evolves. The{" "}
+              <strong>Last updated</strong> date at the top of this page
+              reflects <strong>only</strong> commits made directly to this Terms
+              of Service file in our repository &mdash; unrelated changes
+              elsewhere on the website do not alter this date.
+            </p>
+          </SectionCard>
+
+          <SectionCard id="contact" icon={Mail} title="13. Contact Us">
+            <p>
+              Questions about these Terms or a content takedown request? Reach
+              us through any of the options below:
+            </p>
+            <ul>
+              <li>
+                Email:{" "}
+                <a href="mailto:support@myarivon.in">support@myarivon.in</a>
+              </li>
+              <li>
+                Contact Form: <Link href="/contact">myarivon.in/contact</Link>
+              </li>
+              <li>
+                Report an Issue: <Link href="/report">myarivon.in/report</Link>
+              </li>
+            </ul>
+          </SectionCard>
         </div>
       </div>
     </main>
