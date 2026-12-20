@@ -1,10 +1,10 @@
 'use client'
 
 import React, { useState } from "react"
-import { Calculator, Plus, Trash2, RotateCcw, Award, CheckCircle2 } from "lucide-react"
+import Link from "next/link"
+import { Plus, Trash2, RotateCcw, Award, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Card } from "@/components/ui/card"
 
 interface SemesterRow {
   id: string
@@ -13,13 +13,15 @@ interface SemesterRow {
   credits: string
 }
 
+const inputClass =
+  "h-10 rounded-xl bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 focus-visible:border-indigo-500 dark:focus-visible:border-indigo-400 focus-visible:ring-indigo-500/20 text-sm"
+
 export default function CGPACalculatorPage() {
   const [rows, setRows] = useState<SemesterRow[]>([
     { id: "1", label: "Semester 1", gpa: "8.5", credits: "20" },
     { id: "2", label: "Semester 2", gpa: "8.0", credits: "22" },
   ])
 
- 
   let totalScore = 0
   let totalCredits = 0
 
@@ -27,47 +29,48 @@ export default function CGPACalculatorPage() {
     const gpaVal = parseFloat(row.gpa)
     const creditVal = parseFloat(row.credits)
 
-    if (!isNaN(gpaVal) && !isNaN(creditVal) && gpaVal >= 0 && gpaVal <= 10 && creditVal > 0) {
+    if (
+      !isNaN(gpaVal) &&
+      !isNaN(creditVal) &&
+      gpaVal >= 0 &&
+      gpaVal <= 10 &&
+      creditVal > 0
+    ) {
       totalScore += gpaVal * creditVal
       totalCredits += creditVal
     }
   })
 
-  const cgpa = totalCredits > 0 ? parseFloat((totalScore / totalCredits).toFixed(2)) : null
+  const cgpa = totalCredits > 0 ? totalScore / totalCredits : null
 
   const handleAddSemester = () => {
     const nextNum = rows.length + 1
-    const newRow: SemesterRow = {
-      id: Date.now().toString(),
-      label: `Semester ${nextNum}`,
-      gpa: "",
-      credits: "",
-    }
-    setRows([...rows, newRow])
+    setRows([
+      ...rows,
+      {
+        id: Date.now().toString(),
+        label: `Semester ${nextNum}`,
+        gpa: "",
+        credits: "",
+      },
+    ])
   }
 
   const handleRemoveSemester = (id: string) => {
-    if (rows.length === 1) return // Keep at least one row
-    const filtered = rows.filter((r) => r.id !== id)
-    // Re-index labels for neat design
-    const updated = filtered.map((r, idx) => ({
-      ...r,
-      label: `Semester ${idx + 1}`,
-    }))
+    if (rows.length === 1) return
+    const updated = rows
+      .filter((r) => r.id !== id)
+      .map((r, idx) => ({ ...r, label: `Semester ${idx + 1}` }))
     setRows(updated)
   }
 
-  const handleInputChange = (id: string, field: "gpa" | "credits", val: string) => {
-    // Only allow decimal formats
+  const handleInputChange = (
+    id: string,
+    field: "gpa" | "credits",
+    val: string
+  ) => {
     if (val !== "" && !/^\d*\.?\d*$/.test(val)) return
-
-    const updated = rows.map((r) => {
-      if (r.id === id) {
-        return { ...r, [field]: val }
-      }
-      return r
-    })
-    setRows(updated)
+    setRows(rows.map((r) => (r.id === id ? { ...r, [field]: val } : r)))
   }
 
   const handleReset = () => {
@@ -77,102 +80,169 @@ export default function CGPACalculatorPage() {
     ])
   }
 
-  // Determine Class tier text and styles
   const getClassification = (score: number) => {
-    if (score >= 9.0) return { text: "Outstanding (First Class with Exemplary)", color: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200" }
-    if (score >= 8.0) return { text: "Excellent (First Class with Distinction)", color: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200" }
-    if (score >= 7.0) return { text: "Good (First Class)", color: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200" }
-    if (score >= 6.0) return { text: "Average (Second Class)", color: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200" }
-    return { text: "Needs Improvement", color: "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border-red-200" }
+    if (score >= 9.0)
+      return {
+        text: "First Class with Exemplary",
+        color:
+          "text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 border-indigo-200/80 dark:border-indigo-500/30",
+      }
+    if (score >= 8.0)
+      return {
+        text: "First Class with Distinction",
+        color:
+          "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200/80 dark:border-emerald-500/30",
+      }
+    if (score >= 7.0)
+      return {
+        text: "First Class",
+        color:
+          "text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/15 border-sky-200/80 dark:border-sky-500/30",
+      }
+    if (score >= 6.0)
+      return {
+        text: "Second Class",
+        color:
+          "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 border-amber-200/80 dark:border-amber-500/30",
+      }
+    return {
+      text: "Needs Improvement",
+      color:
+        "text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-500/15 border-red-200/80 dark:border-red-500/30",
+    }
   }
 
   const classification = cgpa !== null ? getClassification(cgpa) : null
 
   return (
-    <div id="cgpa-calculator-view" className="py-12 bg-white dark:bg-[#0F0F0F] transition-colors duration-200">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        
-        {/* Title Header */}
-        <div className="mb-10 text-center select-none">
-          <div className="inline-flex p-2 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-xl mb-3">
-            <Calculator className="h-6 w-6" />
+    <main
+      id="cgpa-calculator-view"
+      className="relative min-h-[70vh] bg-white dark:bg-[#0F0F0F] transition-colors duration-200 overflow-hidden"
+    >
+      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[48rem] rounded-full bg-gradient-to-tr from-emerald-500/10 via-indigo-500/10 to-sky-500/5 dark:from-emerald-500/12 dark:via-indigo-500/12 dark:to-sky-500/5 blur-3xl" />
+
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
+        {/* Header + Tool Switcher */}
+        <div className="text-center max-w-2xl mx-auto space-y-4">
+          <div className="inline-flex p-1 rounded-full bg-gray-100 dark:bg-zinc-900 border border-gray-200/80 dark:border-zinc-800">
+            <Link
+              href="/tools/cgpa-calculator"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-50 shadow-sm"
+            >
+              CGPA
+            </Link>
+            <Link
+              href="/tools/gpa-calculator"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+            >
+              GPA
+            </Link>
+            <Link
+              href="/tools/attendance"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+            >
+              Attendance
+            </Link>
           </div>
-          <h1 className="text-3xl font-black text-[#111827] dark:text-[#F9FAFB] tracking-tight">Cumulative CGPA Calculator</h1>
-          <p className="text-xs md:text-sm text-[#6B7280] dark:text-[#9CA3AF] mt-1 text-center max-w-lg mx-auto leading-relaxed">
-            A weighted calculation tool tailored to Anna University standards. Enter your GPA and exact credits count per semester below to gauge your cumulative grade score.
+
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-gray-50 tracking-tight">
+            CGPA Calculator
+          </h1>
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+            Weighted cumulative GPA calculator tailored to Anna University
+            standards. Calculated privately in your browser.
           </p>
         </div>
 
-        {/* Dual Content Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          
-          {/* Left Semester Input Rows Cards */}
-          <div className="md:col-span-2 space-y-4">
-            <Card id="semester-input-card" className="border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] p-6">
-              <div className="flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#2A2A2A] pb-3 mb-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF]">Semesters Ledger</span>
-                <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF] font-mono">Row weightage (credits) count</span>
+        {/* Main Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left: Semesters Card */}
+          <div className="lg:col-span-8">
+            <div
+              id="semester-input-card"
+              className="p-5 sm:p-7 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] shadow-sm"
+            >
+              <div className="flex items-center justify-between pb-4 mb-4 border-b border-gray-100 dark:border-zinc-800/80">
+                <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                  Semesters
+                </span>
+                <span className="text-xs font-mono text-gray-400 dark:text-gray-500">
+                  {rows.length} {rows.length === 1 ? "row" : "rows"}
+                </span>
               </div>
-              
-              <div className="space-y-3">
+
+              {/* Column Labels (desktop) */}
+              <div className="hidden sm:grid grid-cols-12 gap-3 px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                <span className="col-span-4">Semester</span>
+                <span className="col-span-4">GPA (0–10)</span>
+                <span className="col-span-3">Credits</span>
+                <span className="col-span-1" />
+              </div>
+
+              <div className="space-y-2.5">
                 {rows.map((row) => (
                   <div
                     id={`row-semester-id-${row.id}`}
                     key={row.id}
-                    className="flex items-center gap-3 bg-[#F9FAFB] dark:bg-[#151515] p-3 rounded-lg border border-[#E5E7EB] dark:border-[#2A2A2A]/40 animate-in fade-in"
+                    className="grid grid-cols-12 items-center gap-2.5 sm:gap-3 bg-gray-50/70 dark:bg-zinc-900/50 p-3 rounded-2xl border border-gray-200/70 dark:border-zinc-800/70"
                   >
-                    {/* Labelling */}
-                    <span className="text-xs font-bold text-[#111827] dark:text-[#F9FAFB] w-20 sm:w-24 shrink-0">
+                    <span className="col-span-12 sm:col-span-4 text-sm font-semibold text-gray-900 dark:text-gray-100 px-1">
                       {row.label}
                     </span>
 
-                    {/* GPA input */}
-                    <div className="flex-1 min-w-[70px]">
+                    <div className="col-span-5 sm:col-span-4">
                       <Input
                         id={`input-row-gpa-${row.id}`}
                         type="text"
+                        inputMode="decimal"
                         placeholder="GPA (0-10)"
                         value={row.gpa}
-                        onChange={(e) => handleInputChange(row.id, "gpa", e.target.value)}
-                        className="h-9 text-xs sm:text-sm"
+                        onChange={(e) =>
+                          handleInputChange(row.id, "gpa", e.target.value)
+                        }
+                        className={inputClass}
                       />
                     </div>
 
-                    {/* Credits input */}
-                    <div className="flex-1 min-w-[70px]">
+                    <div className="col-span-5 sm:col-span-3">
                       <Input
                         id={`input-row-credits-${row.id}`}
                         type="text"
+                        inputMode="decimal"
                         placeholder="Credits"
                         value={row.credits}
-                        onChange={(e) => handleInputChange(row.id, "credits", e.target.value)}
-                        className="h-9 text-xs sm:text-sm"
+                        onChange={(e) =>
+                          handleInputChange(row.id, "credits", e.target.value)
+                        }
+                        className={inputClass}
                       />
                     </div>
 
-                    {/* Deletion button node */}
-                    <Button
-                      id={`delete-row-btn-${row.id}`}
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleRemoveSemester(row.id)}
-                      disabled={rows.length === 1}
-                      className="text-[#6B7280] hover:text-red-500 h-9 w-9 shrink-0"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <div className="col-span-2 sm:col-span-1 flex justify-end">
+                      <Button
+                        id={`delete-row-btn-${row.id}`}
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleRemoveSemester(row.id)}
+                        disabled={rows.length === 1}
+                        aria-label={`Remove ${row.label}`}
+                        className="h-9 w-9 rounded-xl text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 cursor-pointer"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>
 
-              {/* Functional Bottom controls */}
-              <div className="flex flex-wrap items-center justify-between gap-3 mt-6 pt-4 border-t border-[#E5E7EB] dark:border-[#2A2A2A]">
+              {/* Actions */}
+              <div className="flex flex-wrap items-center justify-between gap-3 mt-6 pt-5 border-t border-gray-100 dark:border-zinc-800/80">
                 <Button
                   id="add-semester-btn"
                   variant="outline"
                   size="sm"
                   onClick={handleAddSemester}
-                  className="text-xs flex items-center gap-1 cursor-pointer"
+                  className="h-9 px-4 rounded-xl border-gray-200 dark:border-zinc-700 text-xs font-semibold gap-1.5 cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
                   Add Semester
@@ -183,73 +253,94 @@ export default function CGPACalculatorPage() {
                   variant="ghost"
                   size="sm"
                   onClick={handleReset}
-                  className="text-xs hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 cursor-pointer"
+                  className="h-9 px-3 rounded-xl text-xs font-medium text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  Reset all
+                  Reset
                 </Button>
               </div>
-
-            </Card>
+            </div>
           </div>
 
-          {/* Right Live Sum Metrics Card */}
-          <div className="md:col-span-1">
-            <Card id="result-cgpa-card" className="sticky top-24 border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] p-6 text-center">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF]">Cumulative CGPA</span>
-              
-              <div className="my-6">
+          {/* Right: Live Result Card */}
+          <div className="lg:col-span-4">
+            <div
+              id="result-cgpa-card"
+              className="lg:sticky lg:top-24 p-6 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] shadow-sm text-center space-y-5"
+            >
+              <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                Cumulative CGPA
+              </span>
+
+              <div>
                 {cgpa !== null ? (
                   <div className="space-y-1">
-                    <span className="text-5xl font-black text-indigo-600 dark:text-indigo-400 tracking-tight block animate-in zoom-in-95 duration-150">
-                      {cgpa}
+                    <span className="text-5xl font-black text-indigo-600 dark:text-indigo-400 tracking-tight tabular-nums block">
+                      {cgpa.toFixed(2)}
                     </span>
-                    <span className="text-[10px] text-[#6B7280] dark:text-[#9CA3AF] uppercase tracking-widest font-bold">
-                      Grade points summation
+                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                      {totalCredits} total credits
                     </span>
                   </div>
                 ) : (
-                  <div className="py-2.5">
-                    <span className="text-xl font-bold text-[#6B7280] dark:text-[#9CA3AF] block">
+                  <div className="py-3">
+                    <span className="text-3xl font-bold text-gray-400 dark:text-gray-600 block">
                       --
                     </span>
-                    <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF] block mt-1">
-                      Enter GPA & credits values to start
+                    <span className="text-xs text-gray-500 dark:text-gray-400 block mt-1">
+                      Enter GPA &amp; credits to calculate
                     </span>
                   </div>
                 )}
               </div>
 
-              {/* Classification area */}
               {cgpa !== null && classification && (
-                <div id="cgpa-ranking-box" className={`p-4 border rounded-xl flex flex-col items-center justify-center text-center ${classification.color} animate-in fade-in slide-in-from-bottom-2 duration-300`}>
-                  <Award className="h-5 w-5 mb-1.5" />
-                  <span className="text-xs font-bold">{classification.text}</span>
+                <div
+                  id="cgpa-ranking-box"
+                  className={`px-4 py-3 border rounded-2xl inline-flex items-center justify-center gap-2 w-full text-xs font-semibold ${classification.color}`}
+                >
+                  <Award className="h-4 w-4 shrink-0" />
+                  <span>{classification.text}</span>
                 </div>
               )}
 
-              {/* Footer Audit Checklist */}
-              <div className="mt-6 border-t border-[#E5E7EB] dark:border-[#2A2A2A] pt-4 text-left select-none text-[11px] text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed">
-                <span className="font-bold flex items-center gap-1 text-[#111827] dark:text-[#F9FAFB] mb-1">
-                  <CheckCircle2 className="h-3 w-3 text-indigo-500" />
-                  Classification Criteria:
-                </span>
-                <ul className="space-y-0.5 list-disc list-inside">
-                  <li>{"CGPA >= 9.0 : First Class Exemplary"}</li>
-                  <li>{"CGPA 8.0 - 8.9 : First Class Distinction"}</li>
-                  <li>{"CGPA 7.0 - 7.9 : First Class honors"}</li>
-                  <li>{"Below 6.0 : Needs Improvement"}</li>
-                </ul>
+              <div className="pt-4 border-t border-gray-100 dark:border-zinc-800/80 text-left text-xs text-gray-500 dark:text-gray-400 space-y-1.5">
+                <p className="font-semibold flex items-center gap-1.5 text-gray-900 dark:text-gray-100 mb-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-indigo-500" />
+                  Classification Criteria
+                </p>
+                <div className="flex justify-between">
+                  <span>9.0 – 10.0</span>
+                  <span className="font-medium text-gray-700 dark:text-gray-300">
+                    Exemplary
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>8.0 – 8.99</span>
+                  <span className="font-medium text-gray-700 dark:text-gray-300">
+                    Distinction
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>7.0 – 7.99</span>
+                  <span className="font-medium text-gray-700 dark:text-gray-300">
+                    First Class
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>6.0 – 6.99</span>
+                  <span className="font-medium text-gray-700 dark:text-gray-300">
+                    Second Class
+                  </span>
+                </div>
               </div>
-
-            </Card>
+            </div>
           </div>
-
         </div>
-
       </div>
-    </div>
+    </main>
   )
 }
+
 export const dynamic = "force-dynamic"
 export const dynamicParams = true

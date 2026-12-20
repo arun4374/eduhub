@@ -1,35 +1,56 @@
 'use client'
 
 import React, { useState } from "react"
-import { CalendarDays, CheckCircle, AlertTriangle, XCircle, Sparkles } from "lucide-react"
-import { Card } from "@/components/ui/card"
+import Link from "next/link"
+import {
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+
+const inputClass =
+  "h-11 rounded-xl bg-gray-50/70 dark:bg-zinc-900/70 border-gray-200 dark:border-zinc-800 focus-visible:border-indigo-500 dark:focus-visible:border-indigo-400 focus-visible:ring-indigo-500/20 text-sm"
 
 export default function AttendancePage() {
   const [conducted, setConducted] = useState("45")
   const [attended, setAttended] = useState("38")
 
-  // Derive computations on render instead of inside useEffect
-  const totalVal = parseInt(conducted)
-  const attendVal = parseInt(attended)
+  const totalVal = parseInt(conducted, 10)
+  const attendVal = parseInt(attended, 10)
+
+  const hasInvalidRange =
+    !isNaN(totalVal) &&
+    !isNaN(attendVal) &&
+    totalVal > 0 &&
+    attendVal > totalVal
 
   let percentage: number | null = null
   let status: "safe" | "warning" | "shortage" | null = null
   let consecutiveRequired = 0
   let skippable = 0
 
-  if (!isNaN(totalVal) && !isNaN(attendVal) && totalVal > 0 && attendVal >= 0 && attendVal <= totalVal) {
-    // Percentage
+  if (
+    !isNaN(totalVal) &&
+    !isNaN(attendVal) &&
+    totalVal > 0 &&
+    attendVal >= 0 &&
+    attendVal <= totalVal
+  ) {
     percentage = parseFloat(((attendVal / totalVal) * 100).toFixed(1))
 
-    // Status & predictors
     if (percentage >= 75) {
       status = "safe"
       skippable = Math.max(0, Math.floor(attendVal / 0.75 - totalVal))
     } else {
       status = percentage >= 65 ? "warning" : "shortage"
-      consecutiveRequired = Math.max(0, Math.ceil((0.75 * totalVal - attendVal) / 0.25))
+      consecutiveRequired = Math.max(
+        0,
+        Math.ceil((0.75 * totalVal - attendVal) / 0.25)
+      )
     }
   }
 
@@ -38,63 +59,100 @@ export default function AttendancePage() {
     setAttended("")
   }
 
-  // Get color codes mapping
   const getStatusStyle = () => {
-    if (status === "safe") return {
-      card: "bg-emerald-500/5 dark:bg-emerald-500/10 border-emerald-500/30",
-      pill: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200/50",
-      text: "text-emerald-600 dark:text-emerald-400",
-      infoIcon: <CheckCircle className="h-5 w-5 text-emerald-500" />
+    if (status === "safe") {
+      return {
+        text: "text-emerald-600 dark:text-emerald-400",
+        bar: "bg-emerald-500",
+        pill: "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
+        hint: "bg-emerald-50/70 dark:bg-emerald-500/10 border-emerald-200/70 dark:border-emerald-500/25 text-emerald-800 dark:text-emerald-300",
+        label: "Safe — 75% requirement met",
+        icon: <CheckCircle2 className="h-4 w-4 shrink-0" />,
+      }
     }
-    if (status === "warning") return {
-      card: "bg-amber-500/5 dark:bg-amber-500/10 border-amber-500/30",
-      pill: "bg-amber-100 text-[#78350F] dark:bg-amber-955/40 dark:text-amber-400 border-amber-200/50",
-      text: "text-amber-600 dark:text-amber-450",
-      infoIcon: <AlertTriangle className="h-5 w-5 text-amber-500" />
+    if (status === "warning") {
+      return {
+        text: "text-amber-600 dark:text-amber-400",
+        bar: "bg-amber-500",
+        pill: "bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
+        hint: "bg-amber-50/70 dark:bg-amber-500/10 border-amber-200/70 dark:border-amber-500/25 text-amber-800 dark:text-amber-300",
+        label: "Borderline — below 75%",
+        icon: <AlertTriangle className="h-4 w-4 shrink-0" />,
+      }
     }
-    if (status === "shortage") return {
-      card: "bg-red-500/5 dark:bg-red-500/10 border-red-500/30",
-      pill: "bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-400 border-red-200/50",
-      text: "text-red-600 dark:text-red-400",
-      infoIcon: <XCircle className="h-5 w-5 text-red-500" />
+    if (status === "shortage") {
+      return {
+        text: "text-red-600 dark:text-red-400",
+        bar: "bg-red-500",
+        pill: "bg-red-50 text-red-700 border-red-200/80 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30",
+        hint: "bg-red-50/70 dark:bg-red-500/10 border-red-200/70 dark:border-red-500/25 text-red-800 dark:text-red-300",
+        label: "Shortage — below 65%",
+        icon: <XCircle className="h-4 w-4 shrink-0" />,
+      }
     }
-    return {
-      card: "border-[#E5E7EB] dark:border-[#2A2A2A] bg-white",
-      pill: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
-      text: "text-gray-500",
-      infoIcon: <AlertTriangle className="h-5 w-5 text-gray-500" />
-    }
+    return null
   }
 
-  const moodStyles = getStatusStyle()
+  const mood = getStatusStyle()
 
   return (
-    <div id="attendance-calculator-view" className="py-12 bg-white dark:bg-[#0F0F0F] transition-colors duration-200 flex flex-col justify-center items-center min-h-[70vh]">
-      <div className="w-full max-w-md px-4">
-        
-        {/* Title details */}
-        <div className="mb-8 text-center select-none">
-          <div className="inline-flex p-2 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-xl mb-3">
-            <CalendarDays className="h-6 w-6" />
+    <main
+      id="attendance-calculator-view"
+      className="relative min-h-[70vh] bg-white dark:bg-[#0F0F0F] transition-colors duration-200 overflow-hidden"
+    >
+      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[48rem] rounded-full bg-gradient-to-tr from-rose-500/10 via-indigo-500/10 to-sky-500/5 dark:from-rose-500/12 dark:via-indigo-500/12 dark:to-sky-500/5 blur-3xl" />
+
+      <div className="relative z-10 max-w-xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
+        {/* Header + Tool Switcher */}
+        <div className="text-center space-y-4">
+          <div className="inline-flex p-1 rounded-full bg-gray-100 dark:bg-zinc-900 border border-gray-200/80 dark:border-zinc-800">
+            <Link
+              href="/tools/cgpa-calculator"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+            >
+              CGPA
+            </Link>
+            <Link
+              href="/tools/gpa-calculator"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+            >
+              GPA
+            </Link>
+            <Link
+              href="/tools/attendance"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-50 shadow-sm"
+            >
+              Attendance
+            </Link>
           </div>
-          <h1 className="text-3xl font-black text-[#111827] dark:text-[#F9FAFB] tracking-tight">Attendance Calculator</h1>
-          <p className="text-xs md:text-sm text-[#6B7280] dark:text-[#9CA3AF] mt-1 text-center">
-            Monitor if you meet the 75% minimum attendance requirement mandated by Anna University regulations.
+
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-gray-50 tracking-tight">
+            Attendance Tracker
+          </h1>
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+            Check if you meet the 75% minimum attendance requirement under Anna
+            University regulations.
           </p>
         </div>
 
-        {/* Core calculation card */}
-        <Card id="attendance-primary-card" className={`border p-6 transition-all duration-300 ${moodStyles.card} bg-white dark:bg-[#1A1A1A]`}>
-          <div className="space-y-4">
-            
-            {/* Input conducted classes */}
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="conducted-input" className="text-xs font-bold text-[#111827] dark:text-[#F9FAFB]">
-                Total Classes Conducted <span className="text-red-500">*</span>
+        {/* Main Card */}
+        <div
+          id="attendance-primary-card"
+          className="p-6 sm:p-8 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] shadow-sm space-y-6"
+        >
+          {/* Inputs */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="conducted-input"
+                className="text-sm font-medium text-gray-800 dark:text-gray-200 block"
+              >
+                Classes Conducted
               </label>
               <Input
                 id="conducted-input"
                 type="text"
+                inputMode="numeric"
                 placeholder="e.g. 50"
                 value={conducted}
                 onChange={(e) => {
@@ -102,18 +160,21 @@ export default function AttendancePage() {
                     setConducted(e.target.value)
                   }
                 }}
-                className="h-10 text-sm bg-white dark:bg-transparent"
+                className={inputClass}
               />
             </div>
 
-            {/* Input attended classes */}
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="attended-input" className="text-xs font-bold text-[#111827] dark:text-[#F9FAFB]">
-                Classes Attended <span className="text-red-500">*</span>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="attended-input"
+                className="text-sm font-medium text-gray-800 dark:text-gray-200 block"
+              >
+                Classes Attended
               </label>
               <Input
                 id="attended-input"
                 type="text"
+                inputMode="numeric"
                 placeholder="e.g. 40"
                 value={attended}
                 onChange={(e) => {
@@ -121,74 +182,109 @@ export default function AttendancePage() {
                     setAttended(e.target.value)
                   }
                 }}
-                className="h-10 text-sm bg-white dark:bg-transparent"
+                className={inputClass}
               />
             </div>
-
           </div>
 
-          {/* Large Live percentage stats panel */}
-          {percentage !== null && (
-            <div className="mt-8 pt-6 border-t border-dashed border-[#E5E7EB] dark:border-[#2A2A2A] flex flex-col items-center">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF]">Your Attendance</span>
-              
-              <div className="my-2.5 flex items-baseline gap-1 animate-in zoom-in-95 duration-150">
-                <span className={`text-5xl font-black ${moodStyles.text} tracking-tight`}>
-                  {percentage}%
-                </span>
-              </div>
-
-              {/* Status pill description */}
-              <div className={`mt-2 text-xs font-bold border px-3 py-1.5 rounded-full flex items-center gap-1.5 select-none ${moodStyles.pill}`}>
-                {moodStyles.infoIcon}
-                <span>
-                  {status === "safe" && "Attendance Standard Met"}
-                  {status === "warning" && "Borderline - Watch Out"}
-                  {status === "shortage" && "Condonation Bracket / Shortage"}
-                </span>
-              </div>
-
-              {/* Dynamic predictive analytics description block */}
-              <div id="analytics-predictions" className="mt-6 w-full p-4 bg-white/50 dark:bg-black/15 rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2A2A2A] text-xs text-justify leading-relaxed">
-                {status === "safe" ? (
-                  <div className="text-emerald-700 dark:text-emerald-400 flex items-start gap-2">
-                    <Sparkles className="h-4 w-4 shrink-0 mt-0.5" />
-                    <span>
-                      You have met the required 75% standard. You can safely <strong>skip up to {skippable} more {skippable === 1 ? "class" : "classes"}</strong> and still maintain the necessary 75% baseline.
-                    </span>
-                  </div>
-                ) : (
-                  <div className="text-red-700 dark:text-red-400 flex items-start gap-2">
-                    <Sparkles className="h-4 w-4 shrink-0 mt-0.5 text-red-500" />
-                    <span>
-                      Your current score is below the 75% criteria. You must <strong>attend the next {consecutiveRequired} consecutive classes</strong> to bring your overall status back up to 75%.
-                    </span>
-                  </div>
-                )}
-              </div>
-
+          {hasInvalidRange && (
+            <div className="flex items-center gap-2 text-xs font-medium text-red-600 dark:text-red-400 bg-red-50/70 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-xl px-3.5 py-2.5">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>Attended classes cannot exceed conducted classes.</span>
             </div>
           )}
 
-          {/* Reset button controller */}
+          {/* Live Results */}
+          {percentage !== null && mood && (
+            <div className="pt-6 border-t border-gray-100 dark:border-zinc-800/80 space-y-5">
+              <div className="text-center space-y-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                  Current Attendance
+                </span>
+                <div
+                  className={`text-5xl font-black tracking-tight tabular-nums ${mood.text}`}
+                >
+                  {percentage}%
+                </div>
+                <div
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${mood.pill}`}
+                >
+                  {mood.icon}
+                  <span>{mood.label}</span>
+                </div>
+              </div>
+
+              {/* Progress Bar with 75% Marker */}
+              <div className="space-y-1.5">
+                <div className="relative h-3 w-full rounded-full bg-gray-100 dark:bg-zinc-800 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${mood.bar}`}
+                    style={{ width: `${Math.min(percentage, 100)}%` }}
+                  />
+                  {/* 75% Threshold Marker */}
+                  <div
+                    className="absolute top-0 bottom-0 w-0.5 bg-gray-900/50 dark:bg-white/60"
+                    style={{ left: "75%" }}
+                    title="75% minimum requirement"
+                  />
+                </div>
+                <div className="flex justify-between text-[11px] font-mono text-gray-400 dark:text-gray-500">
+                  <span>0%</span>
+                  <span className="pl-[36%] text-gray-600 dark:text-gray-300 font-semibold">
+                    75% min
+                  </span>
+                  <span>100%</span>
+                </div>
+              </div>
+
+              {/* Prediction Callout */}
+              <div
+                id="analytics-predictions"
+                className={`p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed flex items-start gap-2.5 ${mood.hint}`}
+              >
+                <Sparkles className="h-4 w-4 shrink-0 mt-0.5" />
+                {status === "safe" ? (
+                  <span>
+                    You can safely skip up to{" "}
+                    <strong>
+                      {skippable} {skippable === 1 ? "class" : "classes"}
+                    </strong>{" "}
+                    and stay at or above 75%.
+                  </span>
+                ) : (
+                  <span>
+                    Attend the next{" "}
+                    <strong>
+                      {consecutiveRequired} consecutive{" "}
+                      {consecutiveRequired === 1 ? "class" : "classes"}
+                    </strong>{" "}
+                    to get back to 75%.
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Reset */}
           {(conducted || attended) && (
-            <div className="mt-6 flex justify-center">
+            <div className="flex justify-center pt-1">
               <Button
                 id="reset-attendance-btn"
                 variant="ghost"
                 size="sm"
                 onClick={handleReset}
-                className="text-xs text-[#6B7280] flex items-center gap-1 hover:bg-slate-50 dark:hover:bg-slate-800"
+                className="h-9 px-3 rounded-xl text-xs font-medium text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 gap-1.5 cursor-pointer"
               >
-                Clear Inputs
+                <RotateCcw className="h-3.5 w-3.5" />
+                Clear inputs
               </Button>
             </div>
           )}
-
-        </Card>
+        </div>
       </div>
-    </div>
+    </main>
   )
 }
+
 export const dynamic = "force-dynamic"
 export const dynamicParams = true
