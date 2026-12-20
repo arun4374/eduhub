@@ -1,5 +1,4 @@
 import React from "react"
-import { NotificationMarquee } from "@/components/shared/NotificationMarquee"
 import { HeroSection } from "@/components/home/HeroSection"
 import { DepartmentGrid } from "@/components/home/DepartmentGrid"
 import { RecentQPSection } from "@/components/home/RecentQPSection"

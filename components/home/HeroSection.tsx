@@ -12,12 +12,11 @@ import {
   Calculator,
   Wrench,
   CalendarCheck,
-  GraduationCap,
+  Newspaper,
 } from "lucide-react"
 import { motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { DEPARTMENTS } from "@/config/departments"
 
 const quickSubjectCodes = ["CS3401", "EC3452", "MA3303", "DBMS"]
 
@@ -54,7 +53,7 @@ export function HeroSection() {
       {/* Top radial indigo glow */}
       <div className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 h-[28rem] w-[52rem] rounded-full bg-gradient-to-tr from-indigo-500/15 via-violet-500/10 to-sky-500/10 dark:from-indigo-500/20 dark:via-violet-500/15 dark:to-sky-500/10 blur-3xl" />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Centered Header & Search */}
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto">
           <motion.h1
@@ -203,10 +202,10 @@ export function HeroSection() {
             </div>
           </Link>
 
-          {/* Card: All Tools */}
+          {/* Card: GPA Calculator */}
           <Link
-            href="/tools"
-            id="bento-tools"
+            href="/tools/gpa-calculator"
+            id="bento-gpa-calc"
             className="group flex flex-col justify-between p-6 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] hover:border-indigo-300 dark:hover:border-indigo-500/50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/30 transition-all duration-300"
           >
             <div className="flex items-start justify-between">
@@ -217,10 +216,10 @@ export function HeroSection() {
             </div>
             <div className="mt-6">
               <h2 className="text-lg font-bold text-gray-900 dark:text-gray-50">
-                Student Tools
+                GPA Calc
               </h2>
               <p className="mt-1.5 text-sm text-gray-600 dark:text-gray-400">
-                Explore GPA, CGPA, and utility calculators built for exams.
+                Compute your single-semester GPA with subject credits and grades.
               </p>
             </div>
           </Link>
@@ -247,40 +246,29 @@ export function HeroSection() {
             </div>
           </Link>
 
-          {/* Wide Card: Branch Shortcuts */}
-          <div
-            id="bento-branch-shortcuts"
-            className="sm:col-span-2 flex flex-col justify-between p-6 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-gray-50/80 dark:bg-[#161618]"
+          {/* Wide Card: Articles & Circulars */}
+          <Link
+            href="/articles"
+            id="bento-articles"
+            className="group sm:col-span-2 flex flex-col justify-between p-6 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-gray-50/80 dark:bg-[#161618] hover:border-indigo-300 dark:hover:border-indigo-500/50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/30 transition-all duration-300"
           >
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-violet-50 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400">
-                  <GraduationCap className="h-6 w-6" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-bold text-gray-900 dark:text-gray-50">
-                    Jump to your branch
-                  </h2>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Direct access to notes, syllabus, and question papers
-                  </p>
-                </div>
+            <div className="flex items-start justify-between gap-4">
+              <div className="p-3 rounded-2xl bg-violet-50 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400">
+                <Newspaper className="h-6 w-6" />
               </div>
+              <ArrowUpRight className="h-5 w-5 text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-2">
-              {DEPARTMENTS.map((dept) => (
-                <Link
-                  key={dept.slug}
-                  href={`/department/${dept.slug}`}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-white dark:bg-zinc-900 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-zinc-700/80 hover:border-indigo-400 dark:hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/30 transition-colors"
-                >
-                  {dept.shortName}
-                  <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
-                </Link>
-              ))}
+            <div className="mt-6">
+              <h2 className="text-lg font-bold text-gray-900 dark:text-gray-50">
+                Articles &amp; Circulars
+              </h2>
+              <p className="mt-1.5 text-sm text-gray-600 dark:text-gray-400 max-w-md">
+                Stay updated with exam guides, study strategies, and official Anna
+                University announcements.
+              </p>
             </div>
-          </div>
+          </Link>
         </motion.div>
       </div>
     </section>
