@@ -275,46 +275,64 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
             </div>
 
             {/* Sidebar */}
-            <aside className="lg:col-span-1">
-              <div className="sticky top-24 space-y-6">
-                <div className="rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] p-6">
-                  <div className="flex items-center gap-2 pb-4 mb-4 border-b border-gray-100 dark:border-zinc-800/80">
-                    <Flame className="h-4 w-4 text-amber-500" />
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-                      Trending now
-                    </h3>
-                  </div>
-                  <ol className="space-y-4">
-                    {trending.map((article, i) => (
-                      <li key={article._id}>
-                        <Link
-                          href={`/articles/${article.slug}`}
-                          className="group flex gap-3 items-start"
-                        >
-                          <span className="shrink-0 w-5 text-base font-extrabold text-gray-300 dark:text-zinc-700 group-hover:text-indigo-500 transition-colors tabular-nums">
-                            {i + 1}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug">
-                              {article.title}
-                            </p>
-                            <p className="mt-1 inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-                              <Eye className="h-3 w-3" />
-                              {formatViews(article.views)} views
-                            </p>
-                          </div>
-                        </Link>
-                      </li>
-                    ))}
-                  </ol>
+            <aside className="lg:col-span-1 flex flex-col gap-6">
+              <div className="rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] p-6">
+                <div className="flex items-center gap-2 pb-4 mb-4 border-b border-gray-100 dark:border-zinc-800/80">
+                  <Flame className="h-4 w-4 text-amber-500" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                    Trending now
+                  </h3>
                 </div>
+                <ol className="space-y-4">
+                  {trending.map((article, i) => (
+                    <li key={article._id}>
+                      <Link
+                        href={`/articles/${article.slug}`}
+                        className="group flex gap-3 items-start"
+                      >
+                        <span className="shrink-0 w-5 text-base font-extrabold text-gray-300 dark:text-zinc-700 group-hover:text-indigo-500 transition-colors tabular-nums">
+                          {i + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug">
+                            {article.title}
+                          </p>
+                          <p className="mt-1 inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                            <Eye className="h-3 w-3" />
+                            {formatViews(article.views)} views
+                          </p>
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </div>
 
-                {/* Optional Sidebar Ad Slot */}
+              {/* Stacked Sidebar Ad Slots (fills sidebar down to the end of the feed) */}
+              <AdSlot
+                slot={process.env.NEXT_PUBLIC_AD_SLOT_ARTICLES_SIDEBAR}
+                variant="rectangle"
+              />
+              {rest.length >= 2 && (
                 <AdSlot
-                  slot={process.env.NEXT_PUBLIC_AD_SLOT_ARTICLES_SIDEBAR}
+                  slot={
+                    process.env.NEXT_PUBLIC_AD_SLOT_ARTICLES_SIDEBAR_2 ||
+                    process.env.NEXT_PUBLIC_AD_SLOT_ARTICLES_SIDEBAR
+                  }
                   variant="rectangle"
                 />
-              </div>
+              )}
+              {rest.length >= 5 && (
+                <div className="lg:sticky lg:top-24">
+                  <AdSlot
+                    slot={
+                      process.env.NEXT_PUBLIC_AD_SLOT_ARTICLES_SIDEBAR_3 ||
+                      process.env.NEXT_PUBLIC_AD_SLOT_ARTICLES_SIDEBAR
+                    }
+                    variant="rectangle"
+                  />
+                </div>
+              )}
             </aside>
           </div>
         )}
