@@ -52,7 +52,7 @@ Solving previous year question papers is one of the most effective study techniq
 ## Conclusion
 Consistent effort and a smart study plan are your best tools for acing university exams. Start early, stay organized, and take care of your health. Good luck!
     `,
-    coverImage: "/public/assets/articles/exam.jpeg",
+    coverImage: "/assets/articles/exam.jpeg",
     views: 4820,
     author: {
       name: "Arivon Team",
@@ -134,7 +134,7 @@ Apps like Notion, Evernote, or OneNote offer powerful features for organizing no
 ## Conclusion
 Experiment with different methods to find what works best for you. The goal is to create notes that are not just a record, but a tool for learning.
     `,
-    coverImage: "/public/assets/articles/notes-taken.jpeg",
+    coverImage: "/assets/articles/notes-taken.jpeg",
     views: 6215,
     author: {
       name: "Arivon Team",
@@ -213,7 +213,7 @@ So a CGPA of 8.2 equals 82%. Don't use the CBSE-style "×9.5" formula — it isn
 ## Conclusion
 Once you understand that GPA and CGPA are just credit-weighted averages, the math becomes simple. Keep a semester-wise tracker in a spreadsheet — it'll save you the guesswork every time results are released, and you'll know your standing before the official marksheet even shows it.
     `,
-    coverImage: "/public/assets/articles/cgpa.webp",
+    coverImage: "/assets/articles/cgpa.webp",
     views: 8940,
     author: {
       name: "Arivon Team",
@@ -310,7 +310,7 @@ Group study works only if it's structured: assign topics, explain to each other 
 ## Conclusion
 Marks in Anna University exams reward preparation that's aligned with the actual exam pattern — internal consistency, understanding weightage, and disciplined answer writing matter as much as raw study hours. Small, consistent habits across the semester beat last-week cramming every time.
     `,
-    coverImage: "/public/assets/articles/score-marks.jpg",
+    coverImage: "/assets/articles/score-marks.jpg",
     views: 7654,
     author: {
       name: "Arivon Team",
@@ -359,7 +359,7 @@ Anna University does allow inter-college transfers, but only under specific cond
 ## Conclusion
 A college transfer within Anna University is possible, but it's a process with real bureaucratic steps — not a quick campus switch. Start early, get both Principals on board, keep attending your current college until the order is issued, and route your application through the correct authority (DOTE for affiliated colleges, Centre for Student Affairs for constituent campuses like CEG/ACT/MIT).
     `,
-    coverImage: "/public/assets/articles/anna_university.avif",
+    coverImage: "/assets/articles/anna_university.avif",
     views: 5320,
     author: {
       name: "Arivon Team",

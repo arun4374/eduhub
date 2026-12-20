@@ -150,71 +150,80 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
 
               {/* Feed list */}
               <div className="space-y-3.5">
-                {rest.map((article) => (
-                  <Link
-                    key={article._id}
-                    href={`/articles/${article.slug}`}
-                    className="group block"
-                  >
-                    <article className="flex gap-4 sm:gap-5 p-4 sm:p-5 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] hover:border-indigo-300 dark:hover:border-indigo-500/50 hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/30 hover:-translate-y-0.5 transition-all duration-200">
-                      <div className="relative shrink-0 h-24 w-24 sm:h-28 sm:w-28 rounded-xl overflow-hidden bg-gray-100 dark:bg-zinc-900">
-                        {article.coverImage ? (
-                          <img
-                            src={article.coverImage}
-                            alt={article.title}
-                            className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div
-                            className={`h-full w-full bg-gradient-to-br ${placeholderGradient(
-                              article.title
-                            )} flex items-center justify-center`}
-                          >
-                            <span className="text-white/90 text-2xl font-bold">
-                              {article.title.charAt(0)}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="min-w-0 flex-1 flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-center gap-x-2 text-xs text-gray-500 dark:text-gray-400 mb-1.5">
-                            <span>
-                              {format(new Date(article.publishedAt), "MMM d, yyyy")}
-                            </span>
-                            <span className="text-gray-300 dark:text-zinc-700">
-                              •
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                              <Eye className="h-3 w-3" />
-                              {formatViews(article.views)}
-                            </span>
-                          </div>
-                          <h3 className="text-base sm:text-lg font-bold tracking-tight text-gray-900 dark:text-gray-50 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2">
-                            {article.title}
-                          </h3>
-                          <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400 line-clamp-1 sm:line-clamp-2">
-                            {article.excerpt}
-                          </p>
+                {rest.map((article, index) => (
+                  <div key={article._id} className="space-y-3.5">
+                    <Link
+                      href={`/articles/${article.slug}`}
+                      className="group block"
+                    >
+                      <article className="flex gap-4 sm:gap-5 p-4 sm:p-5 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] hover:border-indigo-300 dark:hover:border-indigo-500/50 hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/30 hover:-translate-y-0.5 transition-all duration-200">
+                        <div className="relative shrink-0 h-24 w-24 sm:h-28 sm:w-28 rounded-xl overflow-hidden bg-gray-100 dark:bg-zinc-900">
+                          {article.coverImage ? (
+                            <img
+                              src={article.coverImage}
+                              alt={article.title}
+                              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div
+                              className={`h-full w-full bg-gradient-to-br ${placeholderGradient(
+                                article.title
+                              )} flex items-center justify-center`}
+                            >
+                              <span className="text-white/90 text-2xl font-bold">
+                                {article.title.charAt(0)}
+                              </span>
+                            </div>
+                          )}
                         </div>
 
-                        {article.tags.length > 0 && (
-                          <div className="mt-2.5 flex flex-wrap gap-1.5">
-                            {article.tags.slice(0, 2).map((tag) => (
-                              <span
-                                key={tag}
-                                className="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-400 text-[11px] font-medium"
-                              >
-                                {tag}
+                        <div className="min-w-0 flex-1 flex flex-col justify-between">
+                          <div>
+                            <div className="flex items-center gap-x-2 text-xs text-gray-500 dark:text-gray-400 mb-1.5">
+                              <span>
+                                {format(new Date(article.publishedAt), "MMM d, yyyy")}
                               </span>
-                            ))}
+                              <span className="text-gray-300 dark:text-zinc-700">
+                                •
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <Eye className="h-3 w-3" />
+                                {formatViews(article.views)}
+                              </span>
+                            </div>
+                            <h3 className="text-base sm:text-lg font-bold tracking-tight text-gray-900 dark:text-gray-50 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2">
+                              {article.title}
+                            </h3>
+                            <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400 line-clamp-1 sm:line-clamp-2">
+                              {article.excerpt}
+                            </p>
                           </div>
-                        )}
-                      </div>
-                    </article>
-                  </Link>
+
+                          {article.tags.length > 0 && (
+                            <div className="mt-2.5 flex flex-wrap gap-1.5">
+                              {article.tags.slice(0, 2).map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-400 text-[11px] font-medium"
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </article>
+                    </Link>
+
+                    {/* Optional In-Feed Ad Card after the 3rd article */}
+                    {index === 2 && (
+                      <AdSlot
+                        slot={process.env.NEXT_PUBLIC_AD_SLOT_ARTICLES_INFEED}
+                        variant="in-article"
+                      />
+                    )}
+                  </div>
                 ))}
               </div>
 
