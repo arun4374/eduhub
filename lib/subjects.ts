@@ -136,3 +136,33 @@ export const getDocumentsForSubject = unstable_cache(
   ["documents_for_subject"],
   { revalidate: 300 } // Revalidate every 5 minutes — same cadence as getQuestionPapers
 )
+
+// Counts real subjects per department directly from MongoDB using a single
+// lightweight aggregation query (case-insensitive via $toUpper).
+const _getSubjectCountsByDepartment = async (): Promise<Record<string, number>> => {
+  await dbConnect()
+
+  const rows: { _id: string | null; count: number }[] = await SubjectModel.aggregate([
+    {
+      $group: {
+        _id: { $toUpper: "$department" },
+        count: { $sum: 1 },
+      },
+    },
+  ])
+
+  const counts: Record<string, number> = {}
+  for (const row of rows) {
+    if (row._id) {
+      counts[row._id] = row.count
+    }
+  }
+  return counts
+}
+
+export const getSubjectCountsByDepartment: () => Promise<Record<string, number>> =
+  unstable_cache(
+    _getSubjectCountsByDepartment,
+    ["subject_counts_by_department"],
+    { revalidate: 3600 } // Revalidate every hour
+  )

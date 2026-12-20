@@ -3,7 +3,8 @@ import Link from "next/link"
 import Image from "next/image"
 import type { Metadata } from "next"
 import { DEPARTMENTS, type DepartmentConfig } from "@/config/departments"
-import { MOCK_SUBJECTS } from "@/data/mock-subjects"
+import { getSubjectCountsByDepartment } from "@/lib/subjects"
+import { getQuestionPaperCountsByDepartment } from "@/lib/documents"
 import {
   Laptop,
   Cpu,
@@ -12,6 +13,7 @@ import {
   Building,
   ArrowUpRight,
   GraduationCap,
+  FileText,
   type LucideProps,
 } from "lucide-react"
 
@@ -32,9 +34,23 @@ const iconMap: Record<
   Building,
 }
 
-export default function DepartmentsPage() {
+export default async function DepartmentsPage() {
+  let subjectCounts: Record<string, number> = {}
+  let qpCounts: Record<string, number> = {}
+
+  try {
+    ;[subjectCounts, qpCounts] = await Promise.all([
+      getSubjectCountsByDepartment(),
+      getQuestionPaperCountsByDepartment(),
+    ])
+  } catch (error) {
+    console.error("Failed to fetch department counts:", error)
+  }
+
   const getSubjectCount = (shortName: string) =>
-    MOCK_SUBJECTS.filter((s) => s.department === shortName).length
+    subjectCounts[shortName.toUpperCase()] ?? 0
+  const getQPCount = (shortName: string) =>
+    qpCounts[shortName.toUpperCase()] ?? 0
 
   return (
     <main
@@ -67,6 +83,7 @@ export default function DepartmentsPage() {
           {DEPARTMENTS.map((dept) => {
             const Icon = iconMap[dept.iconName] || Laptop
             const subjectCount = getSubjectCount(dept.shortName)
+            const qpCount = getQPCount(dept.shortName)
 
             return (
               <Link
@@ -94,11 +111,17 @@ export default function DepartmentsPage() {
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide bg-white/90 dark:bg-zinc-900/85 backdrop-blur-md text-gray-900 dark:text-gray-100">
                       {dept.shortName}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-black/55 backdrop-blur-md text-white">
-                      <GraduationCap className="h-3 w-3" />
-                      {subjectCount}{" "}
-                      {subjectCount === 1 ? "Subject" : "Subjects"}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-black/55 backdrop-blur-md text-white">
+                        <GraduationCap className="h-3 w-3" />
+                        {subjectCount}{" "}
+                        {subjectCount === 1 ? "Subject" : "Subjects"}
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-black/55 backdrop-blur-md text-white">
+                        <FileText className="h-3 w-3" />
+                        {qpCount} {qpCount === 1 ? "QP" : "QPs"}
+                      </span>
+                    </div>
                   </div>
                 </div>
 

@@ -221,3 +221,68 @@ export const searchQuestionPapers = _searchQuestionPapers
 export function looksLikeSubjectCode(query: string): boolean {
   return /^[A-Za-z]{2,4}\d{4}$/.test(query.trim())
 }
+
+// Counts real question papers per department directly from MongoDB.
+const _getQuestionPaperCountsByDepartment = async (): Promise<Record<string, number>> => {
+  await dbConnect()
+
+  const rows: { _id: string | null; count: number }[] = await DocumentModel.aggregate([
+    { $match: { type: "question_paper" } },
+    {
+      $group: {
+        _id: { $toUpper: "$department" },
+        count: { $sum: 1 },
+      },
+    },
+  ])
+
+  const counts: Record<string, number> = {}
+  for (const row of rows) {
+    if (row._id) {
+      counts[row._id] = row.count
+    }
+  }
+  return counts
+}
+
+export const getQuestionPaperCountsByDepartment: () => Promise<Record<string, number>> =
+  unstable_cache(
+    _getQuestionPaperCountsByDepartment,
+    ["qp_counts_by_department"],
+    { revalidate: 300 }
+  )
+
+// Fetches the newest unique-by-subject question papers from MongoDB for the homepage.
+const _getRecentQuestionPapers = async (
+  limit = 5
+): Promise<(Document & { code?: string; slug?: string })[]> => {
+  await dbConnect()
+
+  const docs = await DocumentModel.find({ type: "question_paper" })
+    .sort({ createdAt: -1 })
+    .limit(limit * 4)
+    .lean()
+
+  const unique: any[] = []
+  const seen = new Set<string>()
+
+  for (const doc of docs as any[]) {
+    const key = String(doc.subjectId || doc.code || doc._id)
+    if (!seen.has(key)) {
+      unique.push(doc)
+      seen.add(key)
+    }
+    if (unique.length >= limit) break
+  }
+
+  return JSON.parse(JSON.stringify(unique)) as (Document & {
+    code?: string
+    slug?: string
+  })[]
+}
+
+export const getRecentQuestionPapers = unstable_cache(
+  _getRecentQuestionPapers,
+  ["recent_question_papers"],
+  { revalidate: 300 }
+)
