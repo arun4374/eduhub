@@ -1,79 +1,106 @@
 import React from "react"
 import Link from "next/link"
-import { Calculator, BookOpen, CalendarDays, ArrowRight } from "lucide-react"
+import {
+  Calculator,
+  BookOpen,
+  CalendarCheck,
+  ArrowUpRight,
+} from "lucide-react"
+
+const tools = [
+  {
+    id: "cgpa",
+    name: "CGPA Calculator",
+    description:
+      "Combine multiple semesters to compute your cumulative CGPA using Anna University standards.",
+    icon: Calculator,
+    href: "/tools/cgpa-calculator",
+    iconClassName:
+      "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+  },
+  {
+    id: "gpa",
+    name: "GPA Calculator",
+    description:
+      "Enter subject grades (O, A+, A, etc.) and credit weights for an instant semester GPA.",
+    icon: BookOpen,
+    href: "/tools/gpa-calculator",
+    iconClassName:
+      "bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400",
+  },
+  {
+    id: "attendance",
+    name: "Attendance Calculator",
+    description:
+      "Track your attendance percentage and see how many classes you can skip or need for 75%.",
+    icon: CalendarCheck,
+    href: "/tools/attendance",
+    iconClassName:
+      "bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400",
+  },
+]
 
 export function ToolsSection() {
-  const tools = [
-    {
-      id: "cgpa",
-      name: "CGPA Calculator",
-      description: "Combine multiple semesters grade points to calculate your cumulative CGPA dynamically according to Anna University standards.",
-      icon: <Calculator className="h-6 w-6" />,
-      href: "/tools/cgpa-calculator",
-    },
-    {
-      id: "gpa",
-      name: "GPA Calculator",
-      description: "Input individual subject grades (O, A+, A, etc.) and credit weights to calculate your exact current semester GPA instantly.",
-      icon: <BookOpen className="h-6 w-6" />,
-      href: "/tools/gpa-calculator",
-    },
-    {
-      id: "attendance",
-      name: "Attendance Calculator",
-      description: "Determine your current attendance percentage, check if you meet the 75% threshold, and calculate skipped/needed classes.",
-      icon: <CalendarDays className="h-6 w-6" />,
-      href: "/tools/attendance",
-    },
-  ]
-
   return (
-    <section id="tools-section" className="py-16 md:py-20 bg-white dark:bg-[#0F0F0F] transition-colors duration-200">
+    <section
+      id="tools-section"
+      className="py-16 md:py-20 bg-gray-50/70 dark:bg-[#0B0B0D] transition-colors duration-200 border-y border-gray-200/80 dark:border-zinc-800/80"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Section Header */}
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-[#111827] dark:text-[#F9FAFB] tracking-tight">
-            Student Toolkit
-          </h2>
-          <p className="text-base text-[#6B7280] dark:text-[#9CA3AF] mt-3 max-w-2xl mx-auto">
-            Handy calculators and utilities designed to help you manage your academic journey at Anna University with ease.
-          </p>
-        </div>
-
-        {/* Modern List-based design */}
-        <div className="max-w-3xl mx-auto">
-          <div className="rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] overflow-hidden shadow-sm">
-            <div className="divide-y divide-gray-200 dark:divide-zinc-800">
-              {tools.map((tool) => (
-                <Link
-                  id={`tool-link-${tool.id}`}
-                  key={tool.id}
-                  href={tool.href}
-                  className="group block p-6 hover:bg-gray-50/80 dark:hover:bg-white/[0.03] transition-colors duration-200"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-start gap-5">
-                      <div className="p-3 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 rounded-2xl w-fit mt-0.5 shrink-0">
-                        {tool.icon}
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-base text-[#111827] dark:text-[#F9FAFB]">
-                          {tool.name}
-                        </h3>
-                        <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] leading-snug mt-1">
-                          {tool.description}
-                        </p>
-                      </div>
-                    </div>
-                    <ArrowRight className="h-5 w-5 text-gray-400 dark:text-gray-500 group-hover:text-indigo-500 group-hover:translate-x-1 transition-all duration-200 ml-4 shrink-0" />
-                  </div>
-                </Link>
-              ))}
-            </div>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-gray-50 tracking-tight">
+              Student Toolkit
+            </h2>
+            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mt-1.5 max-w-2xl">
+              Quick calculators and utilities to keep your semester on track.
+            </p>
           </div>
+
+          <Link
+            href="/tools"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors shrink-0 self-start sm:self-auto"
+          >
+            <span>All tools</span>
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
 
+        {/* 3-Column Tool Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {tools.map((tool) => {
+            const Icon = tool.icon
+            return (
+              <Link
+                id={`tool-link-${tool.id}`}
+                key={tool.id}
+                href={tool.href}
+                className="group flex flex-col justify-between p-6 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] hover:border-indigo-300 dark:hover:border-indigo-500/50 hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/30 hover:-translate-y-0.5 transition-all duration-300"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className={`p-3 rounded-2xl ${tool.iconClassName}`}>
+                      <Icon className="h-6 w-6" />
+                    </div>
+                    <ArrowUpRight className="h-5 w-5 text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  </div>
+
+                  <h3 className="mt-5 font-bold text-lg text-gray-900 dark:text-gray-50 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                    {tool.name}
+                  </h3>
+                  <p className="mt-1.5 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                    {tool.description}
+                  </p>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-gray-100 dark:border-zinc-800/80 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  Open calculator
+                </div>
+              </Link>
+            )
+          })}
+        </div>
       </div>
     </section>
   )
