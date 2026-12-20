@@ -245,7 +245,7 @@ export function ContactForm() {
               value={formData.email}
               onChange={handleChange}
               onBlur={handleBlur}
-              placeholder="you@example.com"
+              placeholder="you@gmail.com"
               className={inputClass}
             />
             {errors.email && <p className="text-xs text-red-500">{errors.email}</p>}
