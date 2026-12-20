@@ -9,14 +9,14 @@ import { Users } from "lucide-react"
 function ReportIssueLink() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const currentPath = `${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`
+  const currentPath = `${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`
   const reportUrl = `/report?from=${encodeURIComponent(currentPath)}`
 
   return (
     <Link
       id="footer-link-report"
       href={reportUrl}
-      className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+      className="text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
     >
       Report an Issue
     </Link>
@@ -24,208 +24,225 @@ function ReportIssueLink() {
 }
 
 function VisitorCounter() {
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(0)
 
   useEffect(() => {
     const fetchVisitorCount = async () => {
       try {
-        // This endpoint will atomically increment and return the new count.
-        const response = await fetch('/api/visitors');
+        const response = await fetch("/api/visitors")
         if (response.ok) {
-          const data = await response.json();
+          const data = await response.json()
           if (data.success) {
-            setCount(data.count);
+            setCount(data.count)
           }
         }
       } catch (error) {
-        console.error("Failed to fetch visitor count:", error);
-        // Silently fail, don't show an error in the footer.
+        console.error("Failed to fetch visitor count:", error)
       }
-    };
+    }
 
-    fetchVisitorCount();
-  }, []);
+    fetchVisitorCount()
+  }, [])
 
   if (count === 0) {
-    // Show a placeholder while the initial count is being fetched
-    return <span className="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></span>;
+    return (
+      <span className="h-3.5 w-16 rounded bg-gray-200 dark:bg-zinc-800 animate-pulse" />
+    )
   }
 
-  return <span className="font-mono font-semibold tracking-wider">{count.toLocaleString('en-IN')}</span>;
+  return (
+    <span className="font-mono text-xs font-semibold tracking-wider text-gray-900 dark:text-gray-100">
+      {count.toLocaleString("en-IN")}
+    </span>
+  )
 }
+
+const resourceLinks = [
+  { id: "footer-link-notes-qp", label: "Question Papers", href: "/question-papers" },
+  { id: "footer-link-dept", label: "Departments", href: "/department" },
+  { id: "footer-link-articles", label: "Articles & Circulars", href: "/articles" },
+  { id: "footer-link-sitemap", label: "Sitemap", href: "/sitemap" },
+]
+
+const toolLinks = [
+  { id: "footer-link-cgpa", label: "CGPA Calculator", href: "/tools/cgpa-calculator" },
+  { id: "footer-link-gpa", label: "GPA Calculator", href: "/tools/gpa-calculator" },
+  { id: "footer-link-attendance", label: "Attendance Tracker", href: "/tools/attendance" },
+  { id: "footer-link-tools", label: "All Tools", href: "/tools" },
+]
 
 export function Footer() {
   return (
-    <footer id="main-footer" className="border-t border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F9FAFB] dark:bg-[#121212] transition-colors duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div id="footer-sections-grid" className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          
-          {/* Logo & Tagline */}
-          <div className="md:col-span-1 flex flex-col space-y-4">
-            <Link id="footer-logo-brand" href="/" className="flex items-center gap-2.5">
-              <div className="w-7 h-7 overflow-hidden rounded-md">
+    <footer
+      id="main-footer"
+      className="relative border-t border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#0F0F0F] transition-colors duration-200"
+    >
+      {/* Subtle top indigo gradient accent */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
+        <div
+          id="footer-sections-grid"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12"
+        >
+          {/* Brand Block */}
+          <div className="lg:col-span-5 flex flex-col items-start">
+            <Link
+              id="footer-logo-brand"
+              href="/"
+              className="flex items-center gap-2.5 group"
+            >
+              <div className="w-8 h-8 overflow-hidden rounded-lg">
                 <Image
-                  src="/app_icon.png" 
+                  src="/app_icon.png"
                   alt="Arivon Logo"
-                  width={28}
-                  height={28}
-                  className="scale-125"
+                  width={32}
+                  height={32}
+                  className="scale-125 transition-transform duration-200 group-hover:scale-[1.32]"
                 />
               </div>
-              <span className="font-bold text-xl tracking-tight text-[#111827] dark:text-[#F9FAFB]">
+              <span className="font-bold text-2xl tracking-tight text-gray-900 dark:text-gray-50">
                 Ariv<span className="text-indigo-600 dark:text-indigo-400">on</span>
               </span>
             </Link>
-            <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed max-w-xs">
-              The premier education resource hub supporting Anna University engineering undergraduates with question papers, notes, and tools.
+
+            <p className="mt-4 text-sm text-gray-600 dark:text-gray-400 leading-relaxed max-w-sm">
+              Your centralized study hub for Anna University engineering students
+              — question papers, curated notes, syllabus checklists, and smart
+              calculators.
             </p>
-            <div className="flex items-center gap-2 text-sm text-[#6B7280] dark:text-[#9CA3AF]">
-              <Users className="h-4 w-4" />
-              <VisitorCounter />
+
+            <a
+              id="footer-link-google-play"
+              href="/#"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Get our app on Google Play"
+              className="mt-6 inline-block rounded-lg transition-transform duration-200 hover:-translate-y-0.5 hover:opacity-90"
+            >
+              <Image
+                src="/App/GetItOnGooglePlay.svg"
+                alt="Get it on Google Play"
+                width={148}
+                height={44}
+              />
+            </a>
+          </div>
+
+          {/* Link Columns */}
+          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
+            {/* Resources */}
+            <div>
+              <h4 className="text-xs font-semibold tracking-wider uppercase text-gray-900 dark:text-gray-100">
+                Resources
+              </h4>
+              <ul className="mt-4 space-y-3">
+                {resourceLinks.map((link) => (
+                  <li key={link.id}>
+                    <Link
+                      id={link.id}
+                      href={link.href}
+                      className="text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Tools */}
+            <div>
+              <h4 className="text-xs font-semibold tracking-wider uppercase text-gray-900 dark:text-gray-100">
+                Tools
+              </h4>
+              <ul className="mt-4 space-y-3">
+                {toolLinks.map((link) => (
+                  <li key={link.id}>
+                    <Link
+                      id={link.id}
+                      href={link.href}
+                      className="text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Support */}
+            <div className="col-span-2 sm:col-span-1">
+              <h4 className="text-xs font-semibold tracking-wider uppercase text-gray-900 dark:text-gray-100">
+                Support
+              </h4>
+              <ul className="mt-4 space-y-3">
+                <li>
+                  <Link
+                    id="footer-link-contact"
+                    href="/contact"
+                    className="text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                  >
+                    Contact Us
+                  </Link>
+                </li>
+                <li>
+                  <Suspense
+                    fallback={
+                      <Link
+                        href="/report"
+                        className="text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                      >
+                        Report an Issue
+                      </Link>
+                    }
+                  >
+                    <ReportIssueLink />
+                  </Suspense>
+                </li>
+                <li>
+                  <Link
+                    id="footer-link-terms"
+                    href="/terms-of-service"
+                    className="text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                  >
+                    Terms of Service
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    id="footer-link-privacy"
+                    href="/privacy-policy"
+                    className="text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                  >
+                    Privacy Policy
+                  </Link>
+                </li>
+              </ul>
             </div>
           </div>
-
-          {/* Column 1 — Menu */}
-          <div className="flex flex-col space-y-3">
-            <h4 className="text-sm font-semibold tracking-wider uppercase text-[#111827] dark:text-[#F9FAFB]">
-              Menu
-            </h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  id="footer-link-notes-qp"
-                  href="/question-papers"
-                  className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Notes / QP
-                </Link>
-              </li>
-              <li>
-                <Link
-                  id="footer-link-dept"
-                  href="/department"
-                  className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Departments
-                </Link>
-              </li>
-              <li>
-                <Link
-                  id="footer-link-cgpa"
-                  href="/tools/cgpa-calculator"
-                  className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  CGPA Calculator
-                </Link>
-              </li>
-              <li>
-                <Link
-                  id="footer-link-cgpa"
-                  href="/articles"
-                  className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Articles
-                </Link>
-              </li>
-              <li>
-                <Link
-                  id="footer-link-sitemap"
-                  href="/sitemap"
-                  className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Sitemap
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 2 — Quick Links */}
-          <div className="flex flex-col space-y-3">
-            <h4 className="text-sm font-semibold tracking-wider uppercase text-[#111827] dark:text-[#F9FAFB]">
-              Quick Links
-            </h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  id="footer-link-contact"
-                  href="/contact"
-                  className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Contact Us
-                </Link>
-              </li>
-              <li>
-                <Suspense fallback={
-                  <Link href="/report" className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-                    Report an Issue
-                  </Link>
-                }>
-                  <ReportIssueLink />
-                </Suspense>
-              </li>
-              <li>
-                <Link
-                  id="footer-link-terms"
-                  href="/terms-of-service"
-                  className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Terms of Service
-                </Link>
-              </li>
-              <li>
-                <Link
-                  id="footer-link-privacy"
-                  href="/privacy-policy"
-                  className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Privacy Policy
-                </Link>
-              </li>
-              
-            </ul>
-          </div>
-
-          {/* Column 3 — Explore */}
-          <div className="flex flex-col space-y-3">
-            <h4 className="text-sm font-semibold tracking-wider uppercase text-[#111827] dark:text-[#F9FAFB]">
-              Explore
-            </h4>
-            <ul className="space-y-2 space-x-5 text-sm">
-              <li>
-                <Link
-                  id="footer-link-tools"
-                  href="/tools"
-                  className="text-[#6B7280] dark:text-[#9CA3AF] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Calculators & Tools 
-                </Link>
-              </li>
-              
-              <li>
-                <a
-                  id="footer-link-google-play"
-                  href="/#" 
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Get our app on Google Play"
-                >
-                  <Image
-                    src="/App/GetItOnGooglePlay.svg"
-                    alt="Get it on Google Play"
-                    width={140}
-                    height={42}
-                  />
-                </a>
-              </li>
-            </ul>
-          </div>
-
         </div>
 
-        <div className="mt-12 pt-8 border-t border-[#E5E7EB] dark:border-[#2A2A2A] flex flex-col md:flex-row items-center justify-between text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-          <p className="order-1">© {new Date().getFullYear()} Arivon. All rights reserved.</p>
-          
-          <p className="order-2 md:order-3 mt-2 md:mt-0">Made for Anna University Students</p>
+        {/* Bottom Bar */}
+        <div className="mt-12 pt-6 border-t border-gray-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3 text-xs text-gray-500 dark:text-gray-400">
+            <p>© {new Date().getFullYear()} Arivon. All rights reserved.</p>
+            <span className="hidden sm:inline text-gray-300 dark:text-zinc-700">•</span>
+            <p>Made for Anna University Students</p>
+          </div>
+
+          <div
+            id="footer-visitor-counter"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900/70 text-xs text-gray-600 dark:text-gray-400"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
+            <Users className="h-3.5 w-3.5" />
+            <VisitorCounter />
+            <span>visitors</span>
+          </div>
         </div>
       </div>
     </footer>
