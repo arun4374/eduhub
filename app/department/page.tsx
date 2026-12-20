@@ -1,101 +1,128 @@
 import React from "react"
 import Link from "next/link"
-import { Metadata } from "next"
-import { DEPARTMENTS } from "@/config/departments"
+import Image from "next/image"
+import type { Metadata } from "next"
+import { DEPARTMENTS, type DepartmentConfig } from "@/config/departments"
 import { MOCK_SUBJECTS } from "@/data/mock-subjects"
-import { Laptop, Cpu, Zap, Settings, Building, ChevronRight, GraduationCap } from "lucide-react"
+import {
+  Laptop,
+  Cpu,
+  Zap,
+  Settings,
+  Building,
+  ArrowUpRight,
+  GraduationCap,
+  type LucideProps,
+} from "lucide-react"
 
 export const metadata: Metadata = {
-  title: 'Engineering Departments — Arivon Anna University',
-  description: 'Choose your engineering discipline to view syllabus, lecture notes, textbook solutions and semester question papers for CSE, ECE, EEE, MECH and CIVIL branches.',
+  title: "Engineering Departments — Arivon Anna University",
+  description:
+    "Choose your engineering discipline to view syllabus, lecture notes, textbook solutions and semester question papers for CSE, ECE, EEE, MECH and CIVIL branches.",
+}
+
+const iconMap: Record<
+  DepartmentConfig["iconName"],
+  React.ComponentType<LucideProps>
+> = {
+  Laptop,
+  Cpu,
+  Zap,
+  Settings,
+  Building,
 }
 
 export default function DepartmentsPage() {
-  // Map icons
-  const getIcon = (shortName: string) => {
-    switch (shortName) {
-      case "CSE":
-        return <Laptop className="h-7 w-7" />
-      case "ECE":
-        return <Cpu className="h-7 w-7" />
-      case "EEE":
-        return <Zap className="h-7 w-7" />
-      case "MECH":
-        return <Settings className="h-7 w-7" />
-      case "CIVIL":
-        return <Building className="h-7 w-7" />
-      default:
-        return <Laptop className="h-7 w-7" />
-    }
-  }
-
-  // Count subjects per department to make directory look extremely realistic
-  const getSubjectCount = (shortName: string) => {
-    return MOCK_SUBJECTS.filter((s) => s.department === shortName).length
-  }
+  const getSubjectCount = (shortName: string) =>
+    MOCK_SUBJECTS.filter((s) => s.department === shortName).length
 
   return (
-    <div id="departments-directory-page" className="py-12 bg-white dark:bg-[#0F0F0F] transition-colors duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Banner header title */}
-        <div className="text-center max-w-2xl mx-auto mb-12 select-text">
-          <h1 className="text-3xl font-extrabold text-[#111827] dark:text-[#F9FAFB] tracking-tight">
-            Engineering Branches Directory
+    <main
+      id="departments-directory-page"
+      className="relative min-h-[70vh] bg-white dark:bg-[#0F0F0F] transition-colors duration-200 overflow-hidden"
+    >
+      {/* Subtle top radial glow */}
+      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[48rem] rounded-full bg-gradient-to-tr from-indigo-500/10 via-violet-500/10 to-sky-500/5 dark:from-indigo-500/15 dark:via-violet-500/10 dark:to-sky-500/5 blur-3xl" />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-12">
+        {/* Centered Header */}
+        <div className="text-center max-w-2xl mx-auto space-y-3 select-text">
+          <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30">
+            Departments
+          </div>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-gray-50 tracking-tight">
+            Engineering Branches
           </h1>
-          <p className="mt-3 text-sm text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed">
-            Select your curriculum department below to browse hand-picked study guides, units lecture notes, and last semester university question papers.
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+            Select your department below to explore curated syllabus checklists,
+            unit-wise lecture notes, and previous semester question papers.
           </p>
         </div>
 
-        {/* Dynamic branches grid */}
-        <div id="dept-directory-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Branches Grid */}
+        <div
+          id="dept-directory-grid"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
           {DEPARTMENTS.map((dept) => {
+            const Icon = iconMap[dept.iconName] || Laptop
             const subjectCount = getSubjectCount(dept.shortName)
+
             return (
-              <div
+              <Link
                 id={`directory-card-${dept.slug}`}
                 key={dept.slug}
-                className="group flex flex-col justify-between p-6 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-[#F9FAFB] dark:bg-[#1A1A1A] hover:border-indigo-500 dark:hover:border-indigo-400 hover:shadow-md transition-all duration-200"
+                href={`/department/${dept.slug}`}
+                className="group flex flex-col overflow-hidden rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] hover:border-indigo-300 dark:hover:border-indigo-500/50 hover:shadow-xl hover:shadow-gray-900/5 dark:hover:shadow-black/40 hover:-translate-y-0.5 transition-all duration-300"
               >
-                <div>
-                  {/* Icon Node wrapper */}
-                  <div className="p-3.5 bg-white dark:bg-[#151515] border border-[#E5E7EB]/55 dark:border-[#2A2A2A] text-indigo-600 dark:text-indigo-400 rounded-xl width-fit w-fit group-hover:scale-105 transition-transform mb-5">
-                    {getIcon(dept.shortName)}
+                {/* Cover Image */}
+                <div className="relative h-40 w-full overflow-hidden bg-gray-100 dark:bg-zinc-900">
+                  <Image
+                    src={dept.bannerImage}
+                    alt={`${dept.fullName} Engineering`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
+
+                  <div className="absolute top-3.5 left-3.5 p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/85 backdrop-blur-md text-indigo-600 dark:text-indigo-400 shadow-sm ring-1 ring-black/5 dark:ring-white/10">
+                    <Icon className="h-5 w-5" />
                   </div>
-                  
-                  {/* Headers */}
-                  <h2 className="text-xl font-bold text-[#111827] dark:text-[#F9FAFB] mb-1">
-                    {dept.fullName} ({dept.shortName})
-                  </h2>
-                  
-                  {/* Counts tag */}
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 rounded-full mb-4">
-                    <GraduationCap className="h-3.5 w-3.5" />
-                    {subjectCount} {subjectCount === 1 ? "Subject" : "Subjects"} Available
-                  </span>
 
-                  <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed select-text mt-1 text-justify">
-                    {dept.description}
-                  </p>
+                  <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide bg-white/90 dark:bg-zinc-900/85 backdrop-blur-md text-gray-900 dark:text-gray-100">
+                      {dept.shortName}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-black/55 backdrop-blur-md text-white">
+                      <GraduationCap className="h-3 w-3" />
+                      {subjectCount}{" "}
+                      {subjectCount === 1 ? "Subject" : "Subjects"}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="mt-6 border-t border-dashed border-[#E5E7EB] dark:border-[#2A2A2A] pt-4">
-                  <Link
-                    id={`directory-link-btn-${dept.slug}`}
-                    href={`/department/${dept.slug}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:gap-2 transition-all cursor-pointer"
-                  >
-                    <span>Browse Branch Materials</span>
-                    <ChevronRight className="h-4 w-4" />
-                  </Link>
+                {/* Card Body */}
+                <div className="flex flex-1 flex-col justify-between p-6">
+                  <div>
+                    <h2 className="text-lg font-bold text-gray-900 dark:text-gray-50 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                      {dept.fullName}
+                    </h2>
+                    <p className="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed line-clamp-3">
+                      {dept.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 pt-4 border-t border-gray-100 dark:border-zinc-800/80 flex items-center justify-between text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+                    <span>Browse branch materials</span>
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </div>
                 </div>
-              </div>
+              </Link>
             )
           })}
         </div>
-
       </div>
-    </div>
+    </main>
   )
 }
