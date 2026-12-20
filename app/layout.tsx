@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   icons: {
     icon: '/app_icon.png',
   },
+  other: {
+    'google-adsense-account': 'ca-pub-3699335518824613',
+  },
 }
 
 
@@ -29,6 +32,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3699335518824613"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className={`${inter.className} flex flex-col min-h-screen bg-white dark:bg-[#0F0F0F] text-[#111827] dark:text-[#F9FAFB] antialiased selection:bg-indigo-500/20 transition-colors duration-200`}>
         <ThemeProvider
           attribute="class"
