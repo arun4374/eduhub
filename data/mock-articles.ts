@@ -369,5 +369,199 @@ A college transfer within Anna University is possible, but it's a process with r
     tags: ["College Transfer", "TC", "Anna University", "Guidance"],
     metaTitle: "Anna University College Transfer Rules & Process | Arivon",
     metaDescription: "A clear breakdown of Anna University's inter-college transfer rules — who's eligible, category restrictions, and the step-by-step process to apply."
+  },
+  {
+    _id: "article_8",
+    slug: "anna-university-revaluation-photocopy-process",
+    title: "Anna University Revaluation & Photocopy Process Explained: Step-by-Step Guide",
+    excerpt: "Scored lower than expected in your semester exam? Here is how to apply for an answer script photocopy and revaluation through the official COE portal.",
+    content_markdown: `
+## When Should You Apply for Revaluation?
+If your semester result is significantly lower than what you genuinely expected — especially if you are close to passing (borderline RA) or close to a higher grade tier — applying for a **photocopy of your answer script** first is the smartest move.
+
+### Step 1: Apply for the Answer Script Photocopy
+In Anna University, you generally cannot jump straight to revaluation without requesting the photocopy first.
+1. Wait for your college Exam Cell to announce the photocopy registration window after results are published.
+2. Submit your subject code(s) and fee through your college Exam Cell (or the COE portal if enabled for your college).
+3. Collect the scanned/printed answer script once released.
+
+### Step 2: Review Your Script Carefully
+Before paying for revaluation, check every single page honestly:
+- **Totaling mistakes:** Add up the marks written on the front sheet and compare them with the marks inside each answer.
+- **Unvalued answers:** Check if any attempted sub-division or continuation page was accidentally skipped.
+- **Step marks in numericals:** Verify whether correct formulas, diagrams, or intermediate steps were awarded marks.
+- Ask your **subject faculty** to review the script with you — they can quickly tell you whether revaluation is worth applying for.
+
+### Step 3: Apply for Revaluation
+If you find genuine scope for additional marks:
+1. Submit the revaluation application through your college Exam Cell before the strict deadline.
+2. Pay the prescribed revaluation fee per paper.
+3. Track the revaluation result notification on \`coe.annauniv.edu\` — revaluation results are usually published a few weeks after the deadline closes.
+
+### Important Things to Remember
+- **Deadlines are strict:** Both the photocopy and revaluation windows are short (typically just a few days after results).
+- **Keep receipts:** Always save payment confirmations and acknowledgments from your college.
+- **Realistic expectations:** Only apply when your faculty confirms missing marks or clear under-valuation — random applications rarely help.
+
+## Conclusion
+Don't ignore unexpected marks in important subjects. Request the photocopy, verify your totaling and step marks with a lecturer, and apply for revaluation within the official window if it genuinely makes sense.
+    `,
+    coverImage: "/assets/articles/exa-tips.webp",
+    views: 6840,
+    author: {
+      name: "Arivon Team",
+      avatarUrl: "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y"
+    },
+    publishedAt: "2026-07-12T09:30:00.000Z",
+    tags: ["Revaluation", "Photocopy", "COE Portal", "Anna University"],
+    metaTitle: "Anna University Revaluation & Photocopy Process Guide | Arivon",
+    metaDescription: "Learn how to apply for Anna University answer script photocopy and revaluation, check your script for totaling mistakes, and avoid missing deadlines."
+  },
+  {
+    _id: "article_9",
+    slug: "anna-university-attendance-rules-condonation",
+    title: "Anna University Attendance Rules & Condonation Explained: Stay Above 75%",
+    excerpt: "Missing too many classes can block you from writing semester exams. Understand the 75% attendance rule, medical condonation bracket, and SA status.",
+    content_markdown: `
+## Why Attendance Matters Under Anna University Regulations
+Attendance isn't just a formality — it directly decides whether you are eligible to appear for your end-semester exams.
+
+### The Three Attendance Brackets
+- **75% and above (Safe):** You are eligible to write all end-semester exams normally.
+- **65% to 74% (Condonation Bracket):** You may be eligible to write exams **only on valid medical or approved grounds**, after submitting supporting documents and paying the condonation fee through your college.
+- **Below 65% (SA — Shortage of Attendance):** You are generally prevented from writing the semester exams and will have to repeat the semester to earn attendance eligibility.
+
+### How to Track Your Attendance Smarter
+Don't wait until the final week of the semester to check your percentage:
+1. Keep track of total conducted classes and attended classes weekly.
+2. Use Arivon's free [Attendance Tracker](/tools/attendance) to instantly check your percentage and see how many consecutive classes you need (or can safely skip) to stay at **75%**.
+3. Factor in lab sessions and internal test days — they count toward total hours too.
+
+### What to Do If You Have a Medical Emergency
+- Inform your **class advisor / HOD** as early as possible, not at the end of the semester.
+- Keep **genuine medical certificates, prescriptions, and discharge summaries** organized in date order.
+- Submit all condonation forms and fees before your college sends the final attendance list to Anna University.
+
+### Quick Tips to Avoid Shortage
+- Plan leaves early in the semester rather than cutting classes close to model exams.
+- Never assume "internal marks are fine so attendance won't matter" — SA blocks exam registration regardless of your internal score.
+- Aim for **80%+** as a buffer so unexpected sick days never push you below 75%.
+
+## Conclusion
+Staying above 75% is much easier than scrambling for condonation at the end of the semester. Track your hours regularly and keep a small buffer above the minimum threshold.
+    `,
+    coverImage: "/assets/articles/attendance-rules.avif",
+    views: 5910,
+    author: {
+      name: "Arivon Team",
+      avatarUrl: "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y"
+    },
+    publishedAt: "2026-08-05T10:15:00.000Z",
+    tags: ["Attendance", "Regulations", "Anna University", "Tips"],
+    metaTitle: "Anna University Attendance Rules & Condonation Explained | Arivon",
+    metaDescription: "Understand Anna University's 75% attendance requirement, 65%–74% condonation rules, medical leave documentation, and how to avoid SA status."
+  },
+  {
+    _id: "article_10",
+    slug: "how-to-clear-arrears-anna-university",
+    title: "How to Clear Arrears in Anna University Without Stress: A Practical Plan",
+    excerpt: "Have one or more standing arrears? Here is a realistic, calm strategy to prioritize subjects, study the right units, and clear them in your next attempt.",
+    content_markdown: `
+## Having an Arrear Isn't the End of the Road
+Many successful engineers clear standing arrears during their degree and go on to great placements and higher studies. What matters is tackling them with a **clear plan** instead of letting them pile up.
+
+### 1. Prioritize Which Arrears to Clear First
+If you have multiple arrears, don't try to study everything equally at once:
+- **Start with core/high-credit subjects** (3–4 credits) because clearing them lifts your CGPA the most.
+- **Tackle prerequisite subjects early** — some later-semester subjects build directly on earlier math or core concepts.
+- **Check placement timelines:** Many campus recruiters prefer no standing arrears by the final year, so aim to clear them as early as possible.
+
+### 2. Study Backwards from Past Question Papers
+When re-attempting a subject, you already know the syllabus — use **time efficiently**:
+- Collect the last 4–5 semester [Question Papers](/question-papers) for that subject code.
+- List the most frequently repeated **concepts, derivations, and Part B/C problem types**.
+- Master **3 strong units completely** before trying to skim all 5 units half-heartedly.
+
+### 3. Focus on Guaranteed 2-Mark and Formula Sections
+- Write a single **cheat-sheet summary** (for revision, not the exam!) of definitions, formulas, and key diagrams.
+- Memorize key 2-mark definitions and practice short problems — scoring well in Part A takes off huge pressure in Part B and C.
+
+### 4. Don't Ignore Your Current Semester
+- Dedicate **30–45 minutes a day** (or weekends) to arrear revision while keeping up with current semester classes.
+- Never sacrifice current subjects to study for an arrear — that just swaps one arrear for another.
+
+### 5. Write Clean, Complete Answers on Exam Day
+- Attempt **every required question** with clear headings, underlined keywords, and step-by-step solutions.
+- Even if a calculation stalls halfway, write the formula and remaining steps cleanly so you still earn partial credit.
+
+## Conclusion
+Arrears are completely manageable when you break them down early. Pick your priority subjects, revise from past papers consistently, and walk into your next attempt prepared and calm.
+    `,
+    coverImage: "/assets/articles/clear-arrear.jpg",
+    views: 8420,
+    author: {
+      name: "Arivon Team",
+      avatarUrl: "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y"
+    },
+    publishedAt: "2026-09-10T11:00:00.000Z",
+    tags: ["Arrears", "Exam Prep", "Study Plan", "Anna University"],
+    metaTitle: "How to Clear Arrears in Anna University: Practical Plan | Arivon",
+    metaDescription: "A realistic study plan to clear standing arrears in Anna University — how to prioritize subjects, revise from past papers, and balance current semesters."
+  },
+  {
+    _id: "article_11",
+    slug: "gpa-vs-cgpa-percentage-conversion-anna-university",
+    title: "GPA vs CGPA vs Percentage: How Anna University Grade Conversion Works",
+    excerpt: "Confused between GPA, CGPA, and percentage for placements or higher studies? Here is a simple breakdown with formulas and examples.",
+    content_markdown: `
+## GPA vs CGPA — What's the Difference?
+- **GPA (Grade Point Average):** Your weighted average score for **one single semester**.
+- **CGPA (Cumulative Grade Point Average):** Your weighted average score across **all semesters completed so far**.
+
+Because both are **credit-weighted**, a 4-credit theory paper affects your score more than a 1- or 2-credit lab.
+
+### Anna University Grade Points (Regulation 2021)
+| Grade | Grade Point |
+|---|---|
+| **O** (Outstanding) | 10 |
+| **A+** (Excellent) | 9 |
+| **A** (Very Good) | 8 |
+| **B+** (Good) | 7 |
+| **B** (Average) | 6 |
+| **C** (Satisfactory) | 5 |
+| **U / UA** | 0 (Arrear) |
+
+### How GPA Is Calculated
+Multiply each passed subject's **grade point × credits**, add them up, and divide by total earned credits:
+
+\`GPA = Σ(Grade Point × Credits) / Σ(Credits)\`
+
+Skip the manual math anytime using Arivon's [GPA Calculator](/tools/gpa-calculator).
+
+### How CGPA Is Calculated
+Take each semester's **GPA × total semester credits**, sum them across all completed semesters, and divide by total cumulative credits:
+
+\`CGPA = Σ(Semester GPA × Semester Credits) / Σ(Semester Credits)\`
+
+You can calculate this live using the [CGPA Calculator](/tools/cgpa-calculator).
+
+### Converting CGPA to Percentage
+Many placement forms, scholarships, and postgraduate applications ask for a **percentage** instead of a 10-point CGPA.
+- Under Anna University's commonly used formula: **\`Percentage = CGPA × 10\`** (for example, \`8.25 CGPA = 82.5%\`).
+- *Always check the specific application or your college's official conversion certificate*, as some employers or universities specify their own formula.
+
+## Conclusion
+Knowing how credit weighting works helps you focus effort where it counts most. Use the GPA and CGPA calculators to plan ahead and always double-check conversion requirements when applying for jobs or higher studies.
+    `,
+    coverImage: "/assets/articles/cgpa-gpa-percentage.png",
+    views: 7190,
+    author: {
+      name: "Arivon Team",
+      avatarUrl: "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y"
+    },
+    publishedAt: "2026-10-18T12:00:00.000Z",
+    tags: ["GPA", "CGPA", "Percentage", "Regulation 2021"],
+    metaTitle: "GPA vs CGPA vs Percentage: Anna University Guide | Arivon",
+    metaDescription: "Simple explanation of GPA, CGPA, Regulation 2021 grade points, and percentage conversion for Anna University placements and higher studies."
   }
 ];

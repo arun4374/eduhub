@@ -464,7 +464,7 @@ export function Navbar() {
               })}
             </div>
             <div className="mt-3 pt-3 border-t border-gray-200 dark:border-zinc-800 text-center text-xs text-gray-500 dark:text-gray-400">
-              Arivon • Anna University Education Hub
+              Arivon &copy; {new Date().getFullYear()}. All rights reserved.
             </div>
           </div>
         </div>
