@@ -6,7 +6,8 @@ import { SitemapClient } from "@/components/sitemap/SitemapClient"
 
 export const metadata: Metadata = {
   title: "Sitemap | Arivon",
-  description: "A complete sitemap of Arivon, helping you navigate all our pages including departments, subjects, question papers, and legal information.",
+  description:
+    "A complete sitemap of Arivon, helping you navigate all our pages including departments, subjects, question papers, tools, and legal information.",
   alternates: {
     canonical: "https://myarivon.in/sitemap",
   },
@@ -15,35 +16,48 @@ export const metadata: Metadata = {
   },
 }
 
+const staticPages = [
+  { name: "Home", href: "/" },
+  { name: "All Question Papers", href: "/question-papers" },
+  { name: "Departments Directory", href: "/department" },
+  { name: "Articles & Circulars", href: "/articles" },
+  { name: "Student Tools", href: "/tools" },
+  { name: "CGPA Calculator", href: "/tools/cgpa-calculator" },
+  { name: "GPA Calculator", href: "/tools/gpa-calculator" },
+  { name: "Attendance Calculator", href: "/tools/attendance" },
+  { name: "Contact Us", href: "/contact" },
+  { name: "Report an Issue", href: "/report" },
+  { name: "Check Report Status", href: "/report/status" },
+  { name: "Privacy Policy", href: "/privacy-policy" },
+  { name: "Terms of Service", href: "/terms-of-service" },
+]
+
 export default async function SitemapPage() {
-  // Fetch dynamic content concurrently
   const [questionPapersData, subjectsData] = await Promise.all([
     getQuestionPapers(),
     getAllSubjects(),
   ])
 
-  const staticPages = [
-    { name: "Home", href: "/" },
-    { name: "All Question Papers", href: "/question-papers" },
-    { name: "Contact Us", href: "/contact" },
-    { name: "Terms of Service", href: "/terms-of-service" },
-    { name: "Privacy Policy", href: "/privacy-policy" },
-  ]
-
   return (
-    <main className="bg-white dark:bg-black transition-colors duration-200">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        {/* Page Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+    <main className="relative min-h-[70vh] bg-white dark:bg-[#0F0F0F] transition-colors duration-200 overflow-hidden">
+      {/* Subtle top radial glow */}
+      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[48rem] rounded-full bg-gradient-to-tr from-indigo-500/10 via-violet-500/10 to-sky-500/5 dark:from-indigo-500/15 dark:via-violet-500/10 dark:to-sky-500/5 blur-3xl" />
+
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
+        {/* Centered Header */}
+        <div className="text-center max-w-2xl mx-auto space-y-3">
+          <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30">
+            Directory
+          </div>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-gray-50 tracking-tight">
             Sitemap
           </h1>
-          <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
-            A complete overview of all pages on Arivon.
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+            A complete, searchable directory of every page, department, subject,
+            and question paper on Arivon.
           </p>
         </div>
 
-        {/* Main Content */}
         <SitemapClient
           staticPages={staticPages}
           departments={DEPARTMENTS}
