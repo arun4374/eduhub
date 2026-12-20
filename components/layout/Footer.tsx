@@ -61,6 +61,7 @@ const resourceLinks = [
   { id: "footer-link-notes-qp", label: "Question Papers", href: "/question-papers" },
   { id: "footer-link-dept", label: "Departments", href: "/department" },
   { id: "footer-link-articles", label: "Articles & Circulars", href: "/articles" },
+  { id: "footer-link-contribute", label: "Contribute Material", href: "/contribute" },
   { id: "footer-link-sitemap", label: "Sitemap", href: "/sitemap" },
 ]
 

@@ -21,6 +21,7 @@ const staticPages = [
   { name: "All Question Papers", href: "/question-papers" },
   { name: "Departments Directory", href: "/department" },
   { name: "Articles & Circulars", href: "/articles" },
+  { name: "Contribute Study Material", href: "/contribute" },
   { name: "Student Tools", href: "/tools" },
   { name: "CGPA Calculator", href: "/tools/cgpa-calculator" },
   { name: "GPA Calculator", href: "/tools/gpa-calculator" },
