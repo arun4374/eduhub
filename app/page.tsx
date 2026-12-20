@@ -4,6 +4,7 @@ import { DepartmentGrid } from "@/components/home/DepartmentGrid"
 import { RecentQPSection } from "@/components/home/RecentQPSection"
 import { ToolsSection } from "@/components/home/ToolsSection"
 import { MobileAppSection } from "@/components/home/MobileAppSection"
+import { ContributeSection } from "@/components/home/ContributeSection"
 
 export default function HomePage() {
   return (
@@ -23,6 +24,9 @@ export default function HomePage() {
 
       {/* Mobile App Section */}
       <MobileAppSection />
+
+      {/* Community Contribution CTA */}
+      <ContributeSection />
 
     </div>
   )
