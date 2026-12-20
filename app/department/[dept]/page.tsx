@@ -8,6 +8,7 @@ import { TagsSection } from "@/components/shared/TagsSection"
 import { CommentSection } from "@/components/shared/CommentSection"
 import { GraduationCap } from "lucide-react"
 import { RegulationSelector } from "@/components/department/RegulationSelector"
+import { AdSlot } from "@/components/shared/AdSlot"
 
 interface PageProps {
   params: Promise<{ dept: string }>;
@@ -105,6 +106,10 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
           {/* Right Sidebar - Tags and Feedback comments system */}
           <div className="lg:col-span-1 space-y-6">
             <TagsSection tags={uniqueTags} />
+            <AdSlot
+              slot={process.env.NEXT_PUBLIC_AD_SLOT_DEPT_SIDEBAR}
+              variant="rectangle"
+            />
             <CommentSection pageType="department" pageId={matchedSlug} />
           </div>
 

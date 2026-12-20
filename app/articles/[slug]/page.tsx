@@ -14,6 +14,7 @@ import {
   Eye,
 } from "lucide-react"
 import { ShareButton } from "@/components/articles/ShareButton"
+import { AdSlot } from "@/components/shared/AdSlot"
 
 type ArticlePageProps = {
   params: Promise<{ slug: string }>
@@ -259,6 +260,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </ReactMarkdown>
           </div>
         </article>
+
+        {/* Optional In-Article Ad Slot */}
+        <AdSlot
+          slot={process.env.NEXT_PUBLIC_AD_SLOT_ARTICLE_BOTTOM}
+          variant="in-article"
+        />
 
         {/* Footer Actions */}
         <div className="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs sm:text-sm">

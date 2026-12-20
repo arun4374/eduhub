@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { format } from "date-fns"
 import { ChevronLeft, ChevronRight, Eye, Flame, ArrowUpRight } from "lucide-react"
+import { AdSlot } from "@/components/shared/AdSlot"
 
 export const metadata: Metadata = {
   title: "Articles - Arivon",
@@ -298,6 +299,12 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
                     ))}
                   </ol>
                 </div>
+
+                {/* Optional Sidebar Ad Slot */}
+                <AdSlot
+                  slot={process.env.NEXT_PUBLIC_AD_SLOT_ARTICLES_SIDEBAR}
+                  variant="rectangle"
+                />
               </div>
             </aside>
           </div>
