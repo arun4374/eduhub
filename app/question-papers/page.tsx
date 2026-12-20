@@ -61,39 +61,58 @@ export default async function QuestionPapersPage({ searchParams }: Props) {
   const initial = await searchQuestionPapers({ query: search, page, limit: 5 })
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-8">
-      {/* Page Header */}
-      <div className="space-y-3 text-center sm:text-left">
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] dark:text-[#F9FAFB] tracking-tight">
-          {search ? `${search} Question Papers - Anna University` : "Anna University Question Papers"}
-        </h1>
-      </div>
+    <div className="relative min-h-[70vh] bg-white dark:bg-[#0F0F0F] transition-colors duration-200 overflow-hidden">
+      {/* Subtle top radial glow */}
+      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[48rem] rounded-full bg-gradient-to-tr from-indigo-500/10 via-violet-500/10 to-sky-500/5 dark:from-indigo-500/15 dark:via-violet-500/10 dark:to-sky-500/5 blur-3xl" />
 
-      <QPSearchTable
-        initialQuery={search}
-        initialPage={initial.pagination.currentPage}
-        initialDocuments={initial.documents}
-        initialPagination={initial.pagination}
-      />
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
+        {/* Page Header */}
+        <div className="text-center max-w-2xl mx-auto space-y-3">
+          <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30">
+            Question Bank
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-gray-50 tracking-tight">
+            {search ? (
+              <>
+                <span className="text-indigo-600 dark:text-indigo-400">{search}</span>{" "}
+                Question Papers
+              </>
+            ) : (
+              "Anna University Question Papers"
+            )}
+          </h1>
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+            Search previous semester exam papers by subject name or code and
+            download verified PDFs for free.
+          </p>
+        </div>
 
-      {/* Structured data: real content now, since it's server-rendered */}
-      {initial.documents.length > 0 && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "ItemList",
-              itemListElement: initial.documents.slice(0, 10).map((doc: any, i: number) => ({
-                "@type": "ListItem",
-                position: i + 1,
-                url: `${SITE_URL}/question-papers/${doc.slug}`,
-                name: `${doc.subject_name} (${doc.code}) - ${doc.exam_period}`,
-              })),
-            }),
-          }}
+        <QPSearchTable
+          initialQuery={search}
+          initialPage={initial.pagination.currentPage}
+          initialDocuments={initial.documents}
+          initialPagination={initial.pagination}
         />
-      )}
+
+        {/* Structured data: real content now, since it's server-rendered */}
+        {initial.documents.length > 0 && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "ItemList",
+                itemListElement: initial.documents.slice(0, 10).map((doc: any, i: number) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  url: `${SITE_URL}/question-papers/${doc.slug}`,
+                  name: `${doc.subject_name} (${doc.code}) - ${doc.exam_period}`,
+                })),
+              }),
+            }}
+          />
+        )}
+      </div>
     </div>
   )
 }
