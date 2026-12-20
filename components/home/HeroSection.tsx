@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -14,11 +14,20 @@ import {
   CalendarCheck,
   Newspaper,
 } from "lucide-react"
-import { motion } from "motion/react"
+import { motion, AnimatePresence } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
 const quickSubjectCodes = ["CS3401", "EC3452", "MA3303", "DBMS"]
+
+const rotatingWords = [
+  "Anna University",
+  "Engineering",
+  "Examinations",
+  "Career",
+  "Academic Success",
+  "Education",
+]
 
 const fadeUp = {
   initial: { opacity: 0, y: 16 },
@@ -28,6 +37,14 @@ const fadeUp = {
 export function HeroSection() {
   const router = useRouter()
   const [query, setQuery] = useState("")
+  const [wordIndex, setWordIndex] = useState(0)
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setWordIndex((prev) => (prev + 1) % rotatingWords.length)
+    }, 2800)
+    return () => clearInterval(interval)
+  }, [])
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -59,11 +76,23 @@ export function HeroSection() {
           <motion.h1
             {...fadeUp}
             transition={{ duration: 0.45 }}
-            className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.1] text-gray-900 dark:text-gray-50 select-text"
+            className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.15] text-gray-900 dark:text-gray-50 select-text"
           >
-            Everything you need for{" "}
-            <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-500 dark:from-indigo-400 dark:via-violet-400 dark:to-sky-400 bg-clip-text text-transparent">
-              Anna University
+            Everything you need for
+            <br />
+            <span className="relative inline-flex justify-center overflow-hidden min-h-[1.25em] pb-1 align-bottom">
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={rotatingWords[wordIndex]}
+                  initial={{ opacity: 0, y: 24, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -24, filter: "blur(4px)" }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="inline-block whitespace-nowrap bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-500 dark:from-indigo-400 dark:via-violet-400 dark:to-sky-400 bg-clip-text text-transparent"
+                >
+                  {rotatingWords[wordIndex]}
+                </motion.span>
+              </AnimatePresence>
             </span>
           </motion.h1>
 
