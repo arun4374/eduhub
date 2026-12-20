@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react"
 import Image from "next/image"
 import { Smartphone, CheckCircle, Users, Info, Download, X } from "lucide-react"
-import { motion } from "framer-motion"
+import { motion } from "motion/react"
 import { Tooltip } from "../ui/Tooltip"
 
 export function MobileAppSection() {

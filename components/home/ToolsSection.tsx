@@ -41,20 +41,20 @@ export function ToolsSection() {
           </p>
         </div>
 
-        {/* New List-based design */}
+        {/* Modern List-based design */}
         <div className="max-w-3xl mx-auto">
-          <div className="rounded-2xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] overflow-hidden shadow-sm">
-            <div className="divide-y divide-[#E5E7EB] dark:divide-[#2A2A2A]">
+          <div className="rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] overflow-hidden shadow-sm">
+            <div className="divide-y divide-gray-200 dark:divide-zinc-800">
               {tools.map((tool) => (
                 <Link
                   id={`tool-link-${tool.id}`}
                   key={tool.id}
                   href={tool.href}
-                  className="group block p-6 hover:bg-[#F9FAFB] dark:hover:bg-white/5 transition-colors duration-200"
+                  className="group block p-6 hover:bg-gray-50/80 dark:hover:bg-white/[0.03] transition-colors duration-200"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-start gap-5">
-                      <div className="p-3 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-lg w-fit mt-1 shrink-0">
+                      <div className="p-3 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 rounded-2xl w-fit mt-0.5 shrink-0">
                         {tool.icon}
                       </div>
                       <div>

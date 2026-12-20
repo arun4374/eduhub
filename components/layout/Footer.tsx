@@ -112,12 +112,10 @@ export function Footer() {
               calculators.
             </p>
 
-            <a
+            <Link
               id="footer-link-google-play"
-              href="/#"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Get our app on Google Play"
+              href="/#mobile-app-section"
+              aria-label="Go to the mobile app section"
               className="mt-6 inline-block rounded-lg transition-transform duration-200 hover:-translate-y-0.5 hover:opacity-90"
             >
               <Image
@@ -126,7 +124,7 @@ export function Footer() {
                 width={148}
                 height={44}
               />
-            </a>
+            </Link>
           </div>
 
           {/* Link Columns */}

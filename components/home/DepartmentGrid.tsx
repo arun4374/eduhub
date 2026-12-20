@@ -18,7 +18,7 @@ const iconMap: Record<typeof DEPARTMENTS[number]['iconName'], React.ComponentTyp
 export function DepartmentGrid() {
 
   return (
-    <section id="departments-section" className="py-16 md:py-20 bg-[#F9FAFB] dark:bg-[#121212] transition-colors duration-200 border-y border-[#E5E7EB] dark:border-[#2A2A2A]">
+    <section id="departments-section" className="py-16 md:py-20 bg-gray-50/70 dark:bg-[#0B0B0D] transition-colors duration-200 border-y border-gray-200/80 dark:border-zinc-800/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section header */}
@@ -32,7 +32,7 @@ export function DepartmentGrid() {
         </div>
 
         {/* Responsive Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
           {DEPARTMENTS.map((dept) => {
             const IconComponent = iconMap[dept.iconName];
             return (
@@ -40,10 +40,10 @@ export function DepartmentGrid() {
                 id={`department-card-${dept.slug}`}
                 key={dept.slug}
                 href={`/department/${dept.slug}`}
-                className="group relative flex flex-col justify-between p-5 rounded-2xl bg-white dark:bg-[#1A1A1A] shadow-sm hover:shadow-lg dark:shadow-none dark:ring-1 dark:ring-white/10 hover:ring-indigo-500 dark:hover:ring-indigo-400 transition-all duration-300 hover:-translate-y-1 overflow-hidden"
+                className="group relative flex flex-col justify-between p-5 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] hover:border-indigo-300 dark:hover:border-indigo-500/50 hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/30 transition-all duration-300 hover:-translate-y-0.5 overflow-hidden"
               >
                 {/* Decorative background icon */}
-                <div className="absolute z-0 -top-4 -right-4 text-gray-100 dark:text-white/5 transition-transform duration-500 ease-out group-hover:scale-125 group-hover:-rotate-12">
+                <div className="absolute z-0 -top-4 -right-4 text-gray-100 dark:text-white/[0.04] transition-transform duration-500 ease-out group-hover:scale-125 group-hover:-rotate-12">
                   <div className="h-28 w-28">
                     {IconComponent && <IconComponent className="h-full w-full" />}
                   </div>
@@ -52,7 +52,7 @@ export function DepartmentGrid() {
                 {/* Card Content */}
                 <div className="relative z-10">
                   {/* Branch Icon badge */}
-                  <div className="p-3 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-lg w-fit transition-all duration-300 group-hover:scale-105 group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/60">
+                  <div className="p-3 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 rounded-2xl w-fit transition-all duration-300 group-hover:scale-105 group-hover:bg-indigo-100 dark:group-hover:bg-indigo-500/25">
                     {IconComponent && <IconComponent className="h-6 w-6" />}
                   </div>
                   
