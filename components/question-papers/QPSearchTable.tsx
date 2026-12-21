@@ -9,7 +9,6 @@ import {
   Inbox,
   ChevronLeft,
   ChevronRight,
-  FileText,
   X,
   Copy,
 } from "lucide-react"
@@ -199,55 +198,50 @@ function SearchTableContent({
     )
   }
 
-  const QPSkeleton = () => (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between px-1 animate-pulse">
-        <div className="h-4 w-24 rounded bg-gray-200 dark:bg-zinc-800" />
-        <div className="h-4 w-20 rounded bg-gray-200 dark:bg-zinc-800" />
-      </div>
-      <div className="rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] divide-y divide-gray-200/80 dark:divide-zinc-800/80 overflow-hidden">
-        {Array.from({ length: rowsPerPage }).map((_, i) => (
-          <div
-            key={i}
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-6 py-4 animate-pulse"
-          >
-            <div className="flex items-center gap-3.5 flex-1">
-              <div className="h-9 w-9 rounded-xl bg-gray-200 dark:bg-zinc-800 shrink-0" />
-              <div className="space-y-2 flex-1 max-w-md">
-                <div className="h-4 w-3/4 rounded bg-gray-200 dark:bg-zinc-800" />
-                <div className="h-3 w-1/2 rounded bg-gray-200 dark:bg-zinc-800" />
-              </div>
+  const busy = isLoading || isPending
+  const totalRows = pagination.totalDocuments
+  const totalPages = Math.max(1, pagination.totalPages)
+
+  const renderSkeletonRows = () => (
+    <div className="divide-y divide-gray-100 dark:divide-zinc-800/80">
+      {Array.from({ length: rowsPerPage }).map((_, i) => (
+        <div
+          key={i}
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 animate-pulse"
+        >
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            <div className="h-6 w-20 rounded-md bg-gray-200 dark:bg-zinc-800 shrink-0" />
+            <div className="space-y-1.5 flex-1 max-w-sm">
+              <div className="h-4 w-3/4 rounded bg-gray-200 dark:bg-zinc-800" />
+              <div className="h-3 w-1/3 rounded bg-gray-200 dark:bg-zinc-800" />
             </div>
-            <div className="h-9 w-full sm:w-28 rounded-xl bg-gray-200 dark:bg-zinc-800" />
           </div>
-        ))}
-      </div>
+          <div className="h-8 w-full sm:w-24 rounded-lg bg-gray-200 dark:bg-zinc-800 shrink-0" />
+        </div>
+      ))}
     </div>
   )
 
-  const totalRows = pagination.totalDocuments
-  const totalPages = pagination.totalPages
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Search Bar & Quick Chips */}
       <div className="space-y-3">
-        <div className="flex items-center gap-2 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white/90 dark:bg-[#161618]/90 backdrop-blur-md p-1.5 pl-4 shadow-lg shadow-indigo-500/5 focus-within:border-indigo-500 dark:focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all">
-          <Search className="h-5 w-5 text-gray-400 dark:text-gray-500 shrink-0" />
+        <div className="flex items-center gap-2 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] px-3.5 focus-within:border-indigo-500 dark:focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all">
+          <Search className="h-4 w-4 text-gray-400 dark:text-gray-500 shrink-0" />
           <Input
             id="qp-main-search-input"
             type="text"
-            placeholder="Search by subject name or code (e.g. CS3401, OS)..."
+            placeholder="Search subject name or code (e.g. CS3401, OS)..."
             value={inputValue}
             onChange={handleSearchChange}
-            className="border-none bg-transparent h-11 w-full ring-0 focus-visible:ring-0 px-2 shadow-none text-sm sm:text-base text-gray-900 dark:text-gray-50 placeholder:text-gray-400 dark:placeholder:text-gray-500"
+            className="border-none bg-transparent h-11 w-full ring-0 focus-visible:ring-0 px-1 shadow-none text-sm text-gray-900 dark:text-gray-50 placeholder:text-gray-400 dark:placeholder:text-gray-500"
           />
           {inputValue && (
             <button
               type="button"
               onClick={handleResetFilters}
               aria-label="Clear search"
-              className="p-2 rounded-xl text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
             >
               <X className="h-4 w-4" />
             </button>
@@ -255,8 +249,8 @@ function SearchTableContent({
         </div>
 
         {/* Popular Subject Code Chips */}
-        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 px-1">
-          <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 px-0.5">
+          <span className="text-xs text-gray-400 dark:text-gray-500 mr-1">
             Popular:
           </span>
           {POPULAR_CODES.map((code) => {
@@ -266,10 +260,10 @@ function SearchTableContent({
                 key={code}
                 type="button"
                 onClick={() => handleQuickSearch(code)}
-                className={`px-3 py-1 rounded-full text-xs font-mono font-semibold border transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border transition-colors cursor-pointer ${
                   active
                     ? "bg-indigo-600 text-white border-indigo-600 dark:bg-indigo-500 dark:border-indigo-500"
-                    : "bg-gray-50 dark:bg-zinc-900 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-zinc-800 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400"
+                    : "bg-transparent text-gray-600 dark:text-gray-400 border-gray-200 dark:border-zinc-800 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400"
                 }`}
               >
                 {code}
@@ -279,192 +273,178 @@ function SearchTableContent({
         </div>
       </div>
 
-      {/* Results Area */}
-      {isLoading || isPending ? (
-        <QPSkeleton />
-      ) : (
-        <div className="space-y-4">
-          {/* Meta Bar */}
-          <div className="flex items-center justify-between px-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-            <span>
-              <strong className="font-semibold text-gray-900 dark:text-gray-100">
-                {totalRows}
-              </strong>{" "}
-              {totalRows === 1 ? "paper found" : "papers found"}
-              {query.trim() ? (
-                <>
-                  {" "}
-                  for{" "}
-                  <span className="font-medium text-indigo-600 dark:text-indigo-400">
-                    &ldquo;{query.trim()}&rdquo;
-                  </span>
-                </>
-              ) : null}
-            </span>
-            {totalPages > 1 && (
-              <span className="font-mono text-xs">
-                Page {currentPage} / {totalPages}
-              </span>
-            )}
-          </div>
+      {/* Results Meta */}
+      <div className="flex items-center justify-between px-1 text-xs text-gray-500 dark:text-gray-400">
+        {busy ? (
+          <span className="h-3.5 w-28 rounded bg-gray-200 dark:bg-zinc-800 animate-pulse" />
+        ) : (
+          <span>
+            <strong className="font-semibold text-gray-900 dark:text-gray-100">
+              {totalRows}
+            </strong>{" "}
+            {totalRows === 1 ? "paper" : "papers"}
+            {query.trim() ? (
+              <>
+                {" "}
+                for{" "}
+                <span className="font-medium text-indigo-600 dark:text-indigo-400">
+                  &ldquo;{query.trim()}&rdquo;
+                </span>
+              </>
+            ) : null}
+          </span>
+        )}
+        <span className="font-mono text-[11px]">
+          Page {currentPage} / {totalPages}
+        </span>
+      </div>
 
-          {documents.length > 0 ? (
-            <div className="rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] overflow-hidden shadow-sm">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={`${query}-page-${currentPage}`}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                  className="divide-y divide-gray-200/80 dark:divide-zinc-800/80"
-                >
-                  {documents.map((qp) => {
-                    const slug =
-                      qp.slug || generateFallbackSlug(qp.subject_name, qp.code)
-                    return (
-                      <div
-                        id={`row-qp-item-${qp._id}`}
-                        key={qp._id}
-                        className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-6 py-4 hover:bg-gray-50/80 dark:hover:bg-white/[0.025] transition-colors"
-                      >
-                        {/* Left: Icon + Info */}
-                        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                          <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 shrink-0">
-                            <FileText className="h-4 w-4" />
-                          </div>
-
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              {slug ? (
-                                <Link
-                                  href={`/question-papers/${slug}`}
-                                  className="font-semibold text-sm sm:text-base text-gray-900 dark:text-gray-50 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                                >
-                                  {qp.subject_name}
-                                </Link>
-                              ) : (
-                                <span className="font-semibold text-sm sm:text-base text-gray-900 dark:text-gray-50">
-                                  {qp.subject_name}
-                                </span>
-                              )}
-
-                              {qp.code && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleCopyCode(qp.code || "")}
-                                  title={`Copy "${qp.code}"`}
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-colors cursor-pointer shrink-0"
-                                >
-                                  {qp.code}
-                                  <Copy className="h-2.5 w-2.5 opacity-60" />
-                                </button>
-                              )}
-                            </div>
-
-                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-500 dark:text-gray-400">
-                              <span className="font-mono">{qp.exam_period}</span>
-                              {qp.department && (
-                                <>
-                                  <span className="text-gray-300 dark:text-zinc-700">
-                                    •
-                                  </span>
-                                  <span>{qp.department}</span>
-                                </>
-                              )}
-                              {qp.regulation && (
-                                <>
-                                  <span className="text-gray-300 dark:text-zinc-700">
-                                    •
-                                  </span>
-                                  <span>Reg {qp.regulation}</span>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Right: Download Button */}
-                        <a
-                          id={`query-download-link-${qp._id}`}
-                          href={qp.file_url}
-                          target="_blank"
-                          download={`Arivon-${qp.pdf_filename}`}
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900/70 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 hover:bg-indigo-50/60 dark:hover:border-indigo-500/60 dark:hover:text-indigo-300 dark:hover:bg-indigo-500/10 transition-colors shrink-0 sm:ml-4"
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                          <span>Download</span>
-                        </a>
-                      </div>
-                    )
-                  })}
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Pagination Footer */}
-              {totalPages > 1 && (
-                <div className="px-5 sm:px-6 py-4 border-t border-gray-200/80 dark:border-zinc-800/80 flex items-center justify-between bg-gray-50/60 dark:bg-zinc-900/40">
-                  <span className="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400 select-none font-mono">
-                    Page {currentPage} of {totalPages}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      id="pagination-prev-btn"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handlePageChange(currentPage - 1)}
-                      disabled={currentPage === 1 || isLoading || isPending}
-                      className="flex items-center gap-1 text-xs sm:text-sm px-3 h-9 rounded-xl border-gray-200 dark:border-zinc-700 cursor-pointer"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                      <span>Prev</span>
-                    </Button>
-                    <Button
-                      id="pagination-next-btn"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handlePageChange(currentPage + 1)}
-                      disabled={
-                        currentPage === totalPages || isLoading || isPending
-                      }
-                      className="flex items-center gap-1 text-xs sm:text-sm px-3 h-9 rounded-xl border-gray-200 dark:border-zinc-700 cursor-pointer"
-                    >
-                      <span>Next</span>
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div
-              id="empty-search-state"
-              className="text-center py-16 px-6 border border-dashed border-gray-300 dark:border-zinc-800 bg-gray-50/70 dark:bg-[#161618] rounded-3xl select-none"
+      {/* Minimal Unified Card (Pagination stays visible even while loading) */}
+      <div className="rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] overflow-hidden">
+        {busy ? (
+          renderSkeletonRows()
+        ) : documents.length > 0 ? (
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={`${query}-page-${currentPage}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+              className="divide-y divide-gray-100 dark:divide-zinc-800/80"
             >
-              <div className="w-12 h-12 rounded-2xl bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 flex items-center justify-center mx-auto mb-4">
-                <Inbox className="h-6 w-6 text-gray-400" />
-              </div>
-              <h3 className="font-bold text-base text-gray-900 dark:text-gray-50 mb-1">
-                No question papers found
-              </h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto leading-relaxed">
-                Try another subject name, select one of the popular codes above,
-                or clear your search.
-              </p>
-              <Button
-                id="empty-reset-btn"
-                variant="default"
-                size="sm"
-                onClick={handleResetFilters}
-                className="mt-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white cursor-pointer"
-              >
-                Clear Search
-              </Button>
-            </div>
-          )}
+              {documents.map((qp) => {
+                const slug =
+                  qp.slug || generateFallbackSlug(qp.subject_name, qp.code)
+                return (
+                  <div
+                    id={`row-qp-item-${qp._id}`}
+                    key={qp._id}
+                    className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 hover:bg-gray-50/70 dark:hover:bg-white/[0.025] transition-colors"
+                  >
+                    {/* Left: Code + Subject + Compact Meta */}
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 min-w-0 flex-1">
+                      <div className="flex items-center gap-2 shrink-0 sm:w-24">
+                        {qp.code && (
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCode(qp.code || "")}
+                            title={`Copy "${qp.code}"`}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-colors cursor-pointer"
+                          >
+                            {qp.code}
+                            <Copy className="h-2.5 w-2.5 opacity-55" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        {slug ? (
+                          <Link
+                            href={`/question-papers/${slug}`}
+                            className="font-medium text-sm text-gray-900 dark:text-gray-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors block truncate"
+                          >
+                            {qp.subject_name}
+                          </Link>
+                        ) : (
+                          <span className="font-medium text-sm text-gray-900 dark:text-gray-100 block truncate">
+                            {qp.subject_name}
+                          </span>
+                        )}
+                        <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                          <span className="font-mono">{qp.exam_period}</span>
+                          {qp.department && (
+                            <>
+                              <span className="text-gray-300 dark:text-zinc-700">
+                                ·
+                              </span>
+                              <span>{qp.department}</span>
+                            </>
+                          )}
+                          {qp.regulation && (
+                            <>
+                              <span className="text-gray-300 dark:text-zinc-700">
+                                ·
+                              </span>
+                              <span>Reg {qp.regulation}</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right: Minimal Download Action */}
+                    <a
+                      id={`query-download-link-${qp._id}`}
+                      href={qp.file_url}
+                      target="_blank"
+                      download={`Arivon-${qp.pdf_filename}`}
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border border-gray-200 dark:border-zinc-700 text-xs font-medium text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 hover:bg-indigo-50/50 dark:hover:border-indigo-500/60 dark:hover:text-indigo-300 dark:hover:bg-indigo-500/10 transition-colors shrink-0"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>PDF</span>
+                    </a>
+                  </div>
+                )
+              })}
+            </motion.div>
+          </AnimatePresence>
+        ) : (
+          <div
+            id="empty-search-state"
+            className="text-center py-14 px-6 select-none"
+          >
+            <Inbox className="h-8 w-8 text-gray-300 dark:text-zinc-600 mx-auto mb-3" />
+            <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-50 mb-1">
+              No question papers found
+            </h3>
+            <p className="text-xs text-gray-500 dark:text-gray-400 max-w-xs mx-auto">
+              Try another subject name, pick a code above, or clear your search.
+            </p>
+            <Button
+              id="empty-reset-btn"
+              variant="outline"
+              size="sm"
+              onClick={handleResetFilters}
+              className="mt-4 h-8 rounded-lg text-xs cursor-pointer"
+            >
+              Clear Search
+            </Button>
+          </div>
+        )}
+
+        {/* Always-Visible Pagination Footer */}
+        <div className="px-4 sm:px-5 py-3 border-t border-gray-100 dark:border-zinc-800/80 flex items-center justify-between bg-gray-50/60 dark:bg-zinc-900/40">
+          <span className="text-xs text-gray-500 dark:text-gray-400 select-none font-mono">
+            Page {currentPage} of {totalPages}
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              id="pagination-prev-btn"
+              variant="outline"
+              size="sm"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={busy || currentPage <= 1}
+              className="inline-flex items-center gap-1 text-xs px-3 h-8 rounded-lg border-gray-200 dark:border-zinc-700 cursor-pointer"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              <span>Prev</span>
+            </Button>
+            <Button
+              id="pagination-next-btn"
+              variant="outline"
+              size="sm"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={busy || currentPage >= totalPages}
+              className="inline-flex items-center gap-1 text-xs px-3 h-8 rounded-lg border-gray-200 dark:border-zinc-700 cursor-pointer"
+            >
+              <span>Next</span>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
         </div>
-      )}
+      </div>
 
       <Alertcard
         open={!!alert}
