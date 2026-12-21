@@ -58,14 +58,14 @@ export default async function QuestionPapersPage({ searchParams }: Props) {
   // slow connections) get real content in the initial HTML instead of a
   // loading skeleton. QPSearchTable hydrates from this and takes over
   // client-side for subsequent searches/pagination.
-  const initial = await searchQuestionPapers({ query: search, page, limit: 5 })
+  const initial = await searchQuestionPapers({ query: search, page, limit: 10 })
 
   return (
     <div className="relative min-h-[70vh] bg-white dark:bg-[#0F0F0F] transition-colors duration-200 overflow-hidden">
       {/* Subtle top radial glow */}
       <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[48rem] rounded-full bg-gradient-to-tr from-indigo-500/10 via-violet-500/10 to-sky-500/5 dark:from-indigo-500/15 dark:via-violet-500/10 dark:to-sky-500/5 blur-3xl" />
 
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
         {/* Page Header */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30">

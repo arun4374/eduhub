@@ -17,10 +17,17 @@ export async function GET(req: NextRequest) {
     // escaping + input clamping fixes in one place.
     const { documents, pagination } = await searchQuestionPapers({ query, page, limit });
 
-    return NextResponse.json({
-      success: true,
-      data: { documents, pagination },
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        data: { documents, pagination },
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+        },
+      }
+    );
   } catch (error) {
     console.error('GET /api/documents Error:', error);
     const errorMessage = error instanceof Error ? error.message : 'An internal server error occurred';
