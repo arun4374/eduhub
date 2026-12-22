@@ -29,6 +29,8 @@ const staticPages = [
   { name: "Contact Us", href: "/contact" },
   { name: "Report an Issue", href: "/report" },
   { name: "Check Report Status", href: "/report/status" },
+  { name: "About Us", href: "/about" },
+  { name: "FAQ", href: "/faq" },
   { name: "Privacy Policy", href: "/privacy-policy" },
   { name: "Terms of Service", href: "/terms-of-service" },
 ]

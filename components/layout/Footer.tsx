@@ -178,6 +178,24 @@ export function Footer() {
               <ul className="mt-4 space-y-3">
                 <li>
                   <Link
+                    id="footer-link-about"
+                    href="/about"
+                    className="text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                  >
+                    About Us
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    id="footer-link-faq"
+                    href="/faq"
+                    className="text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                  >
+                    FAQ
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     id="footer-link-contact"
                     href="/contact"
                     className="text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
