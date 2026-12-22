@@ -2,79 +2,80 @@
 
 import React from "react"
 import { Download, FileText } from "lucide-react"
-import { Document } from "@/data/mock-documents"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table"
+import type { Document } from "@/data/mock-documents"
 
 interface QPTableProps {
   documents: Document[]
 }
 
 export function QPTable({ documents }: QPTableProps) {
-  // Filter only question papers
   const qps = documents.filter((doc) => doc.type === "question_paper")
 
   if (qps.length === 0) {
     return (
-      <div id="no-qps-box" className="text-center py-12 border border-dashed border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl bg-white dark:bg-[#1A1A1A] select-none text-xs text-[#6B7280] dark:text-[#9CA3AF] flex flex-col items-center justify-center gap-2">
+      <div
+        id="no-qps-box"
+        className="text-center py-12 px-6 border border-dashed border-gray-300 dark:border-zinc-800 rounded-2xl bg-gray-50/60 dark:bg-[#161618] select-none text-xs sm:text-sm text-gray-500 dark:text-gray-400 flex flex-col items-center justify-center gap-2"
+      >
         <FileText className="h-6 w-6 text-gray-400" />
-        <span>Question papers are being compiled. Check back soon for updates!</span>
+        <span>Question papers are being compiled. Check back soon!</span>
       </div>
     )
   }
 
   return (
-    <div id="subject-qps-list" className="border border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl overflow-hidden bg-white dark:bg-[#1A1A1A]">
-      <Table id="subject-qp-tbl">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Exam Period</TableHead>
-            <TableHead>Regulation</TableHead>
-            <TableHead>Sem</TableHead>
-            <TableHead className="text-right">Action</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {qps.map((qp) => (
-            <TableRow id={`row-qp-${qp._id}`} key={qp._id} className="hover:bg-indigo-50/10 dark:hover:bg-[#1E1E1E]">
-              <TableCell className="font-semibold">{qp.exam_period}</TableCell>
-              <TableCell>
-                <Badge variant="outline" className="text-xs px-2.5 py-0.5 border-indigo-200 text-indigo-700 dark:border-indigo-900/40 dark:text-indigo-300">
-                  {qp.regulation}
-                </Badge>
-              </TableCell>
-              <TableCell>{qp.semester}</TableCell>
-              <TableCell className="text-right">
-                <a
-                  id={`subject-download-link-${qp._id}`}
-                  href={qp.file_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex"
-                >
-                  <Button
-                    id={`subject-download-btn-${qp._id}`}
-                    variant="default"
-                    size="sm"
-                    className="flex items-center gap-1 cursor-pointer"
+    <div
+      id="subject-qps-list"
+      className="border border-gray-200 dark:border-zinc-800 rounded-2xl overflow-hidden bg-white dark:bg-[#161618] shadow-sm"
+    >
+      <div className="overflow-x-auto">
+        <table id="subject-qp-tbl" className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900/80 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              <th className="py-3 pl-5 pr-3 whitespace-nowrap">Exam Period</th>
+              <th className="py-3 px-3 whitespace-nowrap">Regulation</th>
+              <th className="py-3 px-3 text-center whitespace-nowrap">Sem</th>
+              <th className="py-3 pl-3 pr-5 text-right whitespace-nowrap">Paper</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 dark:divide-zinc-800/80">
+            {qps.map((qp) => (
+              <tr
+                id={`row-qp-${qp._id}`}
+                key={qp._id}
+                className="hover:bg-gray-50/80 dark:hover:bg-white/[0.025] transition-colors"
+              >
+                <td className="py-3.5 pl-5 pr-3 font-mono text-sm font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap">
+                  {qp.exam_period}
+                </td>
+                <td className="py-3.5 px-3 whitespace-nowrap">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                    Reg {qp.regulation}
+                  </span>
+                </td>
+                <td className="py-3.5 px-3 text-center whitespace-nowrap">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gray-100 dark:bg-zinc-800 text-[11px] font-bold text-gray-700 dark:text-gray-300">
+                    {qp.semester}
+                  </span>
+                </td>
+                <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
+                  <a
+                    id={`subject-download-link-${qp._id}`}
+                    href={qp.file_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download={`Arivon-${qp.pdf_filename}`}
+                    className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white text-xs font-semibold transition-colors"
                   >
-                    <Download className="h-3 w-3" />
-                    Download
-                  </Button>
-                </a>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+                    <Download className="h-3.5 w-3.5" />
+                    <span>PDF</span>
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

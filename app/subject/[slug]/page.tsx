@@ -9,7 +9,7 @@ import { NotesList } from "@/components/subject/NotesList"
 import { SyllabusSection } from "@/components/subject/SyllabusSection"
 import { TagsSection } from "@/components/shared/TagsSection"
 import { CommentSection } from "@/components/shared/CommentSection"
-import { Badge } from "@/components/ui/badge"
+import { AdSlot } from "@/components/shared/AdSlot"
 import { Button } from "@/components/ui/button"
 
 interface PageProps {
@@ -42,7 +42,7 @@ export default async function SubjectPage({ params }: PageProps) {
   // Custom fallback page if subject slug is not located in dummy archives
   if (!subject) {
     return (
-      <div id="subject-not-found-container" className="max-w-xl mx-auto px-4 py-20 text-center select-none">
+      <div id="subject-not-found-container" className="max-w-xl mx-auto px-4 pt-32 pb-20 text-center select-none">
         <div className="p-4 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-full w-fit mx-auto mb-6">
           <BookOpen className="h-10 w-10" />
         </div>
@@ -84,24 +84,42 @@ export default async function SubjectPage({ params }: PageProps) {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         
-        {/* Navigation Breadcrumb back Node */}
-        <div className="mb-6 flex items-center justify-between">
+        {/* Navigation Breadcrumb + Quick Jump Pills */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <Link
             id="back-to-department-breadcrumb"
             href={`/department/${subject.department.toLowerCase()}`}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline hover:gap-1.5 transition-all"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 text-gray-700 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to {subject.department} Department</span>
+            <span>Back to {subject.department}</span>
           </Link>
-          
-          <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="text-[11px] font-mono px-2.5 py-0.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300">
+
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="#qp"
+              className="px-3 py-1 rounded-full text-xs font-medium bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 text-gray-600 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+            >
+              Question Papers
+            </a>
+            <a
+              href="#notes"
+              className="px-3 py-1 rounded-full text-xs font-medium bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 text-gray-600 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+            >
+              Notes
+            </a>
+            <a
+              href="#syllabus"
+              className="px-3 py-1 rounded-full text-xs font-medium bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 text-gray-600 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+            >
+              Syllabus
+            </a>
+            <span className="font-mono text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-500/30">
               {subject.code}
-            </Badge>
-            <Badge variant="outline" className="text-[11px] px-2.5 py-0.5">
+            </span>
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full border border-gray-200 dark:border-zinc-800 text-gray-600 dark:text-gray-400">
               Reg {subject.regulation}
-            </Badge>
+            </span>
           </div>
         </div>
 
@@ -140,13 +158,15 @@ export default async function SubjectPage({ params }: PageProps) {
             </div>
 
             {/* Direct Description footnote */}
-            <div id="subject-description-box" className="p-5 rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2A2A2A] bg-slate-50/50 dark:bg-[#151515]/30 flex gap-3 text-justify items-start">
-              <Info className="h-5 w-5 text-indigo-500 shrink-0 mt-0.5" />
+            <div id="subject-description-box" className="p-5 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-gray-50/70 dark:bg-[#161618] flex gap-3.5 items-start">
+              <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 shrink-0">
+                <Info className="h-4 w-4" />
+              </div>
               <div>
-                <h4 className="text-xs font-bold text-[#111827] dark:text-[#F9FAFB] uppercase tracking-wider mb-1">
+                <h4 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-wider mb-1">
                   Revision Brief
                 </h4>
-                <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed select-text">
+                <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed select-text">
                   {subject.description}
                 </p>
               </div>
@@ -157,6 +177,10 @@ export default async function SubjectPage({ params }: PageProps) {
           {/* Right Sidebar */}
           <div className="lg:col-span-1 space-y-6">
             <TagsSection tags={subject.tags} />
+            <AdSlot
+              slot={process.env.NEXT_PUBLIC_AD_SLOT_DEPT_SIDEBAR}
+              variant="rectangle"
+            />
             <CommentSection pageType="subject" pageId={subject._id} />
           </div>
 

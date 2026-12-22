@@ -2,54 +2,53 @@
 
 import React from "react"
 import { Download, Edit3, Calendar } from "lucide-react"
-import { Document } from "@/data/mock-documents"
-import { Button } from "@/components/ui/button"
+import type { Document } from "@/data/mock-documents"
 
 interface NotesListProps {
   documents: Document[]
 }
 
 export function NotesList({ documents }: NotesListProps) {
-  // Filter for notes
   const notes = documents.filter((doc) => doc.type === "notes")
 
   if (notes.length === 0) {
     return (
-      <div id="no-notes-box" className="text-center py-12 border border-dashed border-[#E5E7EB] dark:border-[#2A2A2A] rounded-xl bg-white dark:bg-[#1A1A1A] select-none text-xs text-[#6B7280] dark:text-[#9CA3AF] flex flex-col items-center justify-center gap-2">
+      <div
+        id="no-notes-box"
+        className="text-center py-12 px-6 border border-dashed border-gray-300 dark:border-zinc-800 rounded-2xl bg-gray-50/60 dark:bg-[#161618] select-none text-xs sm:text-sm text-gray-500 dark:text-gray-400 flex flex-col items-center justify-center gap-2"
+      >
         <Edit3 className="h-6 w-6 text-gray-400" />
-        <span>Lecture notes coming soon. Our syllabus curators are wrapping up compilation!</span>
+        <span>
+          Lecture notes coming soon. Our syllabus curators are compiling them!
+        </span>
       </div>
     )
   }
 
-  // Clean up display file name for production look
-  const cleanFilename = (filename: string) => {
-    return filename.replace(/_/g, " ").replace(".pdf", "")
-  }
+  const cleanFilename = (filename: string) =>
+    filename.replace(/_/g, " ").replace(/\.pdf$/i, "")
 
   return (
-    <div id="subject-notes-grid" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div id="subject-notes-grid" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       {notes.map((note) => (
         <div
           id={`notes-card-${note._id}`}
           key={note._id}
-          className="p-5 rounded-xl border border-[#E5E7EB] dark:border-[#2A2A2A] bg-white dark:bg-[#1A1A1A] hover:border-emerald-500 transition-colors flex flex-col justify-between"
+          className="group p-5 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] hover:border-emerald-400/70 dark:hover:border-emerald-500/50 hover:shadow-lg hover:shadow-gray-900/5 dark:hover:shadow-black/30 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between"
         >
           <div>
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-semibold mb-3">
-              <span className="p-1.5 bg-emerald-50 dark:bg-emerald-950/30 rounded-lg">
-                <Edit3 className="h-4 w-4" />
-              </span>
+            <div className="inline-flex items-center gap-2 text-emerald-700 dark:text-emerald-300 text-xs font-semibold mb-3 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15">
+              <Edit3 className="h-3.5 w-3.5" />
               <span>Lecture Note</span>
             </div>
-            
-            <h4 className="font-bold text-sm text-[#111827] dark:text-[#F9FAFB] leading-snug line-clamp-2 select-text">
+
+            <h4 className="font-bold text-sm text-gray-900 dark:text-gray-50 leading-snug line-clamp-2 select-text">
               {cleanFilename(note.pdf_filename)}
             </h4>
-            
-            <div className="flex items-center gap-1 mt-3 text-xs text-[#6B7280] dark:text-[#9CA3AF] font-mono">
+
+            <div className="flex items-center gap-1.5 mt-2.5 text-xs text-gray-500 dark:text-gray-400 font-mono">
               <Calendar className="h-3 w-3" />
-              <span>Added: {note.addedDate || "N/A"}</span>
+              <span>Added {note.addedDate || "N/A"}</span>
             </div>
           </div>
 
@@ -58,16 +57,11 @@ export function NotesList({ documents }: NotesListProps) {
             href={note.file_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-5 block w-full"
+            download={`Arivon-${note.pdf_filename}`}
+            className="mt-5 inline-flex items-center justify-center gap-1.5 w-full h-9 rounded-xl border border-gray-200 dark:border-zinc-700 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-emerald-400 hover:text-emerald-700 hover:bg-emerald-50/70 dark:hover:border-emerald-500/60 dark:hover:text-emerald-300 dark:hover:bg-emerald-500/10 transition-colors"
           >
-            <Button
-              id={`notes-download-btn-${note._id}`}
-              variant="outline"
-              className="w-full text-xs flex items-center justify-center gap-1 hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 py-1.5 h-9 cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Download Notes (PDF)
-            </Button>
+            <Download className="h-3.5 w-3.5" />
+            <span>Download Notes (PDF)</span>
           </a>
         </div>
       ))}
