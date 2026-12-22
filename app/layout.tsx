@@ -5,6 +5,7 @@ import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { BackToTopButton } from '@/components/shared/BackToTopButton'
 import { LiveUpdatesFloatingButton } from '@/components/shared/LiveUpdatesFloatingButton'
+import { LiveUpdateToast } from '@/components/shared/LiveUpdateToast'
 import { Analytics } from "@vercel/analytics/next"
 import './globals.css'
 
@@ -87,6 +88,9 @@ export default function RootLayout({
 
           {/* Floating Live Exam Updates Button */}
           <LiveUpdatesFloatingButton />
+
+          {/* Global Live Update Toast Notification */}
+          <LiveUpdateToast />
 
           {/* Back to Top button */}
           <BackToTopButton />
