@@ -38,6 +38,115 @@ function isSafeHttpUrl(url: string): boolean {
   }
 }
 
+const BLOCKED_SHORTENERS = new Set([
+  "bit.ly",
+  "tinyurl.com",
+  "t.co",
+  "goo.gl",
+  "ow.ly",
+  "is.gd",
+  "buff.ly",
+  "cutt.ly",
+  "rb.gy",
+])
+
+function isShortenedUrl(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.toLowerCase().replace(/^www\./, "")
+    return BLOCKED_SHORTENERS.has(host)
+  } catch {
+    return false
+  }
+}
+
+// Verify real file signature (magic bytes) instead of trusting client MIME type.
+function hasValidFileSignature(buffer: Buffer, mimeType: string): boolean {
+  if (buffer.length < 12) return false
+
+  if (mimeType === "application/pdf") {
+    // "%PDF-"
+    return (
+      buffer[0] === 0x25 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x44 &&
+      buffer[3] === 0x46 &&
+      buffer[4] === 0x2d
+    )
+  }
+  if (mimeType === "image/png") {
+    return (
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47
+    )
+  }
+  if (mimeType === "image/jpeg" || mimeType === "image/jpg") {
+    return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff
+  }
+  if (mimeType === "image/webp") {
+    return (
+      buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+      buffer.subarray(8, 12).toString("ascii") === "WEBP"
+    )
+  }
+  if (mimeType === "image/gif") {
+    const header = buffer.subarray(0, 6).toString("ascii")
+    return header === "GIF87a" || header === "GIF89a"
+  }
+  return false
+}
+
+// Normal question papers/notes should never contain active JS, launch actions, or embedded executables.
+const RISKY_PDF_PATTERNS = [
+  /\/JavaScript\b/i,
+  /\/JS\b/i,
+  /\/Launch\b/i,
+  /\/OpenAction\b/i,
+  /\/EmbeddedFile\b/i,
+]
+
+function containsRiskyPdfActions(buffer: Buffer): boolean {
+  const sample = buffer.toString("latin1")
+  return RISKY_PDF_PATTERNS.some((pattern) => pattern.test(sample))
+}
+
+// Optional Google Safe Browsing v4 check (active automatically when GOOGLE_SAFE_BROWSING_API_KEY is set).
+async function isUrlFlaggedBySafeBrowsing(url: string): Promise<boolean> {
+  const apiKey = process.env.GOOGLE_SAFE_BROWSING_API_KEY
+  if (!apiKey) return false
+
+  try {
+    const res = await fetch(
+      `https://safebrowsing.googleapis.com/v4/threatMatches:find?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          client: { clientId: "arivon", clientVersion: "1.0.0" },
+          threatInfo: {
+            threatTypes: [
+              "MALWARE",
+              "SOCIAL_ENGINEERING",
+              "UNWANTED_SOFTWARE",
+              "POTENTIALLY_HARMFUL_APPLICATION",
+            ],
+            platformTypes: ["ANY_PLATFORM"],
+            threatEntryTypes: ["URL"],
+            threatEntries: [{ url }],
+          },
+        }),
+      }
+    )
+    if (!res.ok) return false
+    const data = await res.json()
+    return Array.isArray(data.matches) && data.matches.length > 0
+  } catch (err) {
+    console.warn("Safe Browsing check skipped:", err)
+    return false
+  }
+}
+
 async function generateUniqueSubmissionId(maxAttempts = 5): Promise<string> {
   for (let i = 0; i < maxAttempts; i++) {
     const candidate = `CON${crypto.randomBytes(3).toString("hex")}`
@@ -156,6 +265,28 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    if (externalLink && isShortenedUrl(externalLink)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Shortened links (like bit.ly or tinyurl) are not allowed. Please paste the direct Google Drive or PDF link.",
+        },
+        { status: 400 }
+      )
+    }
+
+    if (externalLink && (await isUrlFlaggedBySafeBrowsing(externalLink))) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "This link was flagged as potentially unsafe and cannot be submitted.",
+        },
+        { status: 400 }
+      )
+    }
+
     const attachments: {
       filename: string
       content: Buffer
@@ -187,6 +318,29 @@ export async function POST(req: NextRequest) {
         )
       }
       const buffer = Buffer.from(await file.arrayBuffer())
+
+      if (!hasValidFileSignature(buffer, file.type)) {
+        return NextResponse.json(
+          {
+            success: false,
+            message:
+              "Invalid or corrupted file format. Please upload a real PDF, PNG, JPEG, WebP, or GIF file.",
+          },
+          { status: 400 }
+        )
+      }
+
+      if (file.type === "application/pdf" && containsRiskyPdfActions(buffer)) {
+        return NextResponse.json(
+          {
+            success: false,
+            message:
+              "This PDF contains active scripts or embedded actions that are not allowed. Please upload a clean PDF.",
+          },
+          { status: 400 }
+        )
+      }
+
       fileName = file.name
       fileSize = file.size
       attachments.push({

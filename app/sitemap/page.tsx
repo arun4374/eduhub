@@ -19,11 +19,13 @@ export const metadata: Metadata = {
 const staticPages = [
   { name: "Home", href: "/" },
   { name: "All Question Papers", href: "/question-papers" },
+  { name: "Important Questions", href: "/important-questions" },
   { name: "Departments Directory", href: "/department" },
   { name: "Articles & Circulars", href: "/articles" },
   { name: "Contribute Study Material", href: "/contribute" },
   { name: "Student Tools", href: "/tools" },
   { name: "CGPA Calculator", href: "/tools/cgpa-calculator" },
+  { name: "CGPA to Percentage", href: "/cgpa-to-percentage" },
   { name: "GPA Calculator", href: "/tools/gpa-calculator" },
   { name: "Attendance Calculator", href: "/tools/attendance" },
   { name: "Contact Us", href: "/contact" },

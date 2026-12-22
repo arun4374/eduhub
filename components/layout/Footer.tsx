@@ -59,6 +59,7 @@ function VisitorCounter() {
 
 const resourceLinks = [
   { id: "footer-link-notes-qp", label: "Question Papers", href: "/question-papers" },
+  { id: "footer-link-important-q", label: "Important Questions", href: "/important-questions" },
   { id: "footer-link-dept", label: "Departments", href: "/department" },
   { id: "footer-link-articles", label: "Articles & Circulars", href: "/articles" },
   { id: "footer-link-contribute", label: "Contribute Material", href: "/contribute" },
@@ -68,6 +69,7 @@ const resourceLinks = [
 const toolLinks = [
   { id: "footer-link-cgpa", label: "CGPA Calculator", href: "/tools/cgpa-calculator" },
   { id: "footer-link-gpa", label: "GPA Calculator", href: "/tools/gpa-calculator" },
+  { id: "footer-link-cgpa-percent", label: "CGPA to Percentage", href: "/cgpa-to-percentage" },
   { id: "footer-link-attendance", label: "Attendance Tracker", href: "/tools/attendance" },
   { id: "footer-link-tools", label: "All Tools", href: "/tools" },
 ]
