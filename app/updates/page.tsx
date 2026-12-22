@@ -6,7 +6,7 @@ import {
   type LiveUpdateItem,
 } from "@/components/updates/LiveUpdatesFeed"
 
-export const revalidate = 60
+export const revalidate = 0
 
 export const metadata: Metadata = {
   title: "Anna University Live Exam News & Updates | Arivon",
@@ -23,7 +23,7 @@ export default async function UpdatesPage() {
   try {
     await dbConnect()
     const docs = await Update.find({})
-      .sort({ isImportant: -1, createdAt: -1 })
+      .sort({ createdAt: -1 })
       .limit(30)
       .lean()
     initialUpdates = JSON.parse(JSON.stringify(docs))

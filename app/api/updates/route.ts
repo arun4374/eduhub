@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
     }
 
     const updates = await Update.find(filter)
-      .sort({ isImportant: -1, createdAt: -1 })
+      .sort({ createdAt: -1 })
       .limit(limit)
       .lean()
 
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
       { success: true, data: updates },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+          "Cache-Control": "no-store",
         },
       }
     )

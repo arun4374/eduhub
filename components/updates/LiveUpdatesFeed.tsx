@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useMemo } from "react"
+import React, { useState, useMemo, useEffect, useCallback } from "react"
 import {
   RefreshCw,
   ExternalLink,
@@ -59,20 +59,39 @@ export function LiveUpdatesFeed({
   )
   const [isRefreshing, setIsRefreshing] = useState(false)
 
-  const handleRefresh = async () => {
-    if (isRefreshing) return
-    setIsRefreshing(true)
+  const fetchLatestUpdates = useCallback(async (showSpinner = false) => {
+    if (showSpinner) setIsRefreshing(true)
     try {
       const res = await fetch("/api/updates?limit=30", { cache: "no-store" })
       const json = await res.json()
       if (res.ok && json.success && Array.isArray(json.data)) {
-        setUpdates(json.data)
+        const sorted = [...(json.data as LiveUpdateItem[])].sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+        setUpdates(sorted)
       }
     } catch (err) {
       console.error("Failed to refresh updates:", err)
     } finally {
-      setIsRefreshing(false)
+      if (showSpinner) setIsRefreshing(false)
     }
+  }, [])
+
+  // Auto-refresh every 5 seconds while tab is visible
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        fetchLatestUpdates(false)
+      }
+    }, 5000)
+
+    return () => clearInterval(interval)
+  }, [fetchLatestUpdates])
+
+  const handleRefresh = () => {
+    if (isRefreshing) return
+    fetchLatestUpdates(true)
   }
 
   const filtered = useMemo(() => {
