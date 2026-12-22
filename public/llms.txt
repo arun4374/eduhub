@@ -1,0 +1,35 @@
+# Arivon
+
+> Free, student-focused study resource hub for Anna University engineering students (https://www.myarivon.in). Provides previous semester question papers, lecture notes, unit-wise syllabus checklists, exam guides, and browser-based GPA, CGPA, and attendance calculators.
+
+Arivon is an independent educational platform and is not officially affiliated with Anna University.
+
+## Core Pages
+- [Home](https://www.myarivon.in/): Search question papers, browse departments, and access student calculators.
+- [Question Papers](https://www.myarivon.in/question-papers): Fast searchable bank of previous semester Anna University question papers with direct PDF downloads.
+- [Important Questions](https://www.myarivon.in/important-questions): Curated Part A (2-mark) and Part B/C (13 & 15-mark) exam questions grouped by department and subject code.
+- [Departments Directory](https://www.myarivon.in/department): Engineering branches covered — CSE, ECE, EEE, MECH, and CIVIL.
+- [Articles & Guides](https://www.myarivon.in/articles): Practical guides on exam preparation, revaluation, attendance rules, arrears, results, and college transfers.
+
+## Departments
+- [CSE — Computer Science](https://www.myarivon.in/department/cse)
+- [ECE — Electronics](https://www.myarivon.in/department/ece)
+- [EEE — Electrical](https://www.myarivon.in/department/eee)
+- [MECH — Mechanical](https://www.myarivon.in/department/mech)
+- [CIVIL — Civil](https://www.myarivon.in/department/civil)
+
+## Student Calculators & Converters
+- [Student Toolkit](https://www.myarivon.in/tools): Overview of all academic utilities.
+- [CGPA Calculator](https://www.myarivon.in/tools/cgpa-calculator): Credit-weighted cumulative GPA calculator with classification tiers.
+- [GPA Calculator](https://www.myarivon.in/tools/gpa-calculator): Single-semester GPA calculator following Anna University Regulation 2021 grade points.
+- [CGPA to Percentage Converter](https://www.myarivon.in/cgpa-to-percentage): Instant CGPA ↔ Percentage converter with quick reference table (6.0 to 10.0).
+- [Attendance Tracker](https://www.myarivon.in/tools/attendance): Checks the 75% minimum attendance threshold and predicts skippable or required consecutive classes.
+
+## Community & Info
+- [About Arivon](https://www.myarivon.in/about): Mission, platform overview, and transparency notice.
+- [FAQ](https://www.myarivon.in/faq): Answers to common questions about resources, calculators, and contributions.
+- [Contribute Study Material](https://www.myarivon.in/contribute): Upload PDFs or share links to help fellow students (reviewed before publishing).
+- [Contact Us](https://www.myarivon.in/contact): Support and general inquiries (`support@myarivon.in`).
+- [Report an Issue](https://www.myarivon.in/report): Report broken PDFs, incorrect syllabus info, or bugs.
+- [Privacy Policy](https://www.myarivon.in/privacy-policy)
+- [Terms of Service](https://www.myarivon.in/terms-of-service)

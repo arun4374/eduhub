@@ -284,6 +284,41 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </Link>
         </div>
       </div>
+
+      {/* Article JSON-LD for Google & AI Search */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: article.title,
+            description: article.metaDescription || article.excerpt,
+            datePublished: article.publishedAt,
+            image: article.coverImage
+              ? article.coverImage.startsWith("http")
+                ? article.coverImage
+                : `${SITE_URL}${article.coverImage}`
+              : undefined,
+            author: {
+              "@type": "Organization",
+              name: article.author?.name || "Arivon Team",
+            },
+            publisher: {
+              "@type": "Organization",
+              name: "Arivon",
+              logo: {
+                "@type": "ImageObject",
+                url: `${SITE_URL}/app_icon.png`,
+              },
+            },
+            mainEntityOfPage: {
+              "@type": "WebPage",
+              "@id": `${SITE_URL}/articles/${article.slug}`,
+            },
+          }),
+        }}
+      />
     </main>
   )
 }
