@@ -17,16 +17,39 @@ export const metadata: Metadata = {
   },
 }
 
+function normalizeType(rawType?: string): LiveUpdateItem["type"] {
+  const t = (rawType || "news").toLowerCase().trim()
+  if (t === "result" || t === "results") return "results"
+  if (t === "exam" || t === "exams" || t === "arrear") return "exams"
+  if (t === "note" || t === "notes") return "notes"
+  if (t === "mark" || t === "marks") return "marks"
+  return "news"
+}
+
 export default async function UpdatesPage() {
   let initialUpdates: LiveUpdateItem[] = []
 
   try {
     await dbConnect()
-    const docs = await Update.find({})
-      .sort({ createdAt: -1 })
-      .limit(30)
-      .lean()
-    initialUpdates = JSON.parse(JSON.stringify(docs))
+    const docs = await Update.find({}).sort({ createdAt: -1 }).limit(30).lean()
+
+    initialUpdates = (docs as any[])
+      .map((doc) => ({
+        _id: String(doc._id),
+        title: doc.title || "Announcement",
+        description: doc.description || doc.message || doc.content || "",
+        content: doc.content || doc.message || doc.description || "",
+        type: normalizeType(doc.type),
+        imageUrl: doc.imageUrl || "",
+        link: doc.link || "",
+        isImportant: Boolean(doc.isImportant),
+        rawTimestamp: doc.rawTimestamp || "",
+        createdAt: doc.timestamp || doc.createdAt || new Date().toISOString(),
+      }))
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      )
   } catch (error) {
     console.error("Failed to fetch updates:", error)
   }

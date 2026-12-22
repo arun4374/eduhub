@@ -165,7 +165,7 @@ export function LiveUpdateToast() {
                   {toastUpdate.title}
                 </p>
                 <p className="mt-0.5 text-xs text-gray-600 dark:text-gray-400 line-clamp-2 leading-snug">
-                  {toastUpdate.description}
+                  {toastUpdate.description || toastUpdate.message || toastUpdate.content}
                 </p>
 
                 <Link

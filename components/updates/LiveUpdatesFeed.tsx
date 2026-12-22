@@ -16,12 +16,14 @@ export type UpdateType = "news" | "results" | "notes" | "exams" | "marks"
 export interface LiveUpdateItem {
   _id: string
   title: string
-  description: string
-  content: string
-  type: UpdateType
+  description?: string
+  message?: string
+  content?: string
+  type: UpdateType | string
   imageUrl?: string
   link?: string
   isImportant?: boolean
+  rawTimestamp?: string
   createdAt: string
 }
 
@@ -142,7 +144,18 @@ export function LiveUpdatesFeed({
           {filtered.map((item) => {
             const isOpen = openId === item._id
             const badgeClass =
-              TYPE_BADGE_CLASSES[item.type] || TYPE_BADGE_CLASSES.news
+              TYPE_BADGE_CLASSES[item.type as UpdateType] || TYPE_BADGE_CLASSES.news
+            const summaryText =
+              item.description || item.message || item.content || ""
+            const bodyText =
+              item.content || item.message || item.description || ""
+            const displayDate =
+              item.rawTimestamp ||
+              new Date(item.createdAt).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })
 
             return (
               <article
@@ -174,11 +187,7 @@ export function LiveUpdatesFeed({
 
                       <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                         <Calendar className="h-3 w-3" />
-                        {new Date(item.createdAt).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
+                        {displayDate}
                       </span>
                     </div>
 
@@ -186,7 +195,7 @@ export function LiveUpdatesFeed({
                       {item.title}
                     </h2>
                     <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed line-clamp-2">
-                      {item.description}
+                      {summaryText}
                     </p>
                   </div>
 
@@ -219,7 +228,7 @@ export function LiveUpdatesFeed({
                         )}
 
                         <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
-                          {item.content}
+                          {bodyText}
                         </p>
 
                         {item.link && (
