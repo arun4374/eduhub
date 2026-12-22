@@ -4,6 +4,7 @@ import { ThemeProvider } from '@/components/layout/ThemeProvider'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { BackToTopButton } from '@/components/shared/BackToTopButton'
+import { LiveUpdatesFloatingButton } from '@/components/shared/LiveUpdatesFloatingButton'
 import { Analytics } from "@vercel/analytics/next"
 import './globals.css'
 
@@ -83,6 +84,9 @@ export default function RootLayout({
           
           {/* Standard Page Footer */}
           <Footer />
+
+          {/* Floating Live Exam Updates Button */}
+          <LiveUpdatesFloatingButton />
 
           {/* Back to Top button */}
           <BackToTopButton />

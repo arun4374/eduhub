@@ -19,6 +19,7 @@ export const metadata: Metadata = {
 const staticPages = [
   { name: "Home", href: "/" },
   { name: "All Question Papers", href: "/question-papers" },
+  { name: "Live Exam News", href: "/updates" },
   { name: "Important Questions", href: "/important-questions" },
   { name: "Departments Directory", href: "/department" },
   { name: "Articles & Circulars", href: "/articles" },

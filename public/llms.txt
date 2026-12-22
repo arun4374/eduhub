@@ -6,6 +6,7 @@ Arivon is an independent educational platform and is not officially affiliated w
 
 ## Core Pages
 - [Home](https://www.myarivon.in/): Search question papers, browse departments, and access student calculators.
+- [Live Exam News](https://www.myarivon.in/updates): Real-time Anna University exam timetables, result notices, and circulars.
 - [Question Papers](https://www.myarivon.in/question-papers): Fast searchable bank of previous semester Anna University question papers with direct PDF downloads.
 - [Important Questions](https://www.myarivon.in/important-questions): Curated Part A (2-mark) and Part B/C (13 & 15-mark) exam questions grouped by department and subject code.
 - [Departments Directory](https://www.myarivon.in/department): Engineering branches covered — CSE, ECE, EEE, MECH, and CIVIL.
