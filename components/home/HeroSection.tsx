@@ -62,7 +62,7 @@ export function HeroSection() {
   return (
     <section
       id="hero-section"
-      className="relative w-full pt-14 pb-16 md:pt-20 md:pb-24 bg-white dark:bg-[#0F0F0F] transition-colors duration-200 overflow-hidden"
+      className="relative w-full pt-28 pb-16 md:pt-36 md:pb-24 bg-white dark:bg-[#0F0F0F] transition-colors duration-200 overflow-hidden"
     >
       {/* Subtle masked grid background */}
       <div className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_75%_60%_at_50%_0%,#000_65%,transparent_100%)]" />

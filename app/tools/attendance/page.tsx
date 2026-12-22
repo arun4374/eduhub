@@ -102,7 +102,7 @@ export default function AttendancePage() {
     >
       <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[48rem] rounded-full bg-gradient-to-tr from-rose-500/10 via-indigo-500/10 to-sky-500/5 dark:from-rose-500/12 dark:via-indigo-500/12 dark:to-sky-500/5 blur-3xl" />
 
-      <div className="relative z-10 max-w-xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
+      <div className="relative z-10 max-w-xl mx-auto px-4 sm:px-6 pt-28 pb-12 sm:pt-32 sm:pb-16 space-y-8">
         {/* Header + Tool Switcher */}
         <div className="text-center space-y-4">
           <div className="inline-flex p-1 rounded-full bg-gray-100 dark:bg-zinc-900 border border-gray-200/80 dark:border-zinc-800">

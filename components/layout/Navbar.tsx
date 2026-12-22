@@ -140,7 +140,7 @@ export function Navbar() {
     <>
       <header
         id="main-header"
-        className="sticky top-0 z-50 w-full px-4 sm:px-6 pt-3 sm:pt-4 pointer-events-none"
+        className="fixed top-0 inset-x-0 z-50 w-full px-4 sm:px-6 pt-3 sm:pt-4 pointer-events-none"
       >
         <div
           ref={headerRef}
@@ -149,7 +149,7 @@ export function Navbar() {
           }`}
         >
           {/* Floating Glass Pill */}
-          <div className="h-14 px-3 sm:px-4 rounded-full border border-gray-200/80 dark:border-zinc-800/80 bg-white/85 dark:bg-[#141416]/85 backdrop-blur-xl shadow-lg shadow-gray-900/5 dark:shadow-black/30 flex items-center justify-between gap-2 sm:gap-3 transition-all duration-300">
+          <div className="h-14 px-3 sm:px-4 rounded-full border border-white/60 dark:border-white/10 bg-white/60 dark:bg-[#141416]/55 backdrop-blur-2xl shadow-lg shadow-gray-900/5 dark:shadow-black/30 ring-1 ring-gray-200/50 dark:ring-white/[0.06] flex items-center justify-between gap-2 sm:gap-3 transition-all duration-300">
             {/* Expanded Inline Search View */}
             {searchOpen ? (
               <form
