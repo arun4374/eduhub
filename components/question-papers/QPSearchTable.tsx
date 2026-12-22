@@ -17,7 +17,7 @@ import type { Document } from "@/data/mock-documents"
 import { Button } from "@/components/ui/button"
 import { Alertcard, type AlertType } from "@/components/ui/Alertcard"
 
-type QPDocument = Document & { code?: string; slug?: string }
+type QPDocument = Document & { code?: string; slug?: string; subjectSlug?: string }
 
 type Pagination = {
   currentPage?: number
@@ -33,7 +33,7 @@ type QPSearchTableProps = {
 }
 
 const ROWS_PER_PAGE = 10
-const DEBOUNCE_MS = 280
+const DEBOUNCE_MS = 180
 const POPULAR_CODES = ["CS3401", "EC3452", "MA3303", "EE3301", "CE3351"]
 
 function slugifyPart(text: string): string {
@@ -354,8 +354,8 @@ function SearchTableContent({
             >
               {documents.length > 0 ? (
                 documents.map((qp) => {
-                  const slug =
-                    qp.slug || generateFallbackSlug(qp.subject_name, qp.code)
+                  const subjectSlug =
+                    qp.subjectSlug || generateFallbackSlug(qp.subject_name, qp.code)
                   return (
                     <tr
                       id={`row-qp-item-${qp._id}`}
@@ -393,9 +393,9 @@ function SearchTableContent({
                         )}
                       </td>
                       <td className="py-3 px-3">
-                        {slug ? (
+                        {subjectSlug ? (
                           <Link
-                            href={`/question-papers/${slug}`}
+                            href={`/subject/${subjectSlug}`}
                             className="text-sm font-medium text-gray-900 dark:text-gray-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors line-clamp-1"
                           >
                             {qp.subject_name}
@@ -456,8 +456,8 @@ function SearchTableContent({
         >
           {documents.length > 0 ? (
             documents.map((qp) => {
-              const slug =
-                qp.slug || generateFallbackSlug(qp.subject_name, qp.code)
+              const subjectSlug =
+                qp.subjectSlug || generateFallbackSlug(qp.subject_name, qp.code)
               return (
                 <div
                   key={qp._id}
@@ -483,9 +483,9 @@ function SearchTableContent({
                         {qp.exam_period}
                       </span>
                     </div>
-                    {slug ? (
+                    {subjectSlug ? (
                       <Link
-                        href={`/question-papers/${slug}`}
+                        href={`/subject/${subjectSlug}`}
                         className="text-sm font-medium text-gray-900 dark:text-gray-100 hover:text-indigo-600 dark:hover:text-indigo-400 block truncate"
                       >
                         {qp.subject_name}

@@ -4,6 +4,7 @@ import type { Document } from "@/data/mock-documents"
 export type { Document }
 import dbConnect from "@/lib/dbConnect"
 import DocumentModel from "../models/document" // Assuming a Mongoose model exists at /models/document.js
+import SubjectModel from "../models/subject"
 import { unstable_cache } from "next/cache"
 
 const ALLOWED_URL_SCHEMES = ["http:", "https:"]
@@ -141,7 +142,7 @@ export const getRelatedDocuments = unstable_cache(
 // rest of the file. Matches your real route.ts filter fields and sort order.
 
 export type SearchDocumentsResult = {
-  documents: (Document & { code?: string; slug?: string })[]
+  documents: (Document & { code?: string; slug?: string; subjectSlug?: string })[]
   pagination: { currentPage: number; totalPages: number; totalDocuments: number }
 }
 
@@ -152,6 +153,12 @@ function escapeRegex(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
 
+// Lightweight in-memory TTL cache for search queries (60s) to avoid
+// hitting MongoDB repeatedly for the same query/page while staying fresh.
+const searchCache = new Map<string, { value: SearchDocumentsResult; expiresAt: number }>()
+const SEARCH_CACHE_TTL_MS = 60_000
+const SEARCH_CACHE_MAX_ENTRIES = 200
+
 const _searchQuestionPapers = async ({
   query,
   page = 1,
@@ -161,29 +168,43 @@ const _searchQuestionPapers = async ({
   page?: number
   limit?: number
 }): Promise<SearchDocumentsResult> => {
-  await dbConnect()
-
-  // Clamp inputs — prevents a malformed ?page=-5 or ?limit=99999 request
-  // from producing a negative skip or an unbounded query.
   const safePage = Math.max(1, Math.floor(page) || 1)
   const safeLimit = Math.min(50, Math.max(1, Math.floor(limit) || 10))
-  const skip = (safePage - 1) * safeLimit
+  const trimmed = query.trim()
 
+  const cacheKey = `${trimmed.toLowerCase()}::${safePage}::${safeLimit}`
+  const now = Date.now()
+  const cached = searchCache.get(cacheKey)
+  if (cached && cached.expiresAt > now) {
+    return cached.value
+  }
+
+  await dbConnect()
+
+  const skip = (safePage - 1) * safeLimit
   const filter: Record<string, any> = { type: "question_paper" }
 
-  const trimmed = query.trim()
   if (trimmed) {
-    const searchRegex = new RegExp(escapeRegex(trimmed), "i")
-    filter.$or = [
-      { subject_name: searchRegex },
-      { code: searchRegex },
-      { exam_period: searchRegex },
-      { regulation: searchRegex },
-    ]
+    // Fast path: full or prefix subject-code searches (e.g. "CS3401", "EC84")
+    // use an anchored regex on `code` instead of a 4-field $or regex scan.
+    if (/^[A-Za-z]{2,4}\d{0,4}$/.test(trimmed)) {
+      const codePrefix = new RegExp(`^${escapeRegex(trimmed)}`, "i")
+      filter.$or = [{ code: codePrefix }, { subject_name: new RegExp(escapeRegex(trimmed), "i") }]
+    } else {
+      const searchRegex = new RegExp(escapeRegex(trimmed), "i")
+      filter.$or = [
+        { subject_name: searchRegex },
+        { code: searchRegex },
+        { exam_period: searchRegex },
+        { regulation: searchRegex },
+        { department: searchRegex },
+      ]
+    }
   }
 
   const [documents, totalDocuments] = await Promise.all([
     DocumentModel.find(filter)
+      .select("_id subjectId subject_name code slug exam_period department semester regulation file_url pdf_filename type createdAt")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(safeLimit)
@@ -191,15 +212,32 @@ const _searchQuestionPapers = async ({
     DocumentModel.countDocuments(filter),
   ])
 
-  // JSON round-trip is the safest way to strip Mongoose lean() output of any
-  // non-plain values (ObjectId, Date, etc.) before this ever gets passed as
-  // a prop into a Client Component — avoids the RSC serialization error.
-  const serializedDocs = JSON.parse(JSON.stringify(documents)) as (Document & {
+  // Batch-resolve the real Subject slug for these 10 rows in a single indexed $in query
+  const subjectIds = Array.from(
+    new Set(documents.map((d: any) => d.subjectId).filter(Boolean).map(String))
+  )
+  const subjectSlugMap = new Map<string, string>()
+  if (subjectIds.length > 0) {
+    const subjects = await SubjectModel.find({ _id: { $in: subjectIds } })
+      .select("_id slug")
+      .lean()
+    for (const s of subjects as any[]) {
+      if (s.slug) subjectSlugMap.set(String(s._id), s.slug)
+    }
+  }
+
+  const enrichedDocs = documents.map((d: any) => ({
+    ...d,
+    subjectSlug: d.subjectId ? subjectSlugMap.get(String(d.subjectId)) : undefined,
+  }))
+
+  const serializedDocs = JSON.parse(JSON.stringify(enrichedDocs)) as (Document & {
     code?: string
     slug?: string
+    subjectSlug?: string
   })[]
 
-  return {
+  const result: SearchDocumentsResult = {
     documents: serializedDocs,
     pagination: {
       currentPage: safePage,
@@ -207,12 +245,16 @@ const _searchQuestionPapers = async ({
       totalPages: Math.max(1, Math.ceil(totalDocuments / safeLimit)),
     },
   }
+
+  if (searchCache.size >= SEARCH_CACHE_MAX_ENTRIES) {
+    const oldestKey = searchCache.keys().next().value
+    if (oldestKey) searchCache.delete(oldestKey)
+  }
+  searchCache.set(cacheKey, { value: result, expiresAt: now + SEARCH_CACHE_TTL_MS })
+
+  return result
 }
 
-// Not cached with unstable_cache: search queries are too varied (arbitrary
-// user input) to benefit from caching the way getQuestionPapers/findDocBySlug
-// do — every distinct query+page would just create a new, mostly-unused
-// cache entry.
 export const searchQuestionPapers = _searchQuestionPapers
 
 // Used by generateMetadata to decide whether a search query looks like a

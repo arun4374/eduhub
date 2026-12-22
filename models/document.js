@@ -120,6 +120,9 @@ documentSchema.index({ code: 1 });
 // Filter by dept + semester + regulation + type
 documentSchema.index({ department: 1, semester: 1, regulation: 1, type: 1 });
 
+// Fast default listing & search sort (type + newest first)
+documentSchema.index({ type: 1, createdAt: -1 });
+
 // Filter by exam period (e.g. all ND-2025 papers)
 documentSchema.index({ exam_period: 1 });
 
