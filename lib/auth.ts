@@ -1,0 +1,115 @@
+import "server-only"
+import crypto from "crypto"
+import { cookies } from "next/headers"
+import type { NextResponse } from "next/server"
+
+export const SESSION_COOKIE_NAME = "arivon_session"
+export const OAUTH_STATE_COOKIE_NAME = "arivon_oauth_state"
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30 // 30 days
+
+export interface SessionPayload {
+  userId: string
+  email: string
+  name: string
+  picture?: string
+  exp: number
+}
+
+function getAuthSecret(): string {
+  const secret =
+    process.env.AUTH_SECRET ||
+    process.env.NEXTAUTH_SECRET ||
+    process.env.RECAPTCHA_SECRET_KEY
+  if (secret) return secret
+  if (process.env.NODE_ENV !== "production") {
+    return "arivon-dev-insecure-session-secret"
+  }
+  throw new Error("AUTH_SECRET environment variable is not configured.")
+}
+
+function base64UrlEncode(input: Buffer | string): string {
+  return Buffer.from(input)
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "")
+}
+
+function base64UrlDecode(input: string): string {
+  const pad = input.length % 4 === 0 ? "" : "=".repeat(4 - (input.length % 4))
+  return Buffer.from(input.replace(/-/g, "+").replace(/_/g, "/") + pad, "base64").toString("utf8")
+}
+
+export function signSessionToken(
+  payload: Omit<SessionPayload, "exp">
+): string {
+  const fullPayload: SessionPayload = {
+    ...payload,
+    exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS,
+  }
+  const body = base64UrlEncode(JSON.stringify(fullPayload))
+  const sig = base64UrlEncode(
+    crypto.createHmac("sha256", getAuthSecret()).update(body).digest()
+  )
+  return `${body}.${sig}`
+}
+
+export function verifySessionToken(token: string): SessionPayload | null {
+  try {
+    const parts = token.split(".")
+    if (parts.length !== 2) return null
+    const [body, sig] = parts
+
+    const expectedSig = base64UrlEncode(
+      crypto.createHmac("sha256", getAuthSecret()).update(body).digest()
+    )
+    const a = Buffer.from(sig)
+    const b = Buffer.from(expectedSig)
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      return null
+    }
+
+    const parsed = JSON.parse(base64UrlDecode(body)) as SessionPayload
+    if (!parsed.exp || parsed.exp < Math.floor(Date.now() / 1000)) {
+      return null
+    }
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+export async function getSessionUser(): Promise<SessionPayload | null> {
+  try {
+    const cookieStore = await cookies()
+    const token = cookieStore.get(SESSION_COOKIE_NAME)?.value
+    if (!token) return null
+    return verifySessionToken(token)
+  } catch {
+    return null
+  }
+}
+
+export function attachSessionCookie(
+  res: NextResponse,
+  payload: Omit<SessionPayload, "exp">
+) {
+  const token = signSessionToken(payload)
+  res.cookies.set(SESSION_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: SESSION_MAX_AGE_SECONDS,
+  })
+}
+
+export function clearSessionCookie(res: NextResponse) {
+  res.cookies.set(SESSION_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  })
+}

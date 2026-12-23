@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
-import { Search, Sun, Moon, Menu, X, ArrowRight, ChevronDown } from "lucide-react"
+import { Search, Sun, Moon, Menu, X, ArrowRight, ChevronDown, User } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Subject } from "@/data/mock-subjects"
@@ -24,6 +24,11 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [allSubjects, setAllSubjects] = useState<Subject[]>([])
   const [subjectsLoading, setSubjectsLoading] = useState(true)
+  const [authUser, setAuthUser] = useState<{
+    name: string
+    email: string
+    picture?: string
+  } | null>(null)
 
   const headerRef = useRef<HTMLDivElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -31,6 +36,20 @@ export function Navbar() {
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  // Fetch optional session status
+  useEffect(() => {
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.authenticated && data?.user) {
+          setAuthUser(data.user)
+        } else {
+          setAuthUser(null)
+        }
+      })
+      .catch(() => {})
+  }, [pathname])
 
   // Fetch subjects once for instant search
   useEffect(() => {
@@ -305,6 +324,41 @@ export function Navbar() {
                     <span className="sr-only">Toggle theme</span>
                   </Button>
 
+                  {/* Optional Account / Sign-in Pill */}
+                  {authUser ? (
+                    <Link
+                      id="nav-profile-btn"
+                      href="/profile"
+                      aria-label="My Profile"
+                      title={authUser.name}
+                      className="hidden sm:inline-flex items-center gap-2 h-9 pl-1 pr-3 rounded-full border border-gray-200/80 dark:border-zinc-700/80 bg-gray-50/80 dark:bg-zinc-900/70 hover:border-indigo-400 transition-colors shrink-0"
+                    >
+                      {authUser.picture ? (
+                        <img
+                          src={authUser.picture}
+                          alt={authUser.name}
+                          className="h-7 w-7 rounded-full object-cover"
+                        />
+                      ) : (
+                        <span className="h-7 w-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
+                          {authUser.name.charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <span className="text-xs font-semibold text-gray-800 dark:text-gray-200 max-w-[90px] truncate">
+                        {authUser.name.split(" ")[0]}
+                      </span>
+                    </Link>
+                  ) : (
+                    <Link
+                      id="nav-signin-btn"
+                      href="/login"
+                      className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white text-xs font-semibold transition-colors shrink-0"
+                    >
+                      <User className="h-3.5 w-3.5" />
+                      <span>Sign in</span>
+                    </Link>
+                  )}
+
                   {/* Mobile Menu Toggle */}
                   <Button
                     id="mobile-menu-toggle-btn"
@@ -462,6 +516,14 @@ export function Navbar() {
                   </Link>
                 )
               })}
+              <Link
+                href={authUser ? "/profile" : "/login"}
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-base font-semibold px-4 py-3 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-between"
+              >
+                <span>{authUser ? `Profile (${authUser.name})` : "Sign in (Optional)"}</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
             <div className="mt-3 pt-3 border-t border-gray-200 dark:border-zinc-800 text-center text-xs text-gray-500 dark:text-gray-400">
               Arivon &copy; {new Date().getFullYear()}. All rights reserved.
