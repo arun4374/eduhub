@@ -58,6 +58,14 @@ export default async function ProfilePage() {
     attendanceAttended?: string
     updatedAt?: string | null
   } | null = null
+  let recentSubjects: {
+    slug: string
+    code: string
+    name: string
+    department?: string
+    semester?: number | null
+    viewedAt?: string
+  }[] = []
 
   try {
     await dbConnect()
@@ -102,6 +110,11 @@ export default async function ProfilePage() {
       )
       if ((profileDoc as any)?.studyData) {
         studyData = JSON.parse(JSON.stringify((profileDoc as any).studyData))
+      }
+      if (Array.isArray((profileDoc as any)?.recentSubjects)) {
+        recentSubjects = JSON.parse(
+          JSON.stringify((profileDoc as any).recentSubjects)
+        )
       }
     }
 
@@ -174,6 +187,7 @@ export default async function ProfilePage() {
           contributions={contributions}
           activities={activities}
           studyData={studyData}
+          recentSubjects={recentSubjects}
         />
       </div>
     </main>

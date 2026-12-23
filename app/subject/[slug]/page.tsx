@@ -11,6 +11,7 @@ import { TagsSection } from "@/components/shared/TagsSection"
 import { CommentSection } from "@/components/shared/CommentSection"
 import { AdSlot } from "@/components/shared/AdSlot"
 import { BookmarkButton } from "@/components/shared/BookmarkButton"
+import { RecentSubjectTracker } from "@/components/shared/RecentSubjectTracker"
 import type { Metadata } from "next"
 import { SITE_URL } from "@/config/site"
 import { Button } from "@/components/ui/button"
@@ -92,6 +93,13 @@ export default async function SubjectPage({ params }: PageProps) {
 
   return (
     <div id={`subject-page-${subject.code.toLowerCase()}`} className="bg-white dark:bg-[#0F0F0F] transition-colors duration-200">
+      <RecentSubjectTracker
+        slug={subject.slug}
+        code={subject.code}
+        name={subject.name}
+        department={subject.department}
+        semester={Number(subject.semester) || undefined}
+      />
       
       {/* Upper Jumbotron Title Node */}
       <BannerHeader

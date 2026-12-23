@@ -2,6 +2,7 @@ import React from "react"
 import type { Metadata } from "next"
 import { SITE_URL } from "@/config/site"
 import { HeroSection } from "@/components/home/HeroSection"
+import { ContinueStudyingSection } from "@/components/home/ContinueStudyingSection"
 import { DepartmentGrid } from "@/components/home/DepartmentGrid"
 import { RecentQPSection } from "@/components/home/RecentQPSection"
 import { ToolsSection } from "@/components/home/ToolsSection"
@@ -32,6 +33,9 @@ export default function HomePage() {
 
       {/* Main Educational Search Hero */}
       <HeroSection />
+
+      {/* Recently Viewed Subjects (Quick Resume) */}
+      <ContinueStudyingSection />
 
       {/* Engineering Branch Directory Grid */}
       <DepartmentGrid />

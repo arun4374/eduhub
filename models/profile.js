@@ -75,6 +75,19 @@ const profileSchema = new mongoose.Schema(
       attendancePercentage: { type: Number, default: null },
       updatedAt: { type: Date, default: null },
     },
+    recentSubjects: {
+      type: [
+        {
+          slug: { type: String, required: true, trim: true },
+          code: { type: String, required: true, trim: true },
+          name: { type: String, required: true, trim: true },
+          department: { type: String, default: "", trim: true },
+          semester: { type: Number, default: null },
+          viewedAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
   },
   {
     timestamps: true,

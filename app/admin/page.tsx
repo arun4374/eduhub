@@ -7,6 +7,7 @@ import dbConnect from "@/lib/dbConnect"
 import Contribution from "@/models/Contribution"
 import Report from "@/models/Report"
 import User from "@/models/user"
+import Update from "@/models/updates"
 import { AdminDashboard } from "@/components/admin/AdminDashboard"
 
 export const dynamic = "force-dynamic"
@@ -51,10 +52,11 @@ export default async function AdminPage() {
 
   await dbConnect()
 
-  const [contributionsRaw, reportsRaw, totalUsers] = await Promise.all([
+  const [contributionsRaw, reportsRaw, totalUsers, updatesRaw] = await Promise.all([
     Contribution.find({}).sort({ createdAt: -1 }).limit(100).lean(),
     Report.find({}).sort({ createdAt: -1 }).limit(100).lean(),
     User.countDocuments({ isDeleted: { $ne: true } }),
+    Update.find({}).sort({ createdAt: -1 }).limit(50).lean(),
   ])
 
   const initialContributions = (contributionsRaw as any[]).map((c) => ({
@@ -85,6 +87,17 @@ export default async function AdminPage() {
     createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : "",
   }))
 
+  const initialUpdates = (updatesRaw as any[]).map((u) => ({
+    _id: String(u._id),
+    title: u.title || "Announcement",
+    description: u.description || u.message || "",
+    content: u.content || u.message || "",
+    type: u.type || "news",
+    link: u.link || "",
+    isImportant: Boolean(u.isImportant),
+    createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : "",
+  }))
+
   return (
     <main className="min-h-screen bg-white dark:bg-[#0F0F0F] px-4 sm:px-6 pt-28 pb-16 sm:pt-32">
       <div className="max-w-6xl mx-auto">
@@ -93,6 +106,7 @@ export default async function AdminPage() {
           totalUsers={totalUsers}
           initialContributions={initialContributions}
           initialReports={initialReports}
+          initialUpdates={initialUpdates}
         />
       </div>
     </main>

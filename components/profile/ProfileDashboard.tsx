@@ -86,6 +86,14 @@ interface ProfileDashboardProps {
     attendanceAttended?: string
     updatedAt?: string | null
   } | null
+  recentSubjects?: {
+    slug: string
+    code: string
+    name: string
+    department?: string
+    semester?: number | null
+    viewedAt?: string
+  }[]
 }
 
 const STATUS_PILL: Record<string, string> = {
@@ -192,6 +200,7 @@ export function ProfileDashboard({
   contributions,
   activities,
   studyData,
+  recentSubjects = [],
 }: ProfileDashboardProps) {
   const [activeTab, setActiveTab] = useState<DashboardTab>("dashboard")
   const [activityFilter, setActivityFilter] = useState<
@@ -562,6 +571,39 @@ export function ProfileDashboard({
                 </Link>
               </div>
             </section>
+
+            {/* Recently Viewed Subjects */}
+            {recentSubjects.length > 0 && (
+              <section className="p-6 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] shadow-sm space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-800/80">
+                  <h2 className="text-base font-bold text-gray-900 dark:text-gray-50">
+                    Continue Studying
+                  </h2>
+                  <span className="text-[11px] text-gray-400">
+                    Recently viewed subjects
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {recentSubjects.slice(0, 4).map((sub) => (
+                    <Link
+                      key={sub.slug}
+                      href={`/subject/${sub.slug}`}
+                      className="group flex items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-gray-50/70 dark:bg-zinc-900/50 border border-gray-200/70 dark:border-zinc-800 hover:border-indigo-400 transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <span className="inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 mb-1">
+                          {sub.code}
+                        </span>
+                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 truncate">
+                          {sub.name}
+                        </p>
+                      </div>
+                      <ArrowUpRight className="h-4 w-4 text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 shrink-0" />
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Recent Activity Preview */}
             <section className="p-6 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] shadow-sm space-y-4">
