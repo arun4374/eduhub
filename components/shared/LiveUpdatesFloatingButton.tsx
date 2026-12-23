@@ -19,7 +19,7 @@ export function LiveUpdatesFloatingButton() {
       href="/updates"
       aria-label="Anna University Live Exam News & Updates"
       title="Live Exam News & Updates"
-      className="group fixed bottom-6 left-6 z-50 inline-flex items-center gap-2.5 h-12 px-4 rounded-full bg-white/85 dark:bg-[#161618]/85 backdrop-blur-xl text-gray-900 dark:text-gray-100 hover:text-indigo-600 dark:hover:text-indigo-400 border border-gray-200/80 dark:border-zinc-800 hover:border-indigo-400/70 dark:hover:border-indigo-500/50 shadow-lg shadow-gray-900/10 dark:shadow-black/40 transition-all duration-200 hover:-translate-y-0.5"
+      className="group fixed bottom-6 left-6 z-40 inline-flex items-center gap-2.5 h-12 px-4 rounded-full bg-white/85 dark:bg-[#161618]/85 backdrop-blur-xl text-gray-900 dark:text-gray-100 hover:text-indigo-600 dark:hover:text-indigo-400 border border-gray-200/80 dark:border-zinc-800 hover:border-indigo-400/70 dark:hover:border-indigo-500/50 shadow-lg shadow-gray-900/10 dark:shadow-black/40 transition-all duration-200 hover:-translate-y-0.5"
     >
       {/* Live Pulse Indicator */}
       <span className="relative flex h-2.5 w-2.5 shrink-0">
