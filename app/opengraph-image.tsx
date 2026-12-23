@@ -1,7 +1,5 @@
 import { ImageResponse } from "next/og"
 
-export const runtime = "edge"
-
 export const alt =
   "Arivon — Anna University Question Papers, Notes, Syllabus & Tools"
 export const size = {
