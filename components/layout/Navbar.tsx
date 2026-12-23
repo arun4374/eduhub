@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
-import { Search, Sun, Moon, Menu, X, ArrowRight, ChevronDown, User } from "lucide-react"
+import { Search, Sun, Moon, Menu, X, ArrowRight, ChevronDown, LogIn } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Subject } from "@/data/mock-subjects"
@@ -349,20 +349,20 @@ export function Navbar() {
                   href="/profile"
                   aria-label="My Profile"
                   title={authUser.name}
-                  className="inline-flex items-center gap-2.5 h-14 pl-2.5 pr-4 rounded-full border border-white/60 dark:border-white/10 bg-white/60 dark:bg-[#141416]/55 backdrop-blur-2xl shadow-lg shadow-gray-900/5 dark:shadow-black/30 ring-1 ring-gray-200/50 dark:ring-white/[0.06] hover:border-indigo-400/70 transition-all shrink-0"
+                  className="group inline-flex items-center gap-2 h-12 pl-1.5 pr-3.5 rounded-full border border-white/70 dark:border-white/10 bg-white/75 dark:bg-[#161618]/75 backdrop-blur-2xl shadow-md shadow-gray-900/5 dark:shadow-black/30 ring-1 ring-gray-200/60 dark:ring-white/[0.06] hover:ring-indigo-400/60 dark:hover:ring-indigo-500/50 transition-all shrink-0"
                 >
                   {authUser.picture ? (
                     <img
                       src={authUser.picture}
                       alt={authUser.name}
-                      className="h-8 w-8 rounded-full object-cover ring-1 ring-gray-200/70 dark:ring-zinc-700"
+                      className="h-8 w-8 rounded-full object-cover ring-1 ring-gray-200/80 dark:ring-zinc-700"
                     />
                   ) : (
                     <span className="h-8 w-8 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
                       {authUser.name.charAt(0).toUpperCase()}
                     </span>
                   )}
-                  <span className="text-xs font-semibold text-gray-800 dark:text-gray-100 max-w-[96px] truncate">
+                  <span className="text-xs font-semibold text-gray-800 dark:text-gray-100 max-w-[92px] truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                     {authUser.name.split(" ")[0]}
                   </span>
                 </Link>
@@ -370,9 +370,11 @@ export function Navbar() {
                 <Link
                   id="nav-signin-btn"
                   href="/login"
-                  className="inline-flex items-center gap-2 h-14 px-5 rounded-full bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white text-xs font-semibold shadow-lg shadow-indigo-600/20 dark:shadow-indigo-500/20 transition-all shrink-0"
+                  className="group inline-flex items-center gap-2 h-12 pl-2 pr-4 rounded-full border border-white/70 dark:border-white/10 bg-white/80 dark:bg-[#161618]/80 backdrop-blur-2xl shadow-md shadow-gray-900/5 dark:shadow-black/30 ring-1 ring-gray-200/70 dark:ring-white/[0.08] hover:ring-indigo-500/60 dark:hover:ring-indigo-400/60 text-xs font-semibold text-gray-900 dark:text-gray-100 transition-all shrink-0"
                 >
-                  <User className="h-4 w-4" />
+                  <span className="h-8 w-8 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                    <LogIn className="h-3.5 w-3.5" />
+                  </span>
                   <span>Sign in</span>
                 </Link>
               )}

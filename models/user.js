@@ -146,4 +146,7 @@ userSchema.methods.getFcmTokenStrings = function () {
   return this.fcmTokens.map(t => t.token);
 };
 
+// Automatically remove deactivated users 30 days after deletedAt is set.
+userSchema.index({ deletedAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 30 });
+
 module.exports = mongoose.models.User || mongoose.model('User', userSchema);

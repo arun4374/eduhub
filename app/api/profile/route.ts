@@ -275,7 +275,7 @@ export async function DELETE() {
 
     await dbConnect();
     await User.findByIdAndUpdate(session.userId, {
-      $set: { isDeleted: true },
+      $set: { isDeleted: true, deletedAt: new Date() },
     });
 
     await logAccountActivity({
@@ -283,7 +283,7 @@ export async function DELETE() {
       email: session.email,
       action: "account_deactivate",
       title: "Deactivated Arivon account",
-      detail: "Signed out and marked account inactive",
+      detail: "Auto-deletes in 30 days unless you sign back in with Google",
     });
 
     const res = NextResponse.json(

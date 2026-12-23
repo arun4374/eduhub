@@ -77,9 +77,23 @@ export async function GET(req: NextRequest) {
 
     await dbConnect()
 
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
     let user = await User.findOne({ email })
+    let wasReactivated = false
+
     if (user?.isDeleted) {
-      return NextResponse.redirect(new URL("/login?error=account_deleted", origin))
+      const deletedTime = user.deletedAt ? new Date(user.deletedAt).getTime() : 0
+      if (deletedTime && Date.now() - deletedTime >= THIRTY_DAYS_MS) {
+        await Promise.all([
+          Profile.deleteOne({ userId: user._id }),
+          User.deleteOne({ _id: user._id }),
+        ])
+        user = null
+      } else {
+        user.isDeleted = false
+        user.deletedAt = null
+        wasReactivated = true
+      }
     }
 
     if (user) {
@@ -121,8 +135,12 @@ export async function GET(req: NextRequest) {
       userId: String(user._id),
       email: user.email,
       action: "login",
-      title: "Signed in with Google",
-      detail: "Web browser session started",
+      title: wasReactivated
+        ? "Reactivated account & signed in with Google"
+        : "Signed in with Google",
+      detail: wasReactivated
+        ? "Deactivated account restored within 30-day window"
+        : "Web browser session started",
     })
 
     return res

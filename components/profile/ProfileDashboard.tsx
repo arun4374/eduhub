@@ -830,7 +830,7 @@ export function ProfileDashboard({
                 Deactivate Account
               </h2>
               <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
-                Deactivating signs you out and disables your Arivon account. You can still browse all question papers, notes, and calculators without an account.
+                Deactivating signs you out and schedules your account for permanent deletion after 30 days. Signing back in with Google within 30 days automatically reactivates your account.
               </p>
 
               {!confirmDeactivate ? (
