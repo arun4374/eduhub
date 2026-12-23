@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Alertcard as AlertCard, type AlertType } from "@/components/ui/Alertcard"
+import { resolveDepartmentConfig } from "@/config/departments"
 
 interface ProfileFormProps {
   initialUser: {
@@ -42,7 +43,11 @@ const inputClass =
 export function ProfileForm({ initialUser }: ProfileFormProps) {
   const router = useRouter()
   const [name, setName] = useState(initialUser.name || "")
-  const [department, setDepartment] = useState(initialUser.department || "")
+  const [department, setDepartment] = useState(
+    resolveDepartmentConfig(initialUser.department)?.shortName ||
+      initialUser.department ||
+      ""
+  )
   const [semester, setSemester] = useState(initialUser.semester || "")
   const [institute, setInstitute] = useState(initialUser.institute || "")
   const [saving, setSaving] = useState(false)
@@ -124,16 +129,20 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {department && (
-              <Link
-                href={`/department/${department.toLowerCase()}`}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-colors"
-              >
-                <GraduationCap className="h-3.5 w-3.5" />
-                <span>My {department} Subjects</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            )}
+            {(() => {
+              const deptConfig = resolveDepartmentConfig(department)
+              if (!deptConfig) return null
+              return (
+                <Link
+                  href={`/department/${deptConfig.slug}`}
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-colors"
+                >
+                  <GraduationCap className="h-3.5 w-3.5" />
+                  <span>My {deptConfig.shortName} Subjects</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              )
+            })()}
 
             <Button
               type="button"

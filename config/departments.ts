@@ -49,3 +49,20 @@ export const DEPARTMENTS: DepartmentConfig[] = [
     iconName: "Building",
   }
 ];
+
+export function resolveDepartmentConfig(raw?: string | null): DepartmentConfig | null {
+  if (!raw) return null
+  const val = raw.trim().toLowerCase()
+  if (!val) return null
+
+  return (
+    DEPARTMENTS.find(
+      (d) =>
+        d.slug === val ||
+        d.shortName.toLowerCase() === val ||
+        d.fullName.toLowerCase() === val ||
+        val.includes(d.fullName.toLowerCase()) ||
+        val.startsWith(d.slug)
+    ) || null
+  )
+}

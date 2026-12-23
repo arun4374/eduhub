@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
-import { Search, Sun, Moon, Menu, X, ArrowRight, ChevronDown, User, GraduationCap } from "lucide-react"
+import { Search, Sun, Moon, Menu, X, ArrowRight, ChevronDown, User } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Subject } from "@/data/mock-subjects"
@@ -28,9 +28,6 @@ export function Navbar() {
     name: string
     email: string
     picture?: string
-    department?: string
-    semester?: string
-    isAdmin?: boolean
   } | null>(null)
 
   const headerRef = useRef<HTMLDivElement>(null)
@@ -166,12 +163,12 @@ export function Navbar() {
       >
         <div
           ref={headerRef}
-          className={`pointer-events-auto relative mx-auto transition-all duration-300 ease-out ${
+          className={`pointer-events-auto relative mx-auto flex items-center justify-center gap-2.5 sm:gap-3 transition-all duration-300 ease-out ${
             searchOpen ? "max-w-3xl" : "max-w-5xl"
           }`}
         >
-          {/* Floating Glass Pill */}
-          <div className="h-14 px-3 sm:px-4 rounded-full border border-white/60 dark:border-white/10 bg-white/60 dark:bg-[#141416]/55 backdrop-blur-2xl shadow-lg shadow-gray-900/5 dark:shadow-black/30 ring-1 ring-gray-200/50 dark:ring-white/[0.06] flex items-center justify-between gap-2 sm:gap-3 transition-all duration-300">
+          {/* Floating Glass Pill (Main Navbar) */}
+          <div className="flex-1 min-w-0 h-14 px-3 sm:px-4 rounded-full border border-white/60 dark:border-white/10 bg-white/60 dark:bg-[#141416]/55 backdrop-blur-2xl shadow-lg shadow-gray-900/5 dark:shadow-black/30 ring-1 ring-gray-200/50 dark:ring-white/[0.06] flex items-center justify-between gap-2 sm:gap-3 transition-all duration-300">
             {/* Expanded Inline Search View */}
             {searchOpen ? (
               <form
@@ -327,60 +324,6 @@ export function Navbar() {
                     <span className="sr-only">Toggle theme</span>
                   </Button>
 
-                  {/* 1-Click My Semester Shortcut */}
-                  {authUser?.department && (
-                    <Link
-                      href={`/department/${authUser.department.toLowerCase()}${
-                        authUser.semester ? `?sem=${authUser.semester}` : ""
-                      }`}
-                      title={`Jump to ${authUser.department}${
-                        authUser.semester ? ` Semester ${authUser.semester}` : ""
-                      }`}
-                      className="hidden xl:inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/80 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 text-xs font-semibold transition-colors shrink-0"
-                    >
-                      <GraduationCap className="h-3.5 w-3.5 shrink-0" />
-                      <span>
-                        {authUser.department}
-                        {authUser.semester ? ` · S${authUser.semester}` : ""}
-                      </span>
-                    </Link>
-                  )}
-
-                  {/* Optional Account / Sign-in Pill */}
-                  {authUser ? (
-                    <Link
-                      id="nav-profile-btn"
-                      href="/profile"
-                      aria-label="My Profile"
-                      title={authUser.name}
-                      className="hidden sm:inline-flex items-center gap-2 h-9 pl-1 pr-3 rounded-full border border-gray-200/80 dark:border-zinc-700/80 bg-gray-50/80 dark:bg-zinc-900/70 hover:border-indigo-400 transition-colors shrink-0"
-                    >
-                      {authUser.picture ? (
-                        <img
-                          src={authUser.picture}
-                          alt={authUser.name}
-                          className="h-7 w-7 rounded-full object-cover"
-                        />
-                      ) : (
-                        <span className="h-7 w-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
-                          {authUser.name.charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                      <span className="text-xs font-semibold text-gray-800 dark:text-gray-200 max-w-[90px] truncate">
-                        {authUser.name.split(" ")[0]}
-                      </span>
-                    </Link>
-                  ) : (
-                    <Link
-                      id="nav-signin-btn"
-                      href="/login"
-                      className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white text-xs font-semibold transition-colors shrink-0"
-                    >
-                      <User className="h-3.5 w-3.5" />
-                      <span>Sign in</span>
-                    </Link>
-                  )}
-
                   {/* Mobile Menu Toggle */}
                   <Button
                     id="mobile-menu-toggle-btn"
@@ -396,6 +339,45 @@ export function Navbar() {
               </>
             )}
           </div>
+
+          {/* Separate Floating Sign-in / Profile Pill */}
+          {!searchOpen && (
+            <div className="hidden sm:flex items-center shrink-0">
+              {authUser ? (
+                <Link
+                  id="nav-profile-btn"
+                  href="/profile"
+                  aria-label="My Profile"
+                  title={authUser.name}
+                  className="inline-flex items-center gap-2.5 h-14 pl-2.5 pr-4 rounded-full border border-white/60 dark:border-white/10 bg-white/60 dark:bg-[#141416]/55 backdrop-blur-2xl shadow-lg shadow-gray-900/5 dark:shadow-black/30 ring-1 ring-gray-200/50 dark:ring-white/[0.06] hover:border-indigo-400/70 transition-all shrink-0"
+                >
+                  {authUser.picture ? (
+                    <img
+                      src={authUser.picture}
+                      alt={authUser.name}
+                      className="h-8 w-8 rounded-full object-cover ring-1 ring-gray-200/70 dark:ring-zinc-700"
+                    />
+                  ) : (
+                    <span className="h-8 w-8 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
+                      {authUser.name.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  <span className="text-xs font-semibold text-gray-800 dark:text-gray-100 max-w-[96px] truncate">
+                    {authUser.name.split(" ")[0]}
+                  </span>
+                </Link>
+              ) : (
+                <Link
+                  id="nav-signin-btn"
+                  href="/login"
+                  className="inline-flex items-center gap-2 h-14 px-5 rounded-full bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white text-xs font-semibold shadow-lg shadow-indigo-600/20 dark:shadow-indigo-500/20 transition-all shrink-0"
+                >
+                  <User className="h-4 w-4" />
+                  <span>Sign in</span>
+                </Link>
+              )}
+            </div>
+          )}
 
           {/* Floating Results Dropdown beneath the Expanded Search Bar */}
           <AnimatePresence>

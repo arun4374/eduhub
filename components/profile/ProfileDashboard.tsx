@@ -25,6 +25,7 @@ import {
   Database,
 } from "lucide-react"
 import { ProfileForm } from "@/components/profile/ProfileForm"
+import { resolveDepartmentConfig } from "@/config/departments"
 
 export type DashboardTab = "dashboard" | "activity" | "saved" | "submissions" | "account"
 
@@ -435,23 +436,24 @@ export function ProfileDashboard({
               </Link>
             )}
 
-            {initialUser.department && (
-              <Link
-                href={`/department/${initialUser.department.toLowerCase()}${
-                  initialUser.semester ? `?sem=${initialUser.semester}` : ""
-                }`}
-                className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-semibold bg-gray-50 dark:bg-zinc-900/60 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-              >
-                <span className="flex items-center gap-2">
-                  <GraduationCap className="h-4 w-4 text-indigo-500" />
-                  <span>
-                    My {initialUser.department}
-                    {initialUser.semester ? ` · Sem ${initialUser.semester}` : " Branch"}
+            {(() => {
+              const deptConfig = resolveDepartmentConfig(initialUser.department)
+              if (!deptConfig) return null
+              return (
+                <Link
+                  href={`/department/${deptConfig.slug}`}
+                  className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-semibold bg-gray-50 dark:bg-zinc-900/60 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <GraduationCap className="h-4 w-4 text-indigo-500" />
+                    <span>
+                      My {deptConfig.fullName} ({deptConfig.shortName})
+                    </span>
                   </span>
-                </span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            )}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              )
+            })()}
 
             <button
               type="button"
