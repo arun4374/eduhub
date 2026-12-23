@@ -7,6 +7,7 @@ import dbConnect from "@/lib/dbConnect"
 import Contribution from "@/models/Contribution"
 import Report from "@/models/Report"
 import User from "@/models/user"
+import Profile from "@/models/profile"
 import Update from "@/models/updates"
 import { AdminDashboard } from "@/components/admin/AdminDashboard"
 
@@ -52,12 +53,26 @@ export default async function AdminPage() {
 
   await dbConnect()
 
-  const [contributionsRaw, reportsRaw, totalUsers, updatesRaw] = await Promise.all([
+  const [contributionsRaw, reportsRaw, totalUsers, updatesRaw, usersRaw] = await Promise.all([
     Contribution.find({}).sort({ createdAt: -1 }).limit(100).lean(),
     Report.find({}).sort({ createdAt: -1 }).limit(100).lean(),
     User.countDocuments({ isDeleted: { $ne: true } }),
     Update.find({}).sort({ createdAt: -1 }).limit(50).lean(),
+    User.find({})
+      .select("name email profilePicture lastLogin createdAt isDeleted deletedAt")
+      .sort({ lastLogin: -1, createdAt: -1 })
+      .limit(200)
+      .lean(),
   ])
+
+  const userIds = (usersRaw as any[]).map((u) => u._id)
+  const profilesRaw = await Profile.find({ userId: { $in: userIds } })
+    .select("userId department semester institute bookmarks")
+    .lean()
+  const profileMap = new Map<string, any>()
+  for (const p of profilesRaw as any[]) {
+    profileMap.set(String(p.userId), p)
+  }
 
   const initialContributions = (contributionsRaw as any[]).map((c) => ({
     submissionId: c.submissionId,
@@ -98,6 +113,25 @@ export default async function AdminPage() {
     createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : "",
   }))
 
+  const initialUsers = (usersRaw as any[]).map((u) => {
+    const p = profileMap.get(String(u._id))
+    return {
+      _id: String(u._id),
+      name: u.name || "Student",
+      email: u.email,
+      profilePicture: u.profilePicture || "",
+      lastLogin: u.lastLogin ? new Date(u.lastLogin).toISOString() : "",
+      createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : "",
+      isDeleted: Boolean(u.isDeleted),
+      deletedAt: u.deletedAt ? new Date(u.deletedAt).toISOString() : null,
+      department: p?.department || "",
+      semester: p?.semester || "",
+      institute: p?.institute || "",
+      bookmarkCount: Array.isArray(p?.bookmarks) ? p.bookmarks.length : 0,
+      isAdmin: isAdminEmail(u.email),
+    }
+  })
+
   return (
     <main className="min-h-screen bg-white dark:bg-[#0F0F0F] px-4 sm:px-6 pt-28 pb-16 sm:pt-32">
       <div className="max-w-6xl mx-auto">
@@ -107,6 +141,7 @@ export default async function AdminPage() {
           initialContributions={initialContributions}
           initialReports={initialReports}
           initialUpdates={initialUpdates}
+          initialUsers={initialUsers}
         />
       </div>
     </main>

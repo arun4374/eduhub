@@ -17,6 +17,9 @@ import {
   Trash2,
   Star,
   Plus,
+  RotateCcw,
+  UserX,
+  Bookmark,
 } from "lucide-react"
 
 export interface AdminContributionItem {
@@ -58,12 +61,29 @@ export interface AdminUpdateItem {
   createdAt: string
 }
 
+export interface AdminUserItem {
+  _id: string
+  name: string
+  email: string
+  profilePicture?: string
+  lastLogin?: string
+  createdAt?: string
+  isDeleted: boolean
+  deletedAt: string | null
+  department?: string
+  semester?: string
+  institute?: string
+  bookmarkCount: number
+  isAdmin: boolean
+}
+
 interface AdminDashboardProps {
   adminEmail: string
   totalUsers: number
   initialContributions: AdminContributionItem[]
   initialReports: AdminReportItem[]
   initialUpdates?: AdminUpdateItem[]
+  initialUsers?: AdminUserItem[]
 }
 
 const STATUS_BADGE: Record<string, string> = {
@@ -87,15 +107,18 @@ export function AdminDashboard({
   initialContributions,
   initialReports,
   initialUpdates = [],
+  initialUsers = [],
 }: AdminDashboardProps) {
-  const [tab, setTab] = useState<"contributions" | "reports" | "updates">("contributions")
+  const [tab, setTab] = useState<"contributions" | "reports" | "updates" | "users">("contributions")
   const [contributions, setContributions] = useState(initialContributions)
   const [reports, setReports] = useState(initialReports)
   const [updates, setUpdates] = useState(initialUpdates)
+  const [users, setUsers] = useState(initialUsers)
   const [statusFilter, setStatusFilter] = useState("all")
   const [query, setQuery] = useState("")
   const [busyId, setBusyId] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<string | null>(null)
+  const [confirmDeactivateUserId, setConfirmDeactivateUserId] = useState<string | null>(null)
 
   // New live update form state
   const [upTitle, setUpTitle] = useState("")
@@ -219,6 +242,74 @@ export function AdminDashboard({
         u.type.toLowerCase().includes(q)
     )
   }, [updates, query])
+
+  const filteredUsers = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return users.filter((u) => {
+      if (statusFilter === "active" && u.isDeleted) return false
+      if (statusFilter === "deactivated" && !u.isDeleted) return false
+      if (!q) return true
+      return (
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        (u.department || "").toLowerCase().includes(q) ||
+        (u.institute || "").toLowerCase().includes(q)
+      )
+    })
+  }, [users, statusFilter, query])
+
+  const activeUsersCount = useMemo(() => {
+    if (users.length === 0) return totalUsers
+    return users.filter((u) => !u.isDeleted).length
+  }, [users, totalUsers])
+
+  const handleUserStatusChange = async (
+    userId: string,
+    action: "deactivate" | "reactivate"
+  ) => {
+    setBusyId(userId)
+    setFeedback(null)
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, action }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        setFeedback(data?.message || "Failed to update user status.")
+        return
+      }
+      setUsers((prev) =>
+        prev.map((u) =>
+          u._id === userId
+            ? {
+                ...u,
+                isDeleted: Boolean(data.user.isDeleted),
+                deletedAt: data.user.deletedAt,
+              }
+            : u
+        )
+      )
+      setConfirmDeactivateUserId(null)
+      setFeedback(
+        action === "deactivate"
+          ? "User deactivated (scheduled for auto-delete in 30 days)."
+          : "User account reactivated."
+      )
+    } catch {
+      setFeedback("Network error while updating user status.")
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const getDaysRemaining = (deletedAt: string | null) => {
+    if (!deletedAt) return 30
+    const elapsedMs = Date.now() - new Date(deletedAt).getTime()
+    const daysLeft = Math.ceil(30 - elapsedMs / (1000 * 60 * 60 * 24))
+    return Math.max(0, daysLeft)
+  }
 
   const handlePublishUpdate = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -393,7 +484,7 @@ export function AdminDashboard({
             <Users className="h-4 w-4 text-indigo-500" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-gray-900 dark:text-gray-50">
-            {totalUsers}
+            {activeUsersCount}
           </p>
         </div>
       </div>
@@ -445,6 +536,21 @@ export function AdminDashboard({
               <Megaphone className="h-3.5 w-3.5" />
               Live Updates ({updates.length})
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab("users")
+                setStatusFilter("all")
+              }}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                tab === "users"
+                  ? "bg-indigo-600 text-white"
+                  : "bg-gray-100 dark:bg-zinc-900 text-gray-600 dark:text-gray-300"
+              }`}
+            >
+              <Users className="h-3.5 w-3.5" />
+              Users ({users.length})
+            </button>
           </div>
 
           <div className="relative w-full sm:w-64">
@@ -464,6 +570,8 @@ export function AdminDashboard({
           <div className="flex flex-wrap gap-1.5">
             {(tab === "contributions"
               ? ["all", "pending", "approved", "rejected"]
+              : tab === "users"
+              ? ["all", "active", "deactivated"]
               : ["all", "pending", "in_progress", "resolved", "closed"]
             ).map((s) => (
               <button
@@ -489,7 +597,124 @@ export function AdminDashboard({
         )}
 
         {/* List */}
-        {tab === "updates" ? (
+        {tab === "users" ? (
+          <div className="space-y-3">
+            {filteredUsers.length === 0 ? (
+              <p className="text-sm text-gray-500 dark:text-gray-400 py-8 text-center">
+                No users match this filter.
+              </p>
+            ) : (
+              filteredUsers.map((u) => {
+                const isSelf = u.email.toLowerCase() === adminEmail.toLowerCase()
+                const daysLeft = u.isDeleted ? getDaysRemaining(u.deletedAt) : null
+                return (
+                  <div
+                    key={u._id}
+                    className="p-4 rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-gray-50/60 dark:bg-zinc-900/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  >
+                    <div className="flex items-start gap-3 min-w-0">
+                      {u.profilePicture ? (
+                        <img
+                          src={u.profilePicture}
+                          alt={u.name}
+                          className="h-10 w-10 rounded-xl object-cover border border-gray-200 dark:border-zinc-700 shrink-0"
+                        />
+                      ) : (
+                        <div className="h-10 w-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold flex items-center justify-center shrink-0">
+                          {u.name.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-bold text-gray-900 dark:text-gray-100 truncate">
+                            {u.name}
+                          </p>
+                          {u.isAdmin && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30">
+                              Admin
+                            </span>
+                          )}
+                          {u.isDeleted ? (
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border border-red-200/70 dark:border-red-500/30">
+                              Deactivated · {daysLeft}d left
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/30">
+                              Active
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                          {u.email}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500 dark:text-gray-400 pt-0.5">
+                          <span>
+                            {u.department || "No branch"}
+                            {u.semester ? ` · Sem ${u.semester}` : ""}
+                          </span>
+                          {u.institute && <span className="truncate max-w-[200px]">{u.institute}</span>}
+                          <span className="inline-flex items-center gap-1">
+                            <Bookmark className="h-3 w-3" />
+                            {u.bookmarkCount} saved
+                          </span>
+                          <span>
+                            Last login:{" "}
+                            {u.lastLogin
+                              ? new Date(u.lastLogin).toLocaleDateString()
+                              : "—"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {u.isDeleted ? (
+                        <button
+                          type="button"
+                          disabled={busyId === u._id}
+                          onClick={() => handleUserStatusChange(u._id, "reactivate")}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          Reactivate
+                        </button>
+                      ) : confirmDeactivateUserId === u._id ? (
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={busyId === u._id}
+                            onClick={() => handleUserStatusChange(u._id, "deactivate")}
+                            className="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white hover:bg-red-700 disabled:opacity-40 cursor-pointer"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeactivateUserId(null)}
+                            className="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-600 dark:text-gray-300 cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={isSelf || busyId === u._id}
+                          title={isSelf ? "You cannot deactivate your own admin account" : "Deactivate account"}
+                          onClick={() => setConfirmDeactivateUserId(u._id)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400 border border-red-200/70 dark:border-red-500/30 hover:bg-red-600 hover:text-white transition-colors disabled:opacity-40 cursor-pointer"
+                        >
+                          <UserX className="h-3.5 w-3.5" />
+                          Deactivate
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )
+              })
+            )}
+          </div>
+        ) : tab === "updates" ? (
           <div className="space-y-6">
             <form
               onSubmit={handlePublishUpdate}
