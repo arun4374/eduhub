@@ -1,7 +1,5 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import path from "path"
-import { getLastUpdatedDateForFile } from "@/lib/git"
 import {
   FileText,
   GraduationCap,
@@ -19,9 +17,9 @@ import {
   Calendar,
 } from "lucide-react"
 
-// Explicit fallback date used only if git history isn't available (e.g. shallow CI clone).
-// Update this ONLY when you change the Terms of Service text below.
-const TERMS_LAST_UPDATED_FALLBACK = "2026-12-20T00:00:00+05:30"
+// Update this date ONLY when you actually revise the Terms of Service text below.
+// Keeping it explicit prevents site redesigns or unrelated repo commits from changing it.
+const TERMS_LAST_UPDATED = "2025-06-15T00:00:00+05:30"
 
 export const metadata: Metadata = {
   title: "Terms of Service | Arivon",
@@ -80,17 +78,7 @@ function SectionCard({
 }
 
 export default function TermsOfServicePage() {
-  const filePath = path.join(
-    process.cwd(),
-    "app",
-    "terms-of-service",
-    "page.tsx"
-  )
-  const lastUpdatedDate = getLastUpdatedDateForFile(
-    filePath,
-    TERMS_LAST_UPDATED_FALLBACK
-  )
-  const formattedDate = lastUpdatedDate.toLocaleDateString("en-US", {
+  const formattedDate = new Date(TERMS_LAST_UPDATED).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
