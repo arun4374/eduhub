@@ -26,9 +26,7 @@ export async function generateMetadata({
   const description = isFirstPage
     ? "Helpful articles and guides for Anna University students on exam preparation, projects, and career advice."
     : `Browse page ${page} of Anna University study guides, exam preparation tips, and career articles on Arivon.`
-  const canonicalUrl = isFirstPage
-    ? `${SITE_URL}/articles`
-    : `${SITE_URL}/articles?page=${page}`
+  const canonicalUrl = `${SITE_URL}/articles`
 
   return {
     title,

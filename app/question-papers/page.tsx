@@ -51,9 +51,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const description = isFirstPage
     ? "Download Anna University previous year question papers for CSE, ECE, EEE, Mech, Civil and more. Semester-wise, subject-wise, all regulations. Free PDF download."
     : `Browse page ${page} of Anna University previous year question papers across all departments, semesters, and regulations.`
-  const canonicalUrl = isFirstPage
-    ? `${SITE_URL}/question-papers`
-    : `${SITE_URL}/question-papers?page=${page}`
+  const canonicalUrl = `${SITE_URL}/question-papers`
 
   return {
     title,
