@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import Link from "next/link"
-import { Plus, Trash2, RotateCcw, Award, CheckCircle2 } from "lucide-react"
+import { Plus, Trash2, RotateCcw, Award, CheckCircle2, Target } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -21,6 +21,8 @@ export default function CGPACalculatorPage() {
     { id: "1", label: "Semester 1", gpa: "8.5", credits: "20" },
     { id: "2", label: "Semester 2", gpa: "8.0", credits: "22" },
   ])
+  const [targetCgpa, setTargetCgpa] = useState("8.5")
+  const [nextCredits, setNextCredits] = useState("22")
 
   let totalScore = 0
   let totalCredits = 0
@@ -113,6 +115,19 @@ export default function CGPACalculatorPage() {
   }
 
   const classification = cgpa !== null ? getClassification(cgpa) : null
+
+  const targetVal = parseFloat(targetCgpa)
+  const nextCredVal = parseFloat(nextCredits)
+  const canPlanTarget =
+    totalCredits > 0 &&
+    !isNaN(targetVal) &&
+    targetVal > 0 &&
+    targetVal <= 10 &&
+    !isNaN(nextCredVal) &&
+    nextCredVal > 0
+  const requiredGpa = canPlanTarget
+    ? (targetVal * (totalCredits + nextCredVal) - totalScore) / nextCredVal
+    : null
 
   return (
     <main
@@ -259,6 +274,98 @@ export default function CGPACalculatorPage() {
                   Reset
                 </Button>
               </div>
+            </div>
+
+            {/* Target CGPA Planner */}
+            <div
+              id="target-cgpa-planner"
+              className="p-5 sm:p-7 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] shadow-sm space-y-4"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
+                  <Target className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-sm sm:text-base font-bold text-gray-900 dark:text-gray-50">
+                    Target CGPA Planner
+                  </h2>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    Find out what GPA you need next semester to reach your goal.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="target-cgpa-input"
+                    className="text-xs font-medium text-gray-700 dark:text-gray-300 block"
+                  >
+                    Target CGPA
+                  </label>
+                  <Input
+                    id="target-cgpa-input"
+                    type="text"
+                    inputMode="decimal"
+                    value={targetCgpa}
+                    onChange={(e) => {
+                      if (e.target.value === "" || /^\d*\.?\d*$/.test(e.target.value)) {
+                        setTargetCgpa(e.target.value)
+                      }
+                    }}
+                    placeholder="e.g. 8.5"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="next-credits-input"
+                    className="text-xs font-medium text-gray-700 dark:text-gray-300 block"
+                  >
+                    Next Sem Credits
+                  </label>
+                  <Input
+                    id="next-credits-input"
+                    type="text"
+                    inputMode="decimal"
+                    value={nextCredits}
+                    onChange={(e) => {
+                      if (e.target.value === "" || /^\d*\.?\d*$/.test(e.target.value)) {
+                        setNextCredits(e.target.value)
+                      }
+                    }}
+                    placeholder="e.g. 22"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="p-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-200/70 dark:border-indigo-500/25 text-center">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 block">
+                    Required GPA
+                  </span>
+                  <span
+                    className={`text-xl font-black tabular-nums ${
+                      requiredGpa !== null && requiredGpa > 10
+                        ? "text-red-600 dark:text-red-400"
+                        : "text-indigo-600 dark:text-indigo-400"
+                    }`}
+                  >
+                    {requiredGpa !== null
+                      ? requiredGpa <= 0
+                        ? "0.00 (Already met!)"
+                        : requiredGpa.toFixed(2)
+                      : "--"}
+                  </span>
+                </div>
+              </div>
+
+              {requiredGpa !== null && requiredGpa > 10 && (
+                <p className="text-xs text-red-600 dark:text-red-400">
+                  A {requiredGpa.toFixed(2)} GPA exceeds the 10.0 maximum for a
+                  single semester — try spreading your target across 2 semesters.
+                </p>
+              )}
             </div>
           </div>
 

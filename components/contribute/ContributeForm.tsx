@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState, useEffect, type FormEvent } from "react"
 import Link from "next/link"
 import {
   Loader2,
@@ -86,6 +86,25 @@ export function ContributeForm() {
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({})
   const [submissionId, setSubmissionId] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+
+  // Auto-prefill contributor details if signed in
+  useEffect(() => {
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.authenticated && data?.user) {
+          setFormData((prev) => ({
+            ...prev,
+            contributorName: prev.contributorName || data.user.name || "",
+            contributorEmail: prev.contributorEmail || data.user.email || "",
+            college: prev.college || data.user.institute || "",
+            department: data.user.department || prev.department,
+            semester: data.user.semester || prev.semester,
+          }))
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   const setField = (name: keyof FormState, value: string) => {
     setFormData((prev) => ({ ...prev, [name]: value }))

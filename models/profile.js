@@ -1,31 +1,67 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose")
 
-const profileSchema = new mongoose.Schema({
-  userId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true,
-    unique: true // Enforces a one-to-one relationship between User and Profile
+const bookmarkSchema = new mongoose.Schema(
+  {
+    kind: {
+      type: String,
+      enum: ["subject", "qp"],
+      required: true,
+    },
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    code: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    href: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    savedAt: {
+      type: Date,
+      default: Date.now,
+    },
   },
-  department: {
-    type: String,
-    trim: true
+  { _id: false }
+)
+
+const profileSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      unique: true,
+    },
+    department: {
+      type: String,
+      trim: true,
+    },
+    semester: {
+      type: String,
+      trim: true,
+    },
+    institute: {
+      type: String,
+      trim: true,
+    },
+    dateOfBirth: {
+      type: Date,
+    },
+    bookmarks: {
+      type: [bookmarkSchema],
+      default: [],
+    },
   },
-  semester: {
-    type: String,
-    trim: true
-  },
-  institute: {
-    type: String,
-    trim: true
-  },
-  dateOfBirth: {
-    type: Date
+  {
+    timestamps: true,
   }
-}, {
-  // Automatically creates createdAt and updatedAt fields to satisfy the timestamp requirement
-  timestamps: true 
-});
+)
 
-// Prevent model overwrite error in Next.js development (Hot Module Replacement)
-module.exports = mongoose.models.Profile || mongoose.model('Profile', profileSchema);
+module.exports =
+  mongoose.models.Profile || mongoose.model("Profile", profileSchema)

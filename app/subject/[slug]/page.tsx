@@ -10,6 +10,7 @@ import { SyllabusSection } from "@/components/subject/SyllabusSection"
 import { TagsSection } from "@/components/shared/TagsSection"
 import { CommentSection } from "@/components/shared/CommentSection"
 import { AdSlot } from "@/components/shared/AdSlot"
+import { BookmarkButton } from "@/components/shared/BookmarkButton"
 import type { Metadata } from "next"
 import { SITE_URL } from "@/config/site"
 import { Button } from "@/components/ui/button"
@@ -138,6 +139,12 @@ export default async function SubjectPage({ params }: PageProps) {
             <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full border border-gray-200 dark:border-zinc-800 text-gray-600 dark:text-gray-400">
               Reg {subject.regulation}
             </span>
+            <BookmarkButton
+              kind="subject"
+              title={subject.name}
+              code={subject.code}
+              href={`/subject/${subject.slug}`}
+            />
           </div>
         </div>
 
@@ -172,7 +179,10 @@ export default async function SubjectPage({ params }: PageProps) {
 
             {/* Section C: Syllabus */}
             <div id="syllabus" className="scroll-mt-36">
-              <SyllabusSection syllabusMarkdown={subject.syllabus_markdown} />
+              <SyllabusSection
+                syllabusMarkdown={subject.syllabus_markdown}
+                subjectSlug={subject.slug}
+              />
             </div>
 
             {/* Direct Description footnote */}
