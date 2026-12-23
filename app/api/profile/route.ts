@@ -3,6 +3,7 @@ import dbConnect from "@/lib/dbConnect";
 import User from "../../../models/user";
 import Profile from "../../../models/profile";
 import { logAccountActivity } from "@/lib/activity";
+import { clearSessionCookie, getSessionUser } from "@/lib/auth";
 
 // ─── Helper: Build combined response object ───────────────────────────────────
 
@@ -255,6 +256,44 @@ export async function PUT(req: NextRequest) {
     );
   } catch (error) {
     console.error("PUT /api/profile error:", error);
+    return NextResponse.json(
+      { success: false, error: "Internal Server Error" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE() {
+  try {
+    const session = await getSessionUser();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    await dbConnect();
+    await User.findByIdAndUpdate(session.userId, {
+      $set: { isDeleted: true },
+    });
+
+    await logAccountActivity({
+      userId: session.userId,
+      email: session.email,
+      action: "account_deactivate",
+      title: "Deactivated Arivon account",
+      detail: "Signed out and marked account inactive",
+    });
+
+    const res = NextResponse.json(
+      { success: true, message: "Account deactivated." },
+      { status: 200 }
+    );
+    clearSessionCookie(res);
+    return res;
+  } catch (error) {
+    console.error("DELETE /api/profile error:", error);
     return NextResponse.json(
       { success: false, error: "Internal Server Error" },
       { status: 500 }

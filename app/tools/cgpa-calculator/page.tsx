@@ -1,8 +1,8 @@
 'use client'
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import Link from "next/link"
-import { Plus, Trash2, RotateCcw, Award, CheckCircle2, Target } from "lucide-react"
+import { Plus, Trash2, RotateCcw, Award, CheckCircle2, Target, Cloud, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -23,6 +23,44 @@ export default function CGPACalculatorPage() {
   ])
   const [targetCgpa, setTargetCgpa] = useState("8.5")
   const [nextCredits, setNextCredits] = useState("22")
+  const [syncAuth, setSyncAuth] = useState(false)
+  const [syncState, setSyncState] = useState<"idle" | "saving" | "saved">("idle")
+
+  useEffect(() => {
+    fetch("/api/tools-sync", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.authenticated) {
+          setSyncAuth(true)
+          if (Array.isArray(data?.studyData?.cgpaRows) && data.studyData.cgpaRows.length > 0) {
+            setRows(data.studyData.cgpaRows)
+          }
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  const handleCloudSync = async () => {
+    setSyncState("saving")
+    try {
+      const res = await fetch("/api/tools-sync", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cgpaRows: rows,
+          cgpaValue: cgpa !== null ? Number(cgpa.toFixed(2)) : null,
+        }),
+      })
+      if (res.ok) {
+        setSyncState("saved")
+        setTimeout(() => setSyncState("idle"), 2500)
+        return
+      }
+    } catch {
+      // ignore
+    }
+    setSyncState("idle")
+  }
 
   let totalScore = 0
   let totalCredits = 0
@@ -167,6 +205,37 @@ export default function CGPACalculatorPage() {
             Weighted cumulative GPA calculator tailored to Anna University
             standards. Calculated privately in your browser.
           </p>
+
+          <div className="flex justify-center">
+            {syncAuth ? (
+              <button
+                type="button"
+                onClick={handleCloudSync}
+                disabled={syncState === "saving"}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-colors cursor-pointer"
+              >
+                {syncState === "saved" ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    Saved to Profile
+                  </>
+                ) : (
+                  <>
+                    <Cloud className="h-3.5 w-3.5" />
+                    {syncState === "saving" ? "Saving..." : "Save CGPA to Profile"}
+                  </>
+                )}
+              </button>
+            ) : (
+              <Link
+                href="/login?next=/tools/cgpa-calculator"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900 text-gray-600 dark:text-gray-400 hover:border-indigo-400 transition-colors"
+              >
+                <Cloud className="h-3.5 w-3.5" />
+                Sign in with Google to save CGPA to cloud
+              </Link>
+            )}
+          </div>
         </div>
 
         {/* Main Grid */}

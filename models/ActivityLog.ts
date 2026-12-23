@@ -13,6 +13,9 @@ export type ActivityAction =
   | "bookmark_remove"
   | "report_submit"
   | "contribution_submit"
+  | "data_export"
+  | "account_deactivate"
+  | "study_sync"
 
 export interface IActivityLog extends MongooseDocument {
   userId?: mongoose.Types.ObjectId
@@ -48,6 +51,9 @@ const ActivityLogSchema = new Schema<IActivityLog>(
         "bookmark_remove",
         "report_submit",
         "contribution_submit",
+        "data_export",
+        "account_deactivate",
+        "study_sync",
       ],
       required: true,
       index: true,

@@ -17,10 +17,16 @@ import {
   Bug,
   UploadCloud,
   GraduationCap,
+  ShieldCheck,
+  Trash2,
+  Download,
+  AlertTriangle,
+  Calculator,
+  Database,
 } from "lucide-react"
 import { ProfileForm } from "@/components/profile/ProfileForm"
 
-export type DashboardTab = "dashboard" | "activity" | "saved" | "submissions"
+export type DashboardTab = "dashboard" | "activity" | "saved" | "submissions" | "account"
 
 export interface ActivityEntry {
   _id: string
@@ -32,6 +38,9 @@ export interface ActivityEntry {
     | "bookmark_remove"
     | "report_submit"
     | "contribution_submit"
+    | "data_export"
+    | "account_deactivate"
+    | "study_sync"
   title: string
   detail?: string
   href?: string
@@ -47,6 +56,7 @@ interface ProfileDashboardProps {
     semester?: string
     institute?: string
   }
+  isAdmin?: boolean
   bookmarks: {
     kind: string
     title: string
@@ -68,6 +78,13 @@ interface ProfileDashboardProps {
     createdAt: string
   }[]
   activities: ActivityEntry[]
+  studyData?: {
+    cgpaValue?: number | null
+    attendancePercentage?: number | null
+    attendanceConducted?: string
+    attendanceAttended?: string
+    updatedAt?: string | null
+  } | null
 }
 
 const STATUS_PILL: Record<string, string> = {
@@ -143,20 +160,48 @@ const ACTION_META: Record<
       "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400",
     group: "submissions",
   },
+  data_export: {
+    label: "Export",
+    icon: Download,
+    iconClass:
+      "bg-teal-50 text-teal-600 dark:bg-teal-500/15 dark:text-teal-400",
+    group: "security",
+  },
+  account_deactivate: {
+    label: "Account",
+    icon: AlertTriangle,
+    iconClass:
+      "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400",
+    group: "security",
+  },
+  study_sync: {
+    label: "Study Sync",
+    icon: Calculator,
+    iconClass:
+      "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400",
+    group: "security",
+  },
 }
 
 export function ProfileDashboard({
   initialUser,
+  isAdmin = false,
   bookmarks,
   reports,
   contributions,
   activities,
+  studyData,
 }: ProfileDashboardProps) {
   const [activeTab, setActiveTab] = useState<DashboardTab>("dashboard")
   const [activityFilter, setActivityFilter] = useState<
     "all" | "security" | "saved" | "submissions"
   >("all")
+  const [savedBookmarks, setSavedBookmarks] = useState(bookmarks)
+  const [removingHref, setRemovingHref] = useState<string | null>(null)
+  const [activityList, setActivityList] = useState(activities)
   const [signingOut, setSigningOut] = useState(false)
+  const [confirmDeactivate, setConfirmDeactivate] = useState(false)
+  const [deactivating, setDeactivating] = useState(false)
 
   const handleLogout = async () => {
     setSigningOut(true)
@@ -168,12 +213,61 @@ export function ProfileDashboard({
     }
   }
 
+  const handleRemoveBookmark = async (item: {
+    kind: string
+    title: string
+    code?: string
+    href: string
+  }) => {
+    setRemovingHref(item.href)
+    try {
+      const res = await fetch("/api/bookmarks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item),
+      })
+      const data = await res.json()
+      if (res.ok && data?.success && data.saved === false) {
+        setSavedBookmarks((prev) => prev.filter((b) => b.href !== item.href))
+        setActivityList((prev) => [
+          {
+            _id: `rem-${Date.now()}`,
+            action: "bookmark_remove",
+            title: `Removed ${item.code ? `${item.code} · ` : ""}${item.title}`,
+            detail: item.kind === "subject" ? "Subject bookmark" : "Question paper bookmark",
+            href: item.href,
+            createdAt: new Date().toISOString(),
+          },
+          ...prev,
+        ])
+      }
+    } catch {
+      // ignore transient error
+    } finally {
+      setRemovingHref(null)
+    }
+  }
+
+  const handleDeactivate = async () => {
+    setDeactivating(true)
+    try {
+      const res = await fetch("/api/profile", { method: "DELETE" })
+      if (res.ok) {
+        window.location.href = "/"
+        return
+      }
+    } catch {
+      // ignore
+    }
+    setDeactivating(false)
+  }
+
   const filteredActivities = useMemo(() => {
-    if (activityFilter === "all") return activities
-    return activities.filter(
+    if (activityFilter === "all") return activityList
+    return activityList.filter(
       (a) => ACTION_META[a.action]?.group === activityFilter
     )
-  }, [activities, activityFilter])
+  }, [activityList, activityFilter])
 
   const navItems: {
     id: DashboardTab
@@ -186,14 +280,24 @@ export function ProfileDashboard({
       id: "activity",
       label: "Activity",
       icon: History,
-      count: activities.length,
+      count: activityList.length,
     },
-    { id: "saved", label: "Saved", icon: Bookmark, count: bookmarks.length },
+    {
+      id: "saved",
+      label: "Saved",
+      icon: Bookmark,
+      count: savedBookmarks.length,
+    },
     {
       id: "submissions",
       label: "Submissions",
       icon: FolderKanban,
       count: contributions.length + reports.length,
+    },
+    {
+      id: "account",
+      label: "Account & Data",
+      icon: Database,
     },
   ]
 
@@ -316,16 +420,34 @@ export function ProfileDashboard({
             })}
           </nav>
 
-          {/* Department Shortcut + Sign Out */}
+          {/* Department Shortcut + Admin + Sign Out */}
           <div className="pt-3 border-t border-gray-100 dark:border-zinc-800/80 flex lg:flex-col gap-2">
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>Admin Panel</span>
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+
             {initialUser.department && (
               <Link
-                href={`/department/${initialUser.department.toLowerCase()}`}
+                href={`/department/${initialUser.department.toLowerCase()}${
+                  initialUser.semester ? `?sem=${initialUser.semester}` : ""
+                }`}
                 className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-semibold bg-gray-50 dark:bg-zinc-900/60 text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
               >
                 <span className="flex items-center gap-2">
                   <GraduationCap className="h-4 w-4 text-indigo-500" />
-                  <span>My {initialUser.department} Branch</span>
+                  <span>
+                    My {initialUser.department}
+                    {initialUser.semester ? ` · Sem ${initialUser.semester}` : " Branch"}
+                  </span>
                 </span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
@@ -353,7 +475,7 @@ export function ProfileDashboard({
               {[
                 {
                   label: "Saved",
-                  value: bookmarks.length,
+                  value: savedBookmarks.length,
                   tab: "saved" as DashboardTab,
                 },
                 {
@@ -368,7 +490,7 @@ export function ProfileDashboard({
                 },
                 {
                   label: "Activities",
-                  value: activities.length,
+                  value: activityList.length,
                   tab: "activity" as DashboardTab,
                 },
               ].map((stat) => (
@@ -391,6 +513,54 @@ export function ProfileDashboard({
             {/* Profile Preferences Form */}
             <ProfileForm initialUser={initialUser} />
 
+            {/* Cloud Study Stats */}
+            <section className="p-6 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] shadow-sm space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-800/80">
+                <h2 className="text-base font-bold text-gray-900 dark:text-gray-50">
+                  Synced Study Tools
+                </h2>
+                <span className="text-[11px] text-gray-400">
+                  {studyData?.updatedAt
+                    ? `Synced ${new Date(studyData.updatedAt).toLocaleDateString()}`
+                    : "Sync from calculators"}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Link
+                  href="/tools/cgpa-calculator"
+                  className="p-4 rounded-2xl bg-gray-50/70 dark:bg-zinc-900/50 border border-gray-200/70 dark:border-zinc-800 hover:border-indigo-400 transition-colors flex items-center justify-between"
+                >
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Saved CGPA
+                    </p>
+                    <p className="text-xl font-extrabold text-gray-900 dark:text-gray-50 mt-0.5">
+                      {typeof studyData?.cgpaValue === "number"
+                        ? studyData.cgpaValue.toFixed(2)
+                        : "—"}
+                    </p>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 text-gray-400" />
+                </Link>
+                <Link
+                  href="/tools/attendance"
+                  className="p-4 rounded-2xl bg-gray-50/70 dark:bg-zinc-900/50 border border-gray-200/70 dark:border-zinc-800 hover:border-indigo-400 transition-colors flex items-center justify-between"
+                >
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Saved Attendance
+                    </p>
+                    <p className="text-xl font-extrabold text-gray-900 dark:text-gray-50 mt-0.5">
+                      {typeof studyData?.attendancePercentage === "number"
+                        ? `${studyData.attendancePercentage.toFixed(1)}%`
+                        : "—"}
+                    </p>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 text-gray-400" />
+                </Link>
+              </div>
+            </section>
+
             {/* Recent Activity Preview */}
             <section className="p-6 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] shadow-sm space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-zinc-800/80">
@@ -405,9 +575,9 @@ export function ProfileDashboard({
                   View all →
                 </button>
               </div>
-              {activities.length > 0 ? (
+              {activityList.length > 0 ? (
                 <div className="space-y-2.5">
-                  {activities.slice(0, 3).map(renderActivityRow)}
+                  {activityList.slice(0, 3).map(renderActivityRow)}
                 </div>
               ) : (
                 <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
@@ -475,19 +645,18 @@ export function ProfileDashboard({
                 Saved Subjects &amp; Papers
               </h2>
               <span className="text-xs font-mono text-gray-500 dark:text-gray-400">
-                {bookmarks.length} saved
+                {savedBookmarks.length} saved
               </span>
             </div>
 
-            {bookmarks.length > 0 ? (
+            {savedBookmarks.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {bookmarks.map((item) => (
-                  <Link
+                {savedBookmarks.map((item) => (
+                  <div
                     key={item.href}
-                    href={item.href}
-                    className="group flex items-center justify-between gap-3 p-4 rounded-2xl bg-gray-50/70 dark:bg-zinc-900/50 border border-gray-200/70 dark:border-zinc-800 hover:border-indigo-400 transition-colors"
+                    className="group flex items-center justify-between gap-2 p-4 rounded-2xl bg-gray-50/70 dark:bg-zinc-900/50 border border-gray-200/70 dark:border-zinc-800 hover:border-indigo-400 transition-colors"
                   >
-                    <div className="min-w-0">
+                    <Link href={item.href} className="min-w-0 flex-1">
                       {item.code && (
                         <span className="inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 mb-1">
                           {item.code}
@@ -496,9 +665,26 @@ export function ProfileDashboard({
                       <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 truncate">
                         {item.title}
                       </p>
+                    </Link>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Link
+                        href={item.href}
+                        aria-label={`Open ${item.title}`}
+                        className="p-2 rounded-xl text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-white dark:hover:bg-zinc-800 transition-colors"
+                      >
+                        <ArrowUpRight className="h-4 w-4" />
+                      </Link>
+                      <button
+                        type="button"
+                        disabled={removingHref === item.href}
+                        onClick={() => handleRemoveBookmark(item)}
+                        aria-label={`Remove ${item.title}`}
+                        className="p-2 rounded-xl text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-40"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
                     </div>
-                    <ArrowUpRight className="h-4 w-4 text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 shrink-0" />
-                  </Link>
+                  </div>
                 ))}
               </div>
             ) : (
@@ -601,6 +787,77 @@ export function ProfileDashboard({
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   No issue reports submitted with this email.
                 </p>
+              )}
+            </section>
+          </div>
+        )}
+
+        {activeTab === "account" && (
+          <div className="space-y-6">
+            <section className="p-6 sm:p-7 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] shadow-sm space-y-4">
+              <h2 className="text-lg font-bold text-gray-900 dark:text-gray-50">
+                Sign-In Method
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                Your Arivon account uses <strong>Google Sign-In only</strong>—no separate password is stored on our servers.
+              </p>
+              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                <ShieldCheck className="h-4 w-4" />
+                Connected via Google ({initialUser.email})
+              </div>
+            </section>
+
+            <section className="p-6 sm:p-7 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] shadow-sm space-y-4">
+              <h2 className="text-lg font-bold text-gray-900 dark:text-gray-50">
+                Export Your Data
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                Download a JSON copy of your profile preferences, saved bookmarks, study stats, reports, contributions, and activity log.
+              </p>
+              <a
+                href="/api/profile/export"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-colors"
+              >
+                <Download className="h-4 w-4" />
+                Download Account JSON
+              </a>
+            </section>
+
+            <section className="p-6 sm:p-7 rounded-3xl border border-red-200/80 dark:border-red-500/30 bg-red-50/40 dark:bg-red-500/5 shadow-sm space-y-4">
+              <h2 className="text-lg font-bold text-red-700 dark:text-red-400">
+                Deactivate Account
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                Deactivating signs you out and disables your Arivon account. You can still browse all question papers, notes, and calculators without an account.
+              </p>
+
+              {!confirmDeactivate ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeactivate(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-300 dark:border-red-500/40 text-red-700 dark:text-red-300 hover:bg-red-100/70 dark:hover:bg-red-500/15 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  <AlertTriangle className="h-4 w-4" />
+                  Deactivate My Account
+                </button>
+              ) : (
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={deactivating}
+                    onClick={handleDeactivate}
+                    className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                  >
+                    {deactivating ? "Deactivating..." : "Confirm Deactivation"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeactivate(false)}
+                    className="px-4 py-2 rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold text-gray-700 dark:text-gray-300 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
               )}
             </section>
           </div>

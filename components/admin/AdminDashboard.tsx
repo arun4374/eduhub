@@ -1,0 +1,483 @@
+'use client'
+
+import React, { useMemo, useState } from "react"
+import Link from "next/link"
+import {
+  ShieldCheck,
+  UploadCloud,
+  Bug,
+  Users,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  ExternalLink,
+  Search,
+  ArrowLeft,
+} from "lucide-react"
+
+export interface AdminContributionItem {
+  submissionId: string
+  contributorName: string
+  contributorEmail: string
+  materialType: string
+  department: string
+  regulation: string
+  semester: string
+  subjectCode: string
+  subjectName: string
+  externalLink?: string
+  fileName?: string
+  notes?: string
+  status: "pending" | "approved" | "rejected"
+  createdAt: string
+}
+
+export interface AdminReportItem {
+  ticketId: string
+  name?: string
+  email?: string
+  category: string
+  pageUrl: string
+  description: string
+  status: "pending" | "in_progress" | "resolved" | "closed"
+  createdAt: string
+}
+
+interface AdminDashboardProps {
+  adminEmail: string
+  totalUsers: number
+  initialContributions: AdminContributionItem[]
+  initialReports: AdminReportItem[]
+}
+
+const STATUS_BADGE: Record<string, string> = {
+  pending:
+    "bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
+  approved:
+    "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
+  rejected:
+    "bg-red-50 text-red-700 border-red-200/80 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30",
+  in_progress:
+    "bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30",
+  resolved:
+    "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
+  closed:
+    "bg-gray-100 text-gray-700 border-gray-200 dark:bg-zinc-800 dark:text-gray-300 dark:border-zinc-700",
+}
+
+export function AdminDashboard({
+  adminEmail,
+  totalUsers,
+  initialContributions,
+  initialReports,
+}: AdminDashboardProps) {
+  const [tab, setTab] = useState<"contributions" | "reports">("contributions")
+  const [contributions, setContributions] = useState(initialContributions)
+  const [reports, setReports] = useState(initialReports)
+  const [statusFilter, setStatusFilter] = useState("all")
+  const [query, setQuery] = useState("")
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const [feedback, setFeedback] = useState<string | null>(null)
+
+  const pendingContributions = useMemo(
+    () => contributions.filter((c) => c.status === "pending").length,
+    [contributions]
+  )
+  const approvedContributions = useMemo(
+    () => contributions.filter((c) => c.status === "approved").length,
+    [contributions]
+  )
+  const pendingReports = useMemo(
+    () =>
+      reports.filter((r) => r.status === "pending" || r.status === "in_progress")
+        .length,
+    [reports]
+  )
+
+  const filteredContributions = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return contributions.filter((c) => {
+      if (statusFilter !== "all" && c.status !== statusFilter) return false
+      if (!q) return true
+      return (
+        c.subjectCode.toLowerCase().includes(q) ||
+        c.subjectName.toLowerCase().includes(q) ||
+        c.contributorEmail.toLowerCase().includes(q) ||
+        c.submissionId.toLowerCase().includes(q)
+      )
+    })
+  }, [contributions, statusFilter, query])
+
+  const filteredReports = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return reports.filter((r) => {
+      if (statusFilter !== "all" && r.status !== statusFilter) return false
+      if (!q) return true
+      return (
+        r.ticketId.toLowerCase().includes(q) ||
+        r.description.toLowerCase().includes(q) ||
+        (r.email || "").toLowerCase().includes(q) ||
+        r.pageUrl.toLowerCase().includes(q)
+      )
+    })
+  }, [reports, statusFilter, query])
+
+  const updateContributionStatus = async (
+    submissionId: string,
+    status: "pending" | "approved" | "rejected"
+  ) => {
+    setBusyId(submissionId)
+    setFeedback(null)
+    try {
+      const res = await fetch("/api/admin/contributions", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ submissionId, status }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        setFeedback(data?.message || "Failed to update contribution.")
+        return
+      }
+      setContributions((prev) =>
+        prev.map((c) =>
+          c.submissionId === submissionId ? { ...c, status } : c
+        )
+      )
+      setFeedback(`Submission ${submissionId} marked as ${status}.`)
+    } catch {
+      setFeedback("Network error while updating contribution.")
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const updateReportStatus = async (
+    ticketId: string,
+    status: "pending" | "in_progress" | "resolved" | "closed"
+  ) => {
+    setBusyId(ticketId)
+    setFeedback(null)
+    try {
+      const res = await fetch("/api/admin/reports", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticketId, status }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        setFeedback(data?.message || "Failed to update report.")
+        return
+      }
+      setReports((prev) =>
+        prev.map((r) => (r.ticketId === ticketId ? { ...r, status } : r))
+      )
+      setFeedback(`Report ${ticketId} marked as ${status.replace("_", " ")}.`)
+    } catch {
+      setFeedback("Network error while updating report.")
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>Admin Moderation</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-gray-50 tracking-tight">
+            Arivon Admin Dashboard
+          </h1>
+          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+            Signed in as <span className="font-medium">{adminEmail}</span>
+          </p>
+        </div>
+
+        <Link
+          href="/profile"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] text-gray-700 dark:text-gray-200 hover:border-indigo-400 transition-colors"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Profile
+        </Link>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="p-4 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618]">
+          <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+            <span>Pending Materials</span>
+            <UploadCloud className="h-4 w-4 text-amber-500" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-gray-900 dark:text-gray-50">
+            {pendingContributions}
+          </p>
+        </div>
+        <div className="p-4 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618]">
+          <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+            <span>Approved Materials</span>
+            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-gray-900 dark:text-gray-50">
+            {approvedContributions}
+          </p>
+        </div>
+        <div className="p-4 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618]">
+          <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+            <span>Open Reports</span>
+            <Bug className="h-4 w-4 text-rose-500" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-gray-900 dark:text-gray-50">
+            {pendingReports}
+          </p>
+        </div>
+        <div className="p-4 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618]">
+          <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+            <span>Active Accounts</span>
+            <Users className="h-4 w-4 text-indigo-500" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-gray-900 dark:text-gray-50">
+            {totalUsers}
+          </p>
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div className="p-4 sm:p-5 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setTab("contributions")
+                setStatusFilter("all")
+              }}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                tab === "contributions"
+                  ? "bg-indigo-600 text-white"
+                  : "bg-gray-100 dark:bg-zinc-900 text-gray-600 dark:text-gray-300"
+              }`}
+            >
+              Contributions ({contributions.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab("reports")
+                setStatusFilter("all")
+              }}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                tab === "reports"
+                  ? "bg-indigo-600 text-white"
+                  : "bg-gray-100 dark:bg-zinc-900 text-gray-600 dark:text-gray-300"
+              }`}
+            >
+              Issue Reports ({reports.length})
+            </button>
+          </div>
+
+          <div className="relative w-full sm:w-64">
+            <Search className="h-4 w-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search code, email, ID..."
+              className="w-full h-9 pl-9 pr-3 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+        </div>
+
+        {/* Status filters */}
+        <div className="flex flex-wrap gap-1.5">
+          {(tab === "contributions"
+            ? ["all", "pending", "approved", "rejected"]
+            : ["all", "pending", "in_progress", "resolved", "closed"]
+          ).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setStatusFilter(s)}
+              className={`px-3 py-1 rounded-full text-xs font-semibold border capitalize cursor-pointer ${
+                statusFilter === s
+                  ? "bg-indigo-600 text-white border-indigo-600"
+                  : "bg-gray-50 dark:bg-zinc-900 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-zinc-800"
+              }`}
+            >
+              {s.replace("_", " ")}
+            </button>
+          ))}
+        </div>
+
+        {feedback && (
+          <div className="px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200/70 dark:border-indigo-500/30 text-xs text-indigo-700 dark:text-indigo-300">
+            {feedback}
+          </div>
+        )}
+
+        {/* List */}
+        {tab === "contributions" ? (
+          <div className="space-y-3">
+            {filteredContributions.length === 0 ? (
+              <p className="text-sm text-gray-500 dark:text-gray-400 py-8 text-center">
+                No contributions match this filter.
+              </p>
+            ) : (
+              filteredContributions.map((item) => (
+                <div
+                  key={item.submissionId}
+                  className="p-4 rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-gray-50/60 dark:bg-zinc-900/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                        {item.subjectCode}
+                      </span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-gray-200/70 dark:bg-zinc-800 text-gray-700 dark:text-gray-300">
+                        {item.department} · Sem {item.semester} · Reg {item.regulation}
+                      </span>
+                      <span
+                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border capitalize ${
+                          STATUS_BADGE[item.status] || STATUS_BADGE.pending
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                    </div>
+                    <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                      {item.subjectName}{" "}
+                      <span className="font-normal text-xs text-gray-500">
+                        ({item.materialType.replace("_", " ")})
+                      </span>
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      By {item.contributorName} ({item.contributorEmail}) · ID:{" "}
+                      <span className="font-mono">{item.submissionId}</span>
+                    </p>
+                    {item.notes && (
+                      <p className="text-xs text-gray-600 dark:text-gray-300 pt-1">
+                        Note: {item.notes}
+                      </p>
+                    )}
+                    {item.externalLink && (
+                      <a
+                        href={item.externalLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline pt-1"
+                      >
+                        Open Material Link <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      disabled={busyId === item.submissionId || item.status === "approved"}
+                      onClick={() => updateContributionStatus(item.submissionId, "approved")}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 cursor-pointer"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === item.submissionId || item.status === "rejected"}
+                      onClick={() => updateContributionStatus(item.submissionId, "rejected")}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white hover:bg-red-700 disabled:opacity-40 cursor-pointer"
+                    >
+                      <XCircle className="h-3.5 w-3.5" />
+                      Reject
+                    </button>
+                    {item.status !== "pending" && (
+                      <button
+                        type="button"
+                        disabled={busyId === item.submissionId}
+                        onClick={() => updateContributionStatus(item.submissionId, "pending")}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-200 hover:border-indigo-400 cursor-pointer"
+                      >
+                        <Clock className="h-3.5 w-3.5" />
+                        Pending
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {filteredReports.length === 0 ? (
+              <p className="text-sm text-gray-500 dark:text-gray-400 py-8 text-center">
+                No reports match this filter.
+              </p>
+            ) : (
+              filteredReports.map((rep) => (
+                <div
+                  key={rep.ticketId}
+                  className="p-4 rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-gray-50/60 dark:bg-zinc-900/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                        {rep.ticketId}
+                      </span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-gray-200/70 dark:bg-zinc-800 text-gray-700 dark:text-gray-300 capitalize">
+                        {rep.category.replace("_", " ")}
+                      </span>
+                      <span
+                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border capitalize ${
+                          STATUS_BADGE[rep.status] || STATUS_BADGE.pending
+                        }`}
+                      >
+                        {rep.status.replace("_", " ")}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-900 dark:text-gray-100">
+                      {rep.description}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                      Page: {rep.pageUrl} {rep.email ? `· ${rep.email}` : ""}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      disabled={busyId === rep.ticketId || rep.status === "in_progress"}
+                      onClick={() => updateReportStatus(rep.ticketId, "in_progress")}
+                      className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-40 cursor-pointer"
+                    >
+                      In Progress
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === rep.ticketId || rep.status === "resolved"}
+                      onClick={() => updateReportStatus(rep.ticketId, "resolved")}
+                      className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 cursor-pointer"
+                    >
+                      Resolve
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === rep.ticketId || rep.status === "closed"}
+                      onClick={() => updateReportStatus(rep.ticketId, "closed")}
+                      className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-200 hover:border-indigo-400 disabled:opacity-40 cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

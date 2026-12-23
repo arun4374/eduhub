@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import {
   CheckCircle2,
@@ -8,6 +8,8 @@ import {
   XCircle,
   RotateCcw,
   Sparkles,
+  Cloud,
+  Check,
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -18,6 +20,25 @@ const inputClass =
 export default function AttendancePage() {
   const [conducted, setConducted] = useState("45")
   const [attended, setAttended] = useState("38")
+  const [syncAuth, setSyncAuth] = useState(false)
+  const [syncState, setSyncState] = useState<"idle" | "saving" | "saved">("idle")
+
+  useEffect(() => {
+    fetch("/api/tools-sync", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.authenticated) {
+          setSyncAuth(true)
+          if (data?.studyData?.attendanceConducted) {
+            setConducted(data.studyData.attendanceConducted)
+          }
+          if (data?.studyData?.attendanceAttended) {
+            setAttended(data.studyData.attendanceAttended)
+          }
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   const totalVal = parseInt(conducted, 10)
   const attendVal = parseInt(attended, 10)
@@ -57,6 +78,29 @@ export default function AttendancePage() {
   const handleReset = () => {
     setConducted("")
     setAttended("")
+  }
+
+  const handleCloudSync = async () => {
+    setSyncState("saving")
+    try {
+      const res = await fetch("/api/tools-sync", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          attendanceConducted: conducted,
+          attendanceAttended: attended,
+          attendancePercentage: percentage,
+        }),
+      })
+      if (res.ok) {
+        setSyncState("saved")
+        setTimeout(() => setSyncState("idle"), 2500)
+        return
+      }
+    } catch {
+      // ignore
+    }
+    setSyncState("idle")
   }
 
   const getStatusStyle = () => {
@@ -133,6 +177,37 @@ export default function AttendancePage() {
             Check if you meet the 75% minimum attendance requirement under Anna
             University regulations.
           </p>
+
+          <div className="flex justify-center">
+            {syncAuth ? (
+              <button
+                type="button"
+                onClick={handleCloudSync}
+                disabled={syncState === "saving"}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-colors cursor-pointer"
+              >
+                {syncState === "saved" ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    Saved to Profile
+                  </>
+                ) : (
+                  <>
+                    <Cloud className="h-3.5 w-3.5" />
+                    {syncState === "saving" ? "Saving..." : "Save Attendance to Profile"}
+                  </>
+                )}
+              </button>
+            ) : (
+              <Link
+                href="/login?next=/tools/attendance"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900 text-gray-600 dark:text-gray-400 hover:border-indigo-400 transition-colors"
+              >
+                <Cloud className="h-3.5 w-3.5" />
+                Sign in with Google to save attendance to cloud
+              </Link>
+            )}
+          </div>
         </div>
 
         {/* Main Card */}

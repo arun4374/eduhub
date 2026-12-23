@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
-import { Search, Sun, Moon, Menu, X, ArrowRight, ChevronDown, User } from "lucide-react"
+import { Search, Sun, Moon, Menu, X, ArrowRight, ChevronDown, User, GraduationCap } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Subject } from "@/data/mock-subjects"
@@ -28,6 +28,9 @@ export function Navbar() {
     name: string
     email: string
     picture?: string
+    department?: string
+    semester?: string
+    isAdmin?: boolean
   } | null>(null)
 
   const headerRef = useRef<HTMLDivElement>(null)
@@ -323,6 +326,25 @@ export function Navbar() {
                     <Moon className="absolute transition-all duration-300 rotate-0 scale-100 dark:-rotate-90 dark:scale-0" />
                     <span className="sr-only">Toggle theme</span>
                   </Button>
+
+                  {/* 1-Click My Semester Shortcut */}
+                  {authUser?.department && (
+                    <Link
+                      href={`/department/${authUser.department.toLowerCase()}${
+                        authUser.semester ? `?sem=${authUser.semester}` : ""
+                      }`}
+                      title={`Jump to ${authUser.department}${
+                        authUser.semester ? ` Semester ${authUser.semester}` : ""
+                      }`}
+                      className="hidden xl:inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/80 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 text-xs font-semibold transition-colors shrink-0"
+                    >
+                      <GraduationCap className="h-3.5 w-3.5 shrink-0" />
+                      <span>
+                        {authUser.department}
+                        {authUser.semester ? ` · S${authUser.semester}` : ""}
+                      </span>
+                    </Link>
+                  )}
 
                   {/* Optional Account / Sign-in Pill */}
                   {authUser ? (

@@ -57,6 +57,24 @@ const profileSchema = new mongoose.Schema(
       type: [bookmarkSchema],
       default: [],
     },
+    studyData: {
+      cgpaRows: {
+        type: [
+          {
+            id: String,
+            label: String,
+            gpa: String,
+            credits: String,
+          },
+        ],
+        default: [],
+      },
+      cgpaValue: { type: Number, default: null },
+      attendanceConducted: { type: String, default: "" },
+      attendanceAttended: { type: String, default: "" },
+      attendancePercentage: { type: Number, default: null },
+      updatedAt: { type: Date, default: null },
+    },
   },
   {
     timestamps: true,

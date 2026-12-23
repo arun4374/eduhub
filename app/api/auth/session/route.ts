@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { getSessionUser } from "@/lib/auth"
+import { getSessionUser, isAdminEmail } from "@/lib/auth"
 import dbConnect from "@/lib/dbConnect"
 import User from "@/models/user"
 import Profile from "@/models/profile"
@@ -28,17 +28,19 @@ export async function GET() {
 
     const profile = await Profile.findOne({ userId: (user as any)._id }).lean()
 
+    const email = (user as any).email || session.email
     return NextResponse.json(
       {
         authenticated: true,
         user: {
           userId: String((user as any)._id),
           name: (user as any).name || session.name,
-          email: (user as any).email || session.email,
+          email,
           picture: (user as any).profilePicture || session.picture || "",
           department: (profile as any)?.department || "",
           semester: (profile as any)?.semester || "",
           institute: (profile as any)?.institute || "",
+          isAdmin: isAdminEmail(email),
         },
       },
       { headers: { "Cache-Control": "no-store" } }

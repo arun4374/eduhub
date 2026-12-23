@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
-import { getSessionUser } from "@/lib/auth"
+import { getSessionUser, isAdminEmail } from "@/lib/auth"
 import dbConnect from "@/lib/dbConnect"
 import User from "@/models/user"
 import Profile from "@/models/profile"
@@ -51,6 +51,13 @@ export default async function ProfilePage() {
     createdAt: string
   }[] = []
   let activities: ActivityEntry[] = []
+  let studyData: {
+    cgpaValue?: number | null
+    attendancePercentage?: number | null
+    attendanceConducted?: string
+    attendanceAttended?: string
+    updatedAt?: string | null
+  } | null = null
 
   try {
     await dbConnect()
@@ -93,6 +100,9 @@ export default async function ProfilePage() {
       bookmarks = JSON.parse(
         JSON.stringify((profileDoc as any)?.bookmarks || [])
       )
+      if ((profileDoc as any)?.studyData) {
+        studyData = JSON.parse(JSON.stringify((profileDoc as any).studyData))
+      }
     }
 
     reports = JSON.parse(JSON.stringify(reportDocs || []))
@@ -158,10 +168,12 @@ export default async function ProfilePage() {
 
         <ProfileDashboard
           initialUser={initialUser}
+          isAdmin={isAdminEmail(session.email)}
           bookmarks={bookmarks}
           reports={reports}
           contributions={contributions}
           activities={activities}
+          studyData={studyData}
         />
       </div>
     </main>

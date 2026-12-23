@@ -1,0 +1,100 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import { redirect } from "next/navigation"
+import { ShieldAlert, ArrowLeft } from "lucide-react"
+import { getSessionUser, isAdminEmail } from "@/lib/auth"
+import dbConnect from "@/lib/dbConnect"
+import Contribution from "@/models/Contribution"
+import Report from "@/models/Report"
+import User from "@/models/user"
+import { AdminDashboard } from "@/components/admin/AdminDashboard"
+
+export const dynamic = "force-dynamic"
+
+export const metadata: Metadata = {
+  title: "Admin Dashboard | Arivon",
+  description: "Moderation dashboard for Arivon contributions and issue reports.",
+  robots: { index: false },
+}
+
+export default async function AdminPage() {
+  const session = await getSessionUser()
+  if (!session) {
+    redirect("/login?next=/admin")
+  }
+
+  if (!isAdminEmail(session.email)) {
+    return (
+      <main className="min-h-[80vh] bg-white dark:bg-[#0F0F0F] px-4 sm:px-6 pt-28 pb-16 flex items-center justify-center">
+        <div className="max-w-md w-full p-7 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] text-center space-y-4 shadow-sm">
+          <div className="mx-auto h-12 w-12 rounded-2xl bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400 flex items-center justify-center">
+            <ShieldAlert className="h-6 w-6" />
+          </div>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">
+            Admin Access Required
+          </h1>
+          <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+            Your signed-in account (<span className="font-mono">{session.email}</span>) is not listed in{" "}
+            <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-zinc-800">ADMIN_EMAILS</code>.
+          </p>
+          <Link
+            href="/profile"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Profile
+          </Link>
+        </div>
+      </main>
+    )
+  }
+
+  await dbConnect()
+
+  const [contributionsRaw, reportsRaw, totalUsers] = await Promise.all([
+    Contribution.find({}).sort({ createdAt: -1 }).limit(100).lean(),
+    Report.find({}).sort({ createdAt: -1 }).limit(100).lean(),
+    User.countDocuments({ isDeleted: { $ne: true } }),
+  ])
+
+  const initialContributions = (contributionsRaw as any[]).map((c) => ({
+    submissionId: c.submissionId,
+    contributorName: c.contributorName,
+    contributorEmail: c.contributorEmail,
+    materialType: c.materialType,
+    department: c.department,
+    regulation: c.regulation,
+    semester: c.semester,
+    subjectCode: c.subjectCode,
+    subjectName: c.subjectName,
+    externalLink: c.externalLink || "",
+    fileName: c.fileName || "",
+    notes: c.notes || "",
+    status: c.status,
+    createdAt: c.createdAt ? new Date(c.createdAt).toISOString() : "",
+  }))
+
+  const initialReports = (reportsRaw as any[]).map((r) => ({
+    ticketId: r.ticketId,
+    name: r.name || "",
+    email: r.email || "",
+    category: r.category,
+    pageUrl: r.pageUrl,
+    description: r.description,
+    status: r.status,
+    createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : "",
+  }))
+
+  return (
+    <main className="min-h-screen bg-white dark:bg-[#0F0F0F] px-4 sm:px-6 pt-28 pb-16 sm:pt-32">
+      <div className="max-w-6xl mx-auto">
+        <AdminDashboard
+          adminEmail={session.email}
+          totalUsers={totalUsers}
+          initialContributions={initialContributions}
+          initialReports={initialReports}
+        />
+      </div>
+    </main>
+  )
+}
