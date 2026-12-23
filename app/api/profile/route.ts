@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/dbConnect";
 import User from "../../../models/user";
 import Profile from "../../../models/profile";
+import { logAccountActivity } from "@/lib/activity";
 
 // ─── Helper: Build combined response object ───────────────────────────────────
 
@@ -229,6 +230,20 @@ export async function PUT(req: NextRequest) {
       { $set: profileUpdates },
       { new: true, upsert: true }
     );
+
+    const changedParts: string[] = [];
+    if (name !== undefined) changedParts.push("name");
+    if (department !== undefined) changedParts.push(`department (${department})`);
+    if (semester !== undefined) changedParts.push(`semester ${semester}`);
+    if (institute !== undefined) changedParts.push("college");
+
+    await logAccountActivity({
+      userId: String(user._id),
+      email: user.email,
+      action: "profile_update",
+      title: "Updated profile details",
+      detail: changedParts.length > 0 ? `Updated ${changedParts.join(", ")}` : undefined,
+    });
 
     return NextResponse.json(
       {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import dbConnect from "@/lib/dbConnect"
 import Profile from "@/models/profile"
 import { getSessionUser } from "@/lib/auth"
+import { logAccountActivity } from "@/lib/activity"
 
 export interface BookmarkItem {
   kind: "subject" | "qp"
@@ -85,6 +86,18 @@ export async function POST(req: NextRequest) {
     }
 
     await profile.save()
+
+    await logAccountActivity({
+      userId: session.userId,
+      email: session.email,
+      action: saved ? "bookmark_add" : "bookmark_remove",
+      title: saved
+        ? `Saved ${body.code ? `${body.code} · ` : ""}${body.title}`
+        : `Removed ${body.code ? `${body.code} · ` : ""}${body.title}`,
+      detail: body.kind === "subject" ? "Subject bookmark" : "Question paper bookmark",
+      href: body.href,
+    })
+
     return NextResponse.json({
       success: true,
       saved,

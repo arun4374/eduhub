@@ -3,6 +3,7 @@ import dbConnect from "@/lib/dbConnect"
 import User from "@/models/user"
 import Profile from "@/models/profile"
 import { attachSessionCookie, OAUTH_STATE_COOKIE_NAME } from "@/lib/auth"
+import { logAccountActivity } from "@/lib/activity"
 
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin
@@ -115,6 +116,15 @@ export async function GET(req: NextRequest) {
       name: user.name,
       picture: user.profilePicture || picture,
     })
+
+    await logAccountActivity({
+      userId: String(user._id),
+      email: user.email,
+      action: "login",
+      title: "Signed in with Google",
+      detail: "Web browser session started",
+    })
+
     return res
   } catch (error) {
     console.error("Google OAuth callback error:", error)

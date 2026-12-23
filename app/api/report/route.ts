@@ -5,6 +5,7 @@ import nodemailer from "nodemailer";
 import dbConnect from '@/lib/dbConnect';
 import Report, { REPORT_CATEGORIES, type ReportCategory } from "@/models/Report";
 import { generateUniqueTicketId } from "@/lib/ticket";
+import { logAccountActivity } from "@/lib/activity";
 
 export async function POST(req: NextRequest) {
     try {
@@ -51,6 +52,14 @@ export async function POST(req: NextRequest) {
             // just emailing it, set fileUrl here to that hosted URL.
             status: "pending",
             statusHistory: [{ status: "pending", changedAt: new Date() }],
+        });
+
+        await logAccountActivity({
+            email,
+            action: "report_submit",
+            title: `Submitted issue report (${ticketId})`,
+            detail: pageUrl,
+            href: `/report/status?ticketId=${ticketId}`,
         });
 
         const transporter = nodemailer.createTransport({

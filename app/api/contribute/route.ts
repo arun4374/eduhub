@@ -8,6 +8,7 @@ import Contribution, {
   type MaterialType,
   type ContributionDepartment,
 } from "@/models/Contribution"
+import { logAccountActivity } from "@/lib/activity"
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10 MB
 const EMAIL_REGEX = /^[\w-.]+@([\w-]+\.)+[\w-]{2,}$/
@@ -370,6 +371,14 @@ export async function POST(req: NextRequest) {
       fileSize,
       notes: notes || undefined,
       status: "pending",
+    })
+
+    await logAccountActivity({
+      email: contributorEmail,
+      action: "contribution_submit",
+      title: `Contributed ${subjectCode} · ${subjectName}`,
+      detail: `Submission ${submissionId} (${materialTypeRaw.replace("_", " ")})`,
+      href: "/contribute",
     })
 
     // Send admin notification email if SMTP is configured (never fail request on mail error)
