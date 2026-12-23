@@ -8,7 +8,7 @@ import { Download } from "lucide-react"
 // Use ONE canonical domain across every page on the site (list page,
 // individual paper pages, sitemap, etc). Pick whichever is your real
 // production domain and update this everywhere it's hardcoded.
-const SITE_URL = "https://myarivon.in"
+const SITE_URL = "https://www.myarivon.in"
 
 // ─── Static Generation ────────────────────────────────────────────────────────
 

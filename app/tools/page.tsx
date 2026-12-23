@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   title: "Student Tools & Calculators — Arivon",
   description:
     "Free calculators built for Anna University students: compute cumulative CGPA, calculate semester GPA, and track your 75% attendance requirement.",
+  alternates: {
+    canonical: "https://www.myarivon.in/tools",
+  },
 }
 
 const tools = [

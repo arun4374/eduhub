@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description:
     "Convert Anna University CGPA to percentage (and percentage to CGPA) instantly with the official formula and a quick reference table from 6.0 to 10.0.",
   alternates: {
-    canonical: "https://myarivon.in/cgpa-to-percentage",
+    canonical: "https://www.myarivon.in/cgpa-to-percentage",
   },
 }
 

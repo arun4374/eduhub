@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Track the status of a bug report or suggestion you submitted using your ticket ID or email.",
   alternates: {
-    canonical: "https://myarivon.in/report/status",
+    canonical: "https://www.myarivon.in/report/status",
   },
 }
 

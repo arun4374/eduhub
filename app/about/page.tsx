@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   description:
     "Learn about Arivon — an independent educational resource hub helping Anna University engineering students access question papers, notes, syllabus checklists, and calculators for free.",
   alternates: {
-    canonical: "https://myarivon.in/about",
+    canonical: "https://www.myarivon.in/about",
   },
 }
 

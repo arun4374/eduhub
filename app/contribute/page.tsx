@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description:
     "Share Anna University question papers, lecture notes, syllabus copies, or important questions with fellow engineering students on Arivon.",
   alternates: {
-    canonical: "https://myarivon.in/contribute",
+    canonical: "https://www.myarivon.in/contribute",
   },
 }
 

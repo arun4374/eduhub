@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "A complete sitemap of Arivon, helping you navigate all our pages including departments, subjects, question papers, tools, and legal information.",
   alternates: {
-    canonical: "https://myarivon.in/sitemap",
+    canonical: "https://www.myarivon.in/sitemap",
   },
   robots: {
     index: false,

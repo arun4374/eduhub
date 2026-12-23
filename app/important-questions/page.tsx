@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     "Browse high-priority Part A (2-mark) and Part B/C (13 & 15-mark) repeated exam questions for Anna University CSE, ECE, EEE, MECH, and CIVIL subjects.",
   alternates: {
-    canonical: "https://myarivon.in/important-questions",
+    canonical: "https://www.myarivon.in/important-questions",
   },
 }
 

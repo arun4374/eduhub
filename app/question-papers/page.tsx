@@ -4,7 +4,7 @@ import type { Metadata } from "next"
 import { searchQuestionPapers, looksLikeSubjectCode } from "@/lib/documents"
 
 // Keep this identical to the SITE_URL used in app/question-papers/[slug]/page.tsx
-const SITE_URL = "https://myarivon.in"
+const SITE_URL = "https://www.myarivon.in"
 
 type Props = {
   searchParams: Promise<{ search?: string; page?: string }>
@@ -13,7 +13,8 @@ type Props = {
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const params = await searchParams
   const search = params?.search?.trim()
-  const page = parseInt(params?.page || "1", 10)
+  const parsedPage = parseInt(params?.page || "1", 10)
+  const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1
 
   if (search) {
     // Quick, cheap check of result count so we don't index thin/zero-result
@@ -24,9 +25,18 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     const isCleanQuery = looksLikeSubjectCode(search) || pagination.totalDocuments >= 2
     const shouldIndex = hasResults && isCleanQuery && page === 1
 
+    const title =
+      page > 1
+        ? `${search} Question Paper (Page ${page}) - Anna University | Arivon`
+        : `${search} Question Paper - Anna University | Arivon`
+    const description =
+      page > 1
+        ? `Page ${page} of ${search} previous year question papers and exam papers for Anna University Regulation 2021 students.`
+        : `Download ${search} previous year question papers, exam papers for Anna University Regulation 2021 students. Free PDF download.`
+
     return {
-      title: `${search} Question Paper - Anna University | Arivon`,
-      description: `Download ${search} previous year question papers, exam papers for Anna University Regulation 2021 students. Free PDF download.`,
+      title,
+      description,
       alternates: {
         canonical: `${SITE_URL}/question-papers?search=${encodeURIComponent(search)}`,
       },
@@ -34,16 +44,25 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     }
   }
 
+  const isFirstPage = page === 1
+  const title = isFirstPage
+    ? "Anna University Question Papers - All Departments | Arivon"
+    : `Anna University Question Papers (Page ${page}) | Arivon`
+  const description = isFirstPage
+    ? "Download Anna University previous year question papers for CSE, ECE, EEE, Mech, Civil and more. Semester-wise, subject-wise, all regulations. Free PDF download."
+    : `Browse page ${page} of Anna University previous year question papers across all departments, semesters, and regulations.`
+  const canonicalUrl = isFirstPage
+    ? `${SITE_URL}/question-papers`
+    : `${SITE_URL}/question-papers?page=${page}`
+
   return {
-    title: "Anna University Question Papers - All Departments | Arivon",
-    description:
-      "Download Anna University previous year question papers for CSE, ECE, EEE, Mech, Civil and more. Semester-wise, subject-wise, all regulations. Free PDF download.",
-    alternates: { canonical: `${SITE_URL}/question-papers` },
+    title,
+    description,
+    alternates: { canonical: canonicalUrl },
     openGraph: {
-      title: "Anna University Question Papers - Arivon",
-      description:
-        "Free download of previous year Anna University question papers, all departments and semesters.",
-      url: `${SITE_URL}/question-papers`,
+      title,
+      description,
+      url: canonicalUrl,
       type: "website",
     },
   }

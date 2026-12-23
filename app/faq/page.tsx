@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description:
     "Find answers to common questions about Arivon question papers, notes, syllabus checklists, GPA/CGPA/Attendance calculators, and contributing study materials.",
   alternates: {
-    canonical: "https://myarivon.in/faq",
+    canonical: "https://www.myarivon.in/faq",
   },
 }
 

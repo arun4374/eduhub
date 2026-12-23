@@ -4,15 +4,45 @@ import Link from "next/link"
 import { format } from "date-fns"
 import { ChevronLeft, ChevronRight, Eye, Flame, ArrowUpRight } from "lucide-react"
 import { AdSlot } from "@/components/shared/AdSlot"
-
-export const metadata: Metadata = {
-  title: "Articles - Arivon",
-  description:
-    "Helpful articles and guides for university students on exam preparation, projects, and career advice.",
-}
+import { SITE_URL } from "@/config/site"
 
 type ArticlesPageProps = {
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>
+}
+
+export async function generateMetadata({
+  searchParams,
+}: ArticlesPageProps): Promise<Metadata> {
+  const resolvedSearchParams = await searchParams
+  const pageRaw = resolvedSearchParams?.page
+  const pageNumber = Array.isArray(pageRaw) ? pageRaw[0] : pageRaw
+  const parsedPage = parseInt(pageNumber ?? "1", 10)
+  const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1
+
+  const isFirstPage = page === 1
+  const title = isFirstPage
+    ? "Articles & Exam Guides - Arivon"
+    : `Articles & Exam Guides (Page ${page}) - Arivon`
+  const description = isFirstPage
+    ? "Helpful articles and guides for Anna University students on exam preparation, projects, and career advice."
+    : `Browse page ${page} of Anna University study guides, exam preparation tips, and career articles on Arivon.`
+  const canonicalUrl = isFirstPage
+    ? `${SITE_URL}/articles`
+    : `${SITE_URL}/articles?page=${page}`
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonicalUrl,
+      type: "website",
+    },
+  }
 }
 
 function formatViews(views: number): string {

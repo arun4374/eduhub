@@ -28,7 +28,7 @@ export async function generateStaticParams() {
   }))
 }
 
-const SITE_URL = "https://myarivon.in"
+const SITE_URL = "https://www.myarivon.in"
 
 function formatViews(views: number): string {
   if (views >= 1_000_000) return `${(views / 1_000_000).toFixed(1)}m`
@@ -49,21 +49,27 @@ export async function generateMetadata({
 
   if (!article) {
     return {
-      title: "Article Not Found",
+      title: "Article Not Found | Arivon",
+      robots: { index: false, follow: true },
     }
   }
 
   const articleUrl = `${SITE_URL}/articles/${article.slug}`
+  const title = article.metaTitle || `${article.title} | Arivon`
+  const description =
+    article.metaDescription ||
+    article.excerpt ||
+    `Read ${article.title} on Arivon — exam guides and study resources for Anna University students.`
 
   return {
-    title: article.metaTitle,
-    description: article.metaDescription,
+    title,
+    description,
     alternates: {
       canonical: articleUrl,
     },
     openGraph: {
-      title: article.metaTitle,
-      description: article.metaDescription,
+      title,
+      description,
       url: articleUrl,
       siteName: "Arivon",
       type: "article",

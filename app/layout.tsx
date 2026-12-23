@@ -7,6 +7,7 @@ import { BackToTopButton } from '@/components/shared/BackToTopButton'
 import { LiveUpdatesFloatingButton } from '@/components/shared/LiveUpdatesFloatingButton'
 import { LiveUpdateToast } from '@/components/shared/LiveUpdateToast'
 import { Analytics } from "@vercel/analytics/next"
+import { SITE_URL } from '@/config/site'
 import './globals.css'
 
 const inter = Inter({
@@ -15,6 +16,7 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'Arivon - Anna University Study Materials, QP, Notes & Syllabus',
   description: 'Access Anna University question papers, lecture notes, syllabus checklists, and CGPA calculators for all engineering departments. Built for CSE, ECE, EEE, MECH, and CIVIL branches.',
   keywords: 'Anna University, Question Papers, Engineering Notes, Regulation 2021, Syllabus, CSE, ECE, EEE, MECH, CIVIL',

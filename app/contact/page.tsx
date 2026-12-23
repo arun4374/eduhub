@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description:
     "Get in touch with the Arivon team. We'd love to hear your questions, feedback, or suggestions.",
   alternates: {
-    canonical: "https://myarivon.in/contact",
+    canonical: "https://www.myarivon.in/contact",
   },
 }
 

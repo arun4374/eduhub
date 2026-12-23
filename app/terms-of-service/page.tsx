@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   description:
     "Terms and Conditions for using Arivon (myarivon.in), including Anna University study materials, question papers, syllabus guides, and student calculators.",
   alternates: {
-    canonical: "https://myarivon.in/terms-of-service",
+    canonical: "https://www.myarivon.in/terms-of-service",
   },
 }
 

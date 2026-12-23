@@ -1,4 +1,6 @@
 import React from "react"
+import type { Metadata } from "next"
+import { SITE_URL } from "@/config/site"
 import { HeroSection } from "@/components/home/HeroSection"
 import { DepartmentGrid } from "@/components/home/DepartmentGrid"
 import { RecentQPSection } from "@/components/home/RecentQPSection"
@@ -6,6 +8,23 @@ import { ToolsSection } from "@/components/home/ToolsSection"
 import { MobileAppSection } from "@/components/home/MobileAppSection"
 import { ContributeSection } from "@/components/home/ContributeSection"
 import { AdSlot } from "@/components/shared/AdSlot"
+
+export const metadata: Metadata = {
+  title: "Arivon — Anna University Question Papers, Notes, Syllabus & Calculators",
+  description:
+    "Free Anna University study hub for CSE, ECE, EEE, MECH, and CIVIL students. Download previous year question papers, lecture notes, Regulation 2021 syllabus, and use GPA/CGPA calculators.",
+  alternates: {
+    canonical: SITE_URL,
+  },
+  openGraph: {
+    title: "Arivon — Anna University Question Papers, Notes, Syllabus & Calculators",
+    description:
+      "Download Anna University previous year question papers, lecture notes, syllabus checklists, and use free GPA, CGPA, and attendance calculators.",
+    url: SITE_URL,
+    siteName: "Arivon",
+    type: "website",
+  },
+}
 
 export default function HomePage() {
   return (

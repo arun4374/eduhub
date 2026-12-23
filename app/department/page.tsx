@@ -21,6 +21,9 @@ export const metadata: Metadata = {
   title: "Engineering Departments — Arivon Anna University",
   description:
     "Choose your engineering discipline to view syllabus, lecture notes, textbook solutions and semester question papers for CSE, ECE, EEE, MECH and CIVIL branches.",
+  alternates: {
+    canonical: "https://www.myarivon.in/department",
+  },
 }
 
 const iconMap: Record<

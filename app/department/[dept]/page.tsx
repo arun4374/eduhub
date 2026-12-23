@@ -8,6 +8,8 @@ import { TagsSection } from "@/components/shared/TagsSection"
 import { CommentSection } from "@/components/shared/CommentSection"
 import { GraduationCap } from "lucide-react"
 import { RegulationSelector } from "@/components/department/RegulationSelector"
+import type { Metadata } from "next"
+import { SITE_URL } from "@/config/site"
 import { AdSlot } from "@/components/shared/AdSlot"
 
 interface PageProps {
@@ -16,18 +18,42 @@ interface PageProps {
 }
 
 // Generate dynamic metadata for SEO compliance:
-export async function generateMetadata({ params }: PageProps) {
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { dept } = await params
+  const resolvedSearchParams = await searchParams
   const department = DEPARTMENTS.find((d) => d.slug === dept.toLowerCase())
   if (!department) {
     return {
-      title: "Department Not Found",
+      title: "Department Not Found | Arivon",
+      robots: { index: false, follow: true },
     }
   }
 
+  const regulationParam =
+    typeof resolvedSearchParams?.regulation === "string"
+      ? resolvedSearchParams.regulation.trim()
+      : ""
+  const canonicalUrl = `${SITE_URL}/department/${department.slug}`
+
+  const title = regulationParam
+    ? `${department.fullName} (${department.shortName}) Regulation ${regulationParam} Study Materials — Arivon`
+    : `${department.fullName} (${department.shortName}) Study Materials — Arivon`
+  const description = regulationParam
+    ? `Download Anna University lecture notes, syllabus guides, and previous exam question papers for ${department.fullName} (Regulation ${regulationParam}).`
+    : `Download Anna University lecture notes, curriculum guides, and previous exam question papers for ${department.fullName} (Regulation 2021).`
+
   return {
-    title: `${department.fullName} (${department.shortName}) Study Materials — Arivon`,
-    description: `Download Anna University lecture notes, curriculum guides, and previous exam question papers for ${department.fullName} (Regulation 2021).`,
+    title,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonicalUrl,
+      type: "website",
+    },
   }
 }
 

@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   description:
     "Learn how Arivon (myarivon.in) collects, uses, stores, and protects your information across our Anna University study resources, calculators, and forms.",
   alternates: {
-    canonical: "https://myarivon.in/privacy-policy",
+    canonical: "https://www.myarivon.in/privacy-policy",
   },
 }
 

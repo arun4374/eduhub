@@ -10,6 +10,8 @@ import { SyllabusSection } from "@/components/subject/SyllabusSection"
 import { TagsSection } from "@/components/shared/TagsSection"
 import { CommentSection } from "@/components/shared/CommentSection"
 import { AdSlot } from "@/components/shared/AdSlot"
+import type { Metadata } from "next"
+import { SITE_URL } from "@/config/site"
 import { Button } from "@/components/ui/button"
 
 interface PageProps {
@@ -19,19 +21,35 @@ interface PageProps {
 }
 
 // Generate dynamic metadata for SEO compliance
-export async function generateMetadata({ params }: PageProps) {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
   const subject = await findSubjectBySlug(slug.toLowerCase())
   if (!subject) {
     return {
       title: "Subject Not Found — Arivon",
+      robots: { index: false, follow: true },
     }
   }
 
+  const title = `${subject.name} (${subject.code}) Study Materials — Arivon`
+  const description =
+    subject.metaDescription ||
+    `Download ${subject.name} (${subject.code}) Anna University syllabus, lecture notes, and previous year question papers for Regulation ${subject.regulation}.`
+  const canonicalUrl = `${SITE_URL}/subject/${subject.slug}`
+
   return {
-    title: `${subject.name} (${subject.code}) Study Materials — Arivon`,
-    description: subject.metaDescription,
+    title,
+    description,
     keywords: subject.keywords.join(", "),
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonicalUrl,
+      type: "article",
+    },
   }
 }
 
