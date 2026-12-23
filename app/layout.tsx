@@ -21,7 +21,17 @@ export const metadata: Metadata = {
   description: 'Access Anna University question papers, lecture notes, syllabus checklists, and CGPA calculators for all engineering departments. Built for CSE, ECE, EEE, MECH, and CIVIL branches.',
   keywords: 'Anna University, Question Papers, Engineering Notes, Regulation 2021, Syllabus, CSE, ECE, EEE, MECH, CIVIL',
   icons: {
-    icon: '/app_icon.png',
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48', type: 'image/x-icon' },
+      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512x512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
   },
   other: {
     'google-adsense-account': 'ca-pub-3699335518824613',
@@ -40,7 +50,7 @@ export default function RootLayout({
       '@type': 'Organization',
       name: 'Arivon',
       url: 'https://www.myarivon.in',
-      logo: 'https://www.myarivon.in/app_icon.png',
+      logo: 'https://www.myarivon.in/icon-512x512.png',
       description:
         'Free Anna University study materials hub offering question papers, lecture notes, syllabus checklists, and student calculators.',
       email: 'support@myarivon.in',
