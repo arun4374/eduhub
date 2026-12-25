@@ -53,7 +53,6 @@ export async function GET(req: NextRequest) {
 
     const docs = await DocumentModel.find(filter)
       .sort({ createdAt: -1 })
-      .limit(150)
       .lean()
 
     return NextResponse.json({ success: true, documents: docs })
@@ -179,6 +178,26 @@ export async function PATCH(req: NextRequest) {
     }
     if (body?.type !== undefined && VALID_TYPES.includes(body.type)) {
       updates.type = body.type
+    }
+    if (body?.subject_name !== undefined) {
+      const name = String(body.subject_name).trim().toUpperCase()
+      if (!name) {
+        return NextResponse.json(
+          { success: false, message: "Subject name cannot be empty." },
+          { status: 400 }
+        )
+      }
+      updates.subject_name = name
+    }
+    if (body?.code !== undefined) {
+      const code = String(body.code).trim().toUpperCase()
+      if (!code) {
+        return NextResponse.json(
+          { success: false, message: "Subject code cannot be empty." },
+          { status: 400 }
+        )
+      }
+      updates.code = code
     }
 
     await dbConnect()

@@ -87,6 +87,8 @@ export function AdminDocumentsPanel({
 
   // Edit / Delete state
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [editSubjectName, setEditSubjectName] = useState("")
+  const [editCode, setEditCode] = useState("")
   const [editUrl, setEditUrl] = useState("")
   const [editFilename, setEditFilename] = useState("")
   const [editExamPeriod, setEditExamPeriod] = useState("")
@@ -94,6 +96,7 @@ export function AdminDocumentsPanel({
     useState<AdminDocumentItem["type"]>("question_paper")
   const [busyId, setBusyId] = useState<string | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+  const [visibleCount, setVisibleCount] = useState(25)
 
   const matchingSubjects = useMemo(() => {
     const q = subjectSearch.trim().toLowerCase()
@@ -191,6 +194,8 @@ export function AdminDocumentsPanel({
 
   const startEdit = (doc: AdminDocumentItem) => {
     setEditingId(doc._id)
+    setEditSubjectName(doc.subject_name)
+    setEditCode(doc.code)
     setEditUrl(doc.file_url)
     setEditFilename(doc.pdf_filename)
     setEditExamPeriod(doc.exam_period || "")
@@ -207,6 +212,8 @@ export function AdminDocumentsPanel({
         body: JSON.stringify({
           id,
           type: editType,
+          subject_name: editSubjectName.trim(),
+          code: editCode.trim(),
           file_url: editUrl.trim(),
           pdf_filename: editFilename.trim(),
           exam_period: editExamPeriod.trim(),
@@ -226,6 +233,8 @@ export function AdminDocumentsPanel({
             ? {
                 ...d,
                 type: data.document.type,
+                subject_name: data.document.subject_name,
+                code: data.document.code,
                 file_url: data.document.file_url,
                 pdf_filename: data.document.pdf_filename,
                 exam_period: data.document.exam_period || "",
@@ -388,22 +397,30 @@ export function AdminDocumentsPanel({
         </div>
       </form>
 
-      {/* Filter Pills */}
-      <div className="flex flex-wrap gap-1.5">
-        {["all", ...TYPE_OPTIONS.map((t) => t.id)].map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTypeFilter(t)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border capitalize cursor-pointer ${
-              typeFilter === t
-                ? "bg-indigo-600 text-white border-indigo-600"
-                : "bg-white dark:bg-[#141417] text-gray-600 dark:text-gray-400 border-gray-200 dark:border-zinc-800"
-            }`}
-          >
-            {t.replace("_", " ")}
-          </button>
-        ))}
+      {/* Filter Pills + Total Count */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5">
+          {["all", ...TYPE_OPTIONS.map((t) => t.id)].map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => {
+                setTypeFilter(t)
+                setVisibleCount(25)
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border capitalize cursor-pointer ${
+                typeFilter === t
+                  ? "bg-indigo-600 text-white border-indigo-600"
+                  : "bg-white dark:bg-[#141417] text-gray-600 dark:text-gray-400 border-gray-200 dark:border-zinc-800"
+              }`}
+            >
+              {t.replace("_", " ")}
+            </button>
+          ))}
+        </div>
+        <span className="text-xs font-mono text-gray-500 dark:text-gray-400">
+          Showing {Math.min(visibleCount, filteredDocs.length)} of {filteredDocs.length}
+        </span>
       </div>
 
       {/* Document List */}
@@ -413,7 +430,7 @@ export function AdminDocumentsPanel({
             No documents match this filter.
           </p>
         ) : (
-          filteredDocs.map((doc) => {
+          filteredDocs.slice(0, visibleCount).map((doc) => {
             const isEditing = editingId === doc._id
             return (
               <div
@@ -422,6 +439,22 @@ export function AdminDocumentsPanel({
               >
                 {isEditing ? (
                   <div className="space-y-3">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                      <input
+                        type="text"
+                        value={editCode}
+                        onChange={(e) => setEditCode(e.target.value)}
+                        placeholder="Subject code"
+                        className="md:col-span-3 h-9 px-3 rounded-xl text-xs font-mono bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                      />
+                      <input
+                        type="text"
+                        value={editSubjectName}
+                        onChange={(e) => setEditSubjectName(e.target.value)}
+                        placeholder="Subject name"
+                        className="md:col-span-9 h-9 px-3 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                      />
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
                       <select
                         value={editType}
@@ -558,6 +591,18 @@ export function AdminDocumentsPanel({
               </div>
             )
           })
+        )}
+
+        {filteredDocs.length > visibleCount && (
+          <div className="flex justify-center pt-2">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + 50)}
+              className="px-5 py-2.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 bg-white dark:bg-[#141417] text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+            >
+              Load more ({filteredDocs.length - visibleCount} remaining)
+            </button>
+          </div>
         )}
       </div>
     </div>

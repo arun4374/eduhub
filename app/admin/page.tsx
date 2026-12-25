@@ -77,7 +77,6 @@ export default async function AdminPage() {
       .lean(),
     DocumentModel.find({})
       .sort({ createdAt: -1 })
-      .limit(150)
       .lean(),
     Subject.find({})
       .select("code name department semester regulation slug")
