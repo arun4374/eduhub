@@ -42,6 +42,8 @@ export interface ActivityEntry {
     | "data_export"
     | "account_deactivate"
     | "study_sync"
+    | "forum_post"
+    | "forum_reply"
   title: string
   detail?: string
   href?: string
@@ -189,6 +191,20 @@ const ACTION_META: Record<
     iconClass:
       "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400",
     group: "security",
+  },
+  forum_post: {
+    label: "Forum",
+    icon: FolderKanban,
+    iconClass:
+      "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400",
+    group: "submissions",
+  },
+  forum_reply: {
+    label: "Reply",
+    icon: FolderKanban,
+    iconClass:
+      "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400",
+    group: "submissions",
   },
 }
 

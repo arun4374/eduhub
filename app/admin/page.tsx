@@ -11,6 +11,7 @@ import Profile from "@/models/profile"
 import Update from "@/models/updates"
 import DocumentModel from "@/models/document"
 import Subject from "@/models/subject"
+import ForumPost from "@/models/ForumPost"
 import { AdminDashboard } from "@/components/admin/AdminDashboard"
 
 export const dynamic = "force-dynamic"
@@ -65,7 +66,7 @@ export default async function AdminPage() {
 
   await dbConnect()
 
-  const [contributionsRaw, reportsRaw, totalUsers, updatesRaw, usersRaw, documentsRaw, subjectsRaw] = await Promise.all([
+  const [contributionsRaw, reportsRaw, totalUsers, updatesRaw, usersRaw, documentsRaw, subjectsRaw, forumRaw] = await Promise.all([
     Contribution.find({}).sort({ createdAt: -1 }).limit(100).lean(),
     Report.find({}).sort({ createdAt: -1 }).limit(100).lean(),
     User.countDocuments({ isDeleted: { $ne: true } }),
@@ -81,6 +82,10 @@ export default async function AdminPage() {
     Subject.find({})
       .select("code name department semester regulation slug")
       .sort({ department: 1, semester: 1, code: 1 })
+      .lean(),
+    ForumPost.find({})
+      .sort({ isPinned: -1, createdAt: -1 })
+      .limit(100)
       .lean(),
   ])
 
@@ -178,6 +183,23 @@ export default async function AdminPage() {
     slug: s.slug,
   }))
 
+  const initialForumPosts = (forumRaw as any[]).map((p) => ({
+    _id: String(p._id),
+    title: p.title,
+    slug: p.slug,
+    category: p.category,
+    department: p.department || "",
+    subjectCode: p.subjectCode || "",
+    authorName: p.authorName,
+    authorEmail: p.authorEmail,
+    replyCount: Array.isArray(p.replies) ? p.replies.length : 0,
+    upvoteCount: Array.isArray(p.upvotes) ? p.upvotes.length : 0,
+    isPinned: Boolean(p.isPinned),
+    isLocked: Boolean(p.isLocked),
+    isSolved: Boolean(p.isSolved),
+    createdAt: p.createdAt ? new Date(p.createdAt).toISOString() : "",
+  }))
+
   return (
     <AdminDashboard
       adminEmail={session.email}
@@ -188,6 +210,7 @@ export default async function AdminPage() {
       initialUsers={initialUsers}
       initialDocuments={initialDocuments}
       initialSubjects={initialSubjects}
+      initialForumPosts={initialForumPosts}
     />
   )
 }

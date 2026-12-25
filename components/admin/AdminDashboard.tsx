@@ -32,7 +32,12 @@ import {
   BellRing,
   Pencil,
   Check,
+  MessageSquare,
 } from "lucide-react"
+import {
+  AdminForumPanel,
+  type AdminForumItem,
+} from "@/components/admin/AdminForumPanel"
 import {
   AdminDocumentsPanel,
   type AdminDocumentItem,
@@ -94,7 +99,7 @@ export interface AdminUserItem {
   isAdmin: boolean
 }
 
-type AdminTab = "overview" | "documents" | "contributions" | "reports" | "updates" | "users"
+type AdminTab = "overview" | "documents" | "forum" | "contributions" | "reports" | "updates" | "users"
 
 interface AdminDashboardProps {
   adminEmail: string
@@ -105,6 +110,7 @@ interface AdminDashboardProps {
   initialUsers?: AdminUserItem[]
   initialDocuments?: AdminDocumentItem[]
   initialSubjects?: AdminSubjectOption[]
+  initialForumPosts?: AdminForumItem[]
 }
 
 const STATUS_BADGE: Record<string, string> = {
@@ -130,6 +136,10 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
   documents: {
     title: "Question Papers & Notes",
     subtitle: "Add, edit, or delete PDF links for any Anna University subject.",
+  },
+  forum: {
+    title: "Student Forum",
+    subtitle: "Pin helpful threads, lock discussions, or remove spam posts.",
   },
   contributions: {
     title: "Contributions",
@@ -158,6 +168,7 @@ export function AdminDashboard({
   initialUsers = [],
   initialDocuments = [],
   initialSubjects = [],
+  initialForumPosts = [],
 }: AdminDashboardProps) {
   const { resolvedTheme, setTheme } = useTheme()
 
@@ -168,6 +179,7 @@ export function AdminDashboard({
   const [updates, setUpdates] = useState(initialUpdates)
   const [users, setUsers] = useState(initialUsers)
   const [documents, setDocuments] = useState(initialDocuments)
+  const [forumPosts, setForumPosts] = useState(initialForumPosts)
   const [statusFilter, setStatusFilter] = useState("all")
   const [query, setQuery] = useState("")
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -650,6 +662,14 @@ export function AdminDashboard({
         "bg-gray-100 text-gray-600 dark:bg-zinc-800 dark:text-gray-300",
     },
     {
+      id: "forum",
+      label: "Forum",
+      icon: MessageSquare,
+      badge: forumPosts.length,
+      badgeTone:
+        "bg-violet-50 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300",
+    },
+    {
       id: "contributions",
       label: "Contributions",
       icon: UploadCloud,
@@ -1063,6 +1083,16 @@ export function AdminDashboard({
               documents={documents}
               query={query}
               onDocumentsChange={setDocuments}
+              onFeedback={setFeedback}
+            />
+          )}
+
+          {/* FORUM MODERATION */}
+          {tab === "forum" && (
+            <AdminForumPanel
+              posts={forumPosts}
+              query={query}
+              onPostsChange={setForumPosts}
               onFeedback={setFeedback}
             />
           )}

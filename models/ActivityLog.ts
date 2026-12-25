@@ -16,6 +16,8 @@ export type ActivityAction =
   | "data_export"
   | "account_deactivate"
   | "study_sync"
+  | "forum_post"
+  | "forum_reply"
 
 export interface IActivityLog extends MongooseDocument {
   userId?: mongoose.Types.ObjectId
@@ -54,6 +56,8 @@ const ActivityLogSchema = new Schema<IActivityLog>(
         "data_export",
         "account_deactivate",
         "study_sync",
+        "forum_post",
+        "forum_reply",
       ],
       required: true,
       index: true,

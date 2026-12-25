@@ -147,6 +147,7 @@ export function Navbar() {
     { name: "Home", href: "/" },
     { name: "Questions", href: "/question-papers" },
     { name: "Department", href: "/department" },
+    { name: "Forum", href: "/forum" },
     { name: "CGPA Calc", href: "/tools/cgpa-calculator" },
   ]
 
