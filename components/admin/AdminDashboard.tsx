@@ -29,6 +29,9 @@ import {
   ArrowUpRight,
   Globe,
   FileText,
+  BellRing,
+  Pencil,
+  Check,
 } from "lucide-react"
 import {
   AdminDocumentsPanel,
@@ -183,9 +186,21 @@ export function AdminDashboard({
   const [upContent, setUpContent] = useState("")
   const [upLink, setUpLink] = useState("")
   const [upImportant, setUpImportant] = useState(false)
+  const [upSendPush, setUpSendPush] = useState(true)
   const [publishing, setPublishing] = useState(false)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [updateError, setUpdateError] = useState<string | null>(null)
+
+  // Edit existing live update state
+  const [editingUpdateId, setEditingUpdateId] = useState<string | null>(null)
+  const [editUpTitle, setEditUpTitle] = useState("")
+  const [editUpType, setEditUpType] = useState<
+    "news" | "exams" | "results" | "notes" | "marks"
+  >("exams")
+  const [editUpDescription, setEditUpDescription] = useState("")
+  const [editUpContent, setEditUpContent] = useState("")
+  const [editUpLink, setEditUpLink] = useState("")
+  const [editUpImportant, setEditUpImportant] = useState(false)
   const [confirmDeactivateUserId, setConfirmDeactivateUserId] = useState<
     string | null
   >(null)
@@ -384,6 +399,7 @@ export function AdminDashboard({
           content: cleanContent,
           link: cleanLink,
           isImportant: upImportant,
+          sendPush: upSendPush,
         }),
       })
       const data = await res.json()
@@ -409,14 +425,92 @@ export function AdminDashboard({
       setUpContent("")
       setUpLink("")
       setUpImportant(false)
+
+      let pushMsg = ""
+      if (upSendPush && data.pushResult) {
+        if (!data.pushResult.configured) {
+          pushMsg = " (Mobile push skipped: configure Firebase env vars to enable FCM.)"
+        } else if (data.pushResult.totalTokens === 0) {
+          pushMsg = " (No mobile device tokens registered yet.)"
+        } else {
+          pushMsg = ` Mobile push sent to ${data.pushResult.sent}/${data.pushResult.totalTokens} devices.`
+        }
+      }
+
       setFeedback({
         type: "success",
-        message: "Live update published! Visible now on /updates and via alert toasts.",
+        message: `Live update published!${pushMsg}`,
       })
     } catch {
       setUpdateError("Network error while publishing live update.")
     } finally {
       setPublishing(false)
+    }
+  }
+
+  const startEditUpdate = (u: AdminUpdateItem) => {
+    setEditingUpdateId(u._id)
+    setEditUpTitle(u.title)
+    setEditUpType(
+      (["news", "exams", "results", "notes", "marks"].includes(u.type)
+        ? u.type
+        : "news") as "news" | "exams" | "results" | "notes" | "marks"
+    )
+    setEditUpDescription(u.description)
+    setEditUpContent(u.content || u.description)
+    setEditUpLink(u.link || "")
+    setEditUpImportant(Boolean(u.isImportant))
+  }
+
+  const handleSaveEditUpdate = async (id: string) => {
+    setBusyId(id)
+    setFeedback(null)
+    try {
+      const res = await fetch("/api/admin/updates", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          title: editUpTitle.trim(),
+          type: editUpType,
+          description: editUpDescription.trim(),
+          content: editUpContent.trim() || editUpDescription.trim(),
+          link: editUpLink.trim(),
+          isImportant: editUpImportant,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        setFeedback({
+          type: "error",
+          message: data?.message || "Failed to save changes.",
+        })
+        return
+      }
+      setUpdates((prev) =>
+        prev.map((u) =>
+          u._id === id
+            ? {
+                ...u,
+                title: data.update.title,
+                type: data.update.type,
+                description: data.update.description,
+                content: data.update.content,
+                link: data.update.link || "",
+                isImportant: Boolean(data.update.isImportant),
+              }
+            : u
+        )
+      )
+      setEditingUpdateId(null)
+      setFeedback({ type: "success", message: "Announcement updated." })
+    } catch {
+      setFeedback({
+        type: "error",
+        message: "Network error while saving announcement.",
+      })
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -1329,6 +1423,22 @@ export function AdminDashboard({
                         </span>
                         <span className="text-[10px] font-bold">{upImportant ? "ON" : "OFF"}</span>
                       </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setUpSendPush((v) => !v)}
+                        className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                          upSendPush
+                            ? "bg-indigo-50 dark:bg-indigo-500/15 border-indigo-300 dark:border-indigo-500/40 text-indigo-800 dark:text-indigo-300"
+                            : "bg-gray-50/70 dark:bg-zinc-900/70 border-gray-200 dark:border-zinc-800 text-gray-600 dark:text-gray-400"
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <BellRing className="h-4 w-4" />
+                          Send Mobile Push Notification
+                        </span>
+                        <span className="text-[10px] font-bold">{upSendPush ? "ON" : "OFF"}</span>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -1367,74 +1477,153 @@ export function AdminDashboard({
                       : "No live updates published yet."}
                   </p>
                 ) : (
-                  filteredUpdates.map((u) => (
-                    <div
-                      key={u._id}
-                      className="p-4 rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-white dark:bg-[#141417] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
-                    >
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-500/30">
-                            {u.type}
-                          </span>
-                          {u.isImportant && (
-                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-500/30">
-                              Important
-                            </span>
-                          )}
-                          <span className="text-[11px] text-gray-400">
-                            {u.createdAt ? new Date(u.createdAt).toLocaleString() : ""}
-                          </span>
-                        </div>
-                        <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
-                          {u.title}
-                        </p>
-                        <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-2">
-                          {u.description}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          disabled={busyId === u._id}
-                          onClick={() => handleToggleImportant(u._id, u.isImportant)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-200 hover:border-amber-400 cursor-pointer disabled:opacity-40"
-                        >
-                          <Star className={`h-3.5 w-3.5 ${u.isImportant ? "fill-amber-400 text-amber-500" : ""}`} />
-                          {u.isImportant ? "Unpin" : "Pin"}
-                        </button>
-                        {confirmDeleteId === u._id ? (
-                          <div className="inline-flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              disabled={busyId === u._id}
-                              onClick={() => handleDeleteUpdate(u._id)}
-                              className="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white hover:bg-red-700 cursor-pointer"
-                            >
-                              Confirm
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 cursor-pointer"
-                            >
-                              Cancel
-                            </button>
+                  filteredUpdates.map((u) => {
+                    const isEditing = editingUpdateId === u._id
+                    return (
+                      <div
+                        key={u._id}
+                        className="p-4 rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-white dark:bg-[#141417] shadow-xs space-y-3"
+                      >
+                        {isEditing ? (
+                          <div className="space-y-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                              <input
+                                type="text"
+                                value={editUpTitle}
+                                onChange={(e) => setEditUpTitle(e.target.value)}
+                                placeholder="Headline"
+                                className="sm:col-span-3 h-9 px-3 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                              />
+                              <select
+                                value={editUpType}
+                                onChange={(e) => setEditUpType(e.target.value as any)}
+                                className="h-9 px-2.5 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                              >
+                                <option value="exams">Exams</option>
+                                <option value="results">Results</option>
+                                <option value="news">News</option>
+                                <option value="notes">Notes</option>
+                                <option value="marks">Marks</option>
+                              </select>
+                            </div>
+                            <textarea
+                              rows={2}
+                              value={editUpDescription}
+                              onChange={(e) => setEditUpDescription(e.target.value)}
+                              placeholder="Short summary"
+                              className="w-full p-2.5 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                            />
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <input
+                                type="url"
+                                value={editUpLink}
+                                onChange={(e) => setEditUpLink(e.target.value)}
+                                placeholder="Circular link (optional)"
+                                className="h-9 px-3 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                              />
+                              <label className="inline-flex items-center gap-2 px-3 rounded-xl text-xs font-medium bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={editUpImportant}
+                                  onChange={(e) => setEditUpImportant(e.target.checked)}
+                                />
+                                Pin as Important
+                              </label>
+                            </div>
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setEditingUpdateId(null)}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 cursor-pointer"
+                              >
+                                <X className="h-3.5 w-3.5" /> Cancel
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busyId === u._id}
+                                onClick={() => handleSaveEditUpdate(u._id)}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+                              >
+                                <Check className="h-3.5 w-3.5" /> Save
+                              </button>
+                            </div>
                           </div>
                         ) : (
-                          <button
-                            type="button"
-                            disabled={busyId === u._id}
-                            onClick={() => setConfirmDeleteId(u._id)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400 border border-red-200/70 dark:border-red-500/30 hover:bg-red-600 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Delete
-                          </button>
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="space-y-1 min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-500/30">
+                                  {u.type}
+                                </span>
+                                {u.isImportant && (
+                                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-500/30">
+                                    Important
+                                  </span>
+                                )}
+                                <span className="text-[11px] text-gray-400">
+                                  {u.createdAt ? new Date(u.createdAt).toLocaleString() : ""}
+                                </span>
+                              </div>
+                              <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                                {u.title}
+                              </p>
+                              <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-2">
+                                {u.description}
+                              </p>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => startEditUpdate(u)}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-200 hover:border-indigo-400 cursor-pointer"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busyId === u._id}
+                                onClick={() => handleToggleImportant(u._id, u.isImportant)}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-200 hover:border-amber-400 cursor-pointer disabled:opacity-40"
+                              >
+                                <Star className={`h-3.5 w-3.5 ${u.isImportant ? "fill-amber-400 text-amber-500" : ""}`} />
+                                {u.isImportant ? "Unpin" : "Pin"}
+                              </button>
+                              {confirmDeleteId === u._id ? (
+                                <div className="inline-flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    disabled={busyId === u._id}
+                                    onClick={() => handleDeleteUpdate(u._id)}
+                                    className="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white hover:bg-red-700 cursor-pointer"
+                                  >
+                                    Confirm
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    className="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={busyId === u._id}
+                                  onClick={() => setConfirmDeleteId(u._id)}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400 border border-red-200/70 dark:border-red-500/30 hover:bg-red-600 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                  Delete
+                                </button>
+                              )}
+                            </div>
+                          </div>
                         )}
                       </div>
-                    </div>
-                  ))
+                    )
+                  })
                 )}
               </div>
             </div>

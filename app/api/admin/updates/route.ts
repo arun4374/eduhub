@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server"
 import dbConnect from "@/lib/dbConnect"
 import Update from "@/models/updates"
 import { getAdminSession } from "@/lib/auth"
+import { sendMobilePushNotification, type PushResult } from "@/lib/fcm"
 
 const VALID_TYPES = ["news", "results", "notes", "exams", "marks"] as const
 type UpdateType = (typeof VALID_TYPES)[number]
@@ -55,6 +56,7 @@ export async function POST(req: NextRequest) {
     const link = String(body?.link || "").trim()
     const imageUrl = String(body?.imageUrl || "").trim()
     const isImportant = Boolean(body?.isImportant)
+    const sendPush = body?.sendPush !== false
 
     if (!title || !description) {
       return NextResponse.json(
@@ -88,8 +90,21 @@ export async function POST(req: NextRequest) {
       isImportant,
     })
 
+    let pushResult: PushResult | null = null
+    if (sendPush) {
+      pushResult = await sendMobilePushNotification({
+        title: created.title,
+        body: created.description,
+        data: {
+          type: created.type,
+          updateId: String(created._id),
+          link: created.link || "",
+        },
+      })
+    }
+
     return NextResponse.json(
-      { success: true, update: created },
+      { success: true, update: created, pushResult },
       { status: 201 }
     )
   } catch (error) {
@@ -117,10 +132,67 @@ export async function PATCH(req: NextRequest) {
       )
     }
 
+    const updates: Record<string, any> = {}
+
+    if (body?.title !== undefined) {
+      const title = String(body.title).trim()
+      if (!title) {
+        return NextResponse.json(
+          { success: false, message: "Headline cannot be empty." },
+          { status: 400 }
+        )
+      }
+      updates.title = title.slice(0, 140)
+    }
+
+    if (body?.description !== undefined) {
+      const description = String(body.description).trim()
+      if (!description) {
+        return NextResponse.json(
+          { success: false, message: "Summary cannot be empty." },
+          { status: 400 }
+        )
+      }
+      updates.description = description.slice(0, 500)
+    }
+
+    if (body?.content !== undefined) {
+      updates.content = String(body.content).trim() || updates.description || ""
+    }
+
+    if (body?.type !== undefined) {
+      const rawType = String(body.type).toLowerCase().trim() as UpdateType
+      if (VALID_TYPES.includes(rawType)) {
+        updates.type = rawType
+      }
+    }
+
+    if (body?.link !== undefined) {
+      const link = String(body.link).trim()
+      if (link && !isValidHttpUrl(link)) {
+        return NextResponse.json(
+          { success: false, message: "Circular link must start with http:// or https://." },
+          { status: 400 }
+        )
+      }
+      updates.link = link
+    }
+
+    if (body?.isImportant !== undefined) {
+      updates.isImportant = Boolean(body.isImportant)
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json(
+        { success: false, message: "No fields provided to update." },
+        { status: 400 }
+      )
+    }
+
     await dbConnect()
     const updated = await Update.findByIdAndUpdate(
       id,
-      { $set: { isImportant: Boolean(body?.isImportant) } },
+      { $set: updates },
       { new: true }
     ).lean()
 
