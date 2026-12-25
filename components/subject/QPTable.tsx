@@ -1,9 +1,8 @@
 'use client'
 
-import React, { useState } from "react"
+import React from "react"
 import { Download, FileText, Eye } from "lucide-react"
 import type { Document } from "@/data/mock-documents"
-import { PdfPreviewModal } from "@/components/shared/PdfPreviewModal"
 
 interface QPTableProps {
   documents: Document[]
@@ -11,7 +10,6 @@ interface QPTableProps {
 
 export function QPTable({ documents }: QPTableProps) {
   const qps = documents.filter((doc) => doc.type === "question_paper")
-  const [previewDoc, setPreviewDoc] = useState<Document | null>(null)
 
   if (qps.length === 0) {
     return (
@@ -63,14 +61,16 @@ export function QPTable({ documents }: QPTableProps) {
                   </td>
                   <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
                     <div className="inline-flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewDoc(qp)}
-                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-gray-200 dark:border-zinc-700 text-xs font-medium text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+                      <a
+                        href={qp.file_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Open PDF in browser"
+                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-gray-200 dark:border-zinc-700 text-xs font-medium text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                       >
                         <Eye className="h-3.5 w-3.5" />
-                        <span className="hidden sm:inline">Preview</span>
-                      </button>
+                        <span className="hidden sm:inline">View</span>
+                      </a>
                       <a
                         id={`subject-download-link-${qp._id}`}
                         href={qp.file_url}
@@ -90,18 +90,6 @@ export function QPTable({ documents }: QPTableProps) {
           </table>
         </div>
       </div>
-
-      <PdfPreviewModal
-        open={!!previewDoc}
-        title={
-          previewDoc
-            ? `${previewDoc.subject_name} — ${previewDoc.exam_period}`
-            : ""
-        }
-        fileUrl={previewDoc?.file_url || ""}
-        filename={previewDoc?.pdf_filename}
-        onClose={() => setPreviewDoc(null)}
-      />
     </>
   )
 }

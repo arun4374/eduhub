@@ -17,7 +17,6 @@ import {
 import type { Document } from "@/data/mock-documents"
 import { Button } from "@/components/ui/button"
 import { Alertcard, type AlertType } from "@/components/ui/Alertcard"
-import { PdfPreviewModal } from "@/components/shared/PdfPreviewModal"
 
 type QPDocument = Document & { code?: string; slug?: string; subjectSlug?: string }
 
@@ -91,7 +90,6 @@ function SearchTableContent({
   const [pagination, setPagination] = useState<Pagination>(initialPagination)
   const [isLoading, setIsLoading] = useState(false)
   const [alert, setAlert] = useState<{ type: AlertType; message: string } | null>(null)
-  const [previewDoc, setPreviewDoc] = useState<QPDocument | null>(null)
 
   // Client-side cache so switching back/forth between pages & queries is instant (0ms)
   const cacheRef = useRef<
@@ -411,15 +409,16 @@ function SearchTableContent({
                       </td>
                       <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setPreviewDoc(qp)}
-                            title="Preview PDF"
-                            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-gray-200 dark:border-zinc-700 text-xs font-medium text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+                          <a
+                            href={qp.file_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Open PDF in browser"
+                            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-gray-200 dark:border-zinc-700 text-xs font-medium text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                           >
                             <Eye className="h-3.5 w-3.5" />
-                            <span>Preview</span>
-                          </button>
+                            <span>View</span>
+                          </a>
                           <a
                             id={`query-download-link-${qp._id}`}
                             href={qp.file_url}
@@ -517,14 +516,15 @@ function SearchTableContent({
                     )}
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setPreviewDoc(qp)}
-                      aria-label={`Preview ${qp.subject_name}`}
-                      className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 transition-colors cursor-pointer"
+                    <a
+                      href={qp.file_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${qp.subject_name} PDF in browser`}
+                      className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 transition-colors"
                     >
                       <Eye className="h-3.5 w-3.5" />
-                    </button>
+                    </a>
                     <a
                       href={qp.file_url}
                       target="_blank"
@@ -624,18 +624,6 @@ function SearchTableContent({
         type={alert?.type ?? "info"}
         message={alert?.message ?? ""}
         onClose={() => setAlert(null)}
-      />
-
-      <PdfPreviewModal
-        open={!!previewDoc}
-        title={
-          previewDoc
-            ? `${previewDoc.subject_name}${previewDoc.code ? ` (${previewDoc.code})` : ""} — ${previewDoc.exam_period}`
-            : ""
-        }
-        fileUrl={previewDoc?.file_url || ""}
-        filename={previewDoc?.pdf_filename}
-        onClose={() => setPreviewDoc(null)}
       />
     </div>
   )
