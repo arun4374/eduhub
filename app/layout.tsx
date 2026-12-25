@@ -1,11 +1,8 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { Inter } from 'next/font/google'
 import { ThemeProvider } from '@/components/layout/ThemeProvider'
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
-import { BackToTopButton } from '@/components/shared/BackToTopButton'
-import { LiveUpdatesFloatingButton } from '@/components/shared/LiveUpdatesFloatingButton'
-import { LiveUpdateToast } from '@/components/shared/LiveUpdateToast'
+import { SiteShell } from '@/components/layout/SiteShell'
 import { Analytics } from "@vercel/analytics/next"
 import { SITE_URL } from '@/config/site'
 import './globals.css'
@@ -39,11 +36,15 @@ export const metadata: Metadata = {
 }
 
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const headerList = await headers()
+  const host = (headerList.get('host') || '').toLowerCase()
+  const isAdminHost = host.startsWith('admin.myarivon.in') || host.startsWith('admin.localhost')
+
   const siteStructuredData = [
     {
       '@context': 'https://schema.org',
@@ -87,25 +88,7 @@ export default function RootLayout({
           defaultTheme="system"
           enableSystem
         >
-          {/* Main Top Header Navbar */}
-          <Navbar />
-          
-          {/* Central content canvas */}
-          <main className="flex-grow">
-            {children}
-          </main>
-          
-          {/* Standard Page Footer */}
-          <Footer />
-
-          {/* Floating Live Exam Updates Button */}
-          <LiveUpdatesFloatingButton />
-
-          {/* Global Live Update Toast Notification */}
-          <LiveUpdateToast />
-
-          {/* Back to Top button */}
-          <BackToTopButton />
+          <SiteShell isAdminHost={isAdminHost}>{children}</SiteShell>
         </ThemeProvider>
         <Analytics/>
       </body>

@@ -90,27 +90,36 @@ export async function getSessionUser(): Promise<SessionPayload | null> {
   }
 }
 
+function getCookieDomain(): string | undefined {
+  const domain = process.env.COOKIE_DOMAIN?.trim()
+  return domain || undefined
+}
+
 export function attachSessionCookie(
   res: NextResponse,
   payload: Omit<SessionPayload, "exp">
 ) {
   const token = signSessionToken(payload)
+  const domain = getCookieDomain()
   res.cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
+    ...(domain ? { domain } : {}),
   })
 }
 
 export function clearSessionCookie(res: NextResponse) {
+  const domain = getCookieDomain()
   res.cookies.set(SESSION_COOKIE_NAME, "", {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 0,
+    ...(domain ? { domain } : {}),
   })
 }
 
