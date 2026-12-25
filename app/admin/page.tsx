@@ -9,6 +9,8 @@ import Report from "@/models/Report"
 import User from "@/models/user"
 import Profile from "@/models/profile"
 import Update from "@/models/updates"
+import DocumentModel from "@/models/document"
+import Subject from "@/models/subject"
 import { AdminDashboard } from "@/components/admin/AdminDashboard"
 
 export const dynamic = "force-dynamic"
@@ -63,7 +65,7 @@ export default async function AdminPage() {
 
   await dbConnect()
 
-  const [contributionsRaw, reportsRaw, totalUsers, updatesRaw, usersRaw] = await Promise.all([
+  const [contributionsRaw, reportsRaw, totalUsers, updatesRaw, usersRaw, documentsRaw, subjectsRaw] = await Promise.all([
     Contribution.find({}).sort({ createdAt: -1 }).limit(100).lean(),
     Report.find({}).sort({ createdAt: -1 }).limit(100).lean(),
     User.countDocuments({ isDeleted: { $ne: true } }),
@@ -72,6 +74,14 @@ export default async function AdminPage() {
       .select("name email profilePicture lastLogin createdAt isDeleted deletedAt")
       .sort({ lastLogin: -1, createdAt: -1 })
       .limit(200)
+      .lean(),
+    DocumentModel.find({})
+      .sort({ createdAt: -1 })
+      .limit(150)
+      .lean(),
+    Subject.find({})
+      .select("code name department semester regulation slug")
+      .sort({ department: 1, semester: 1, code: 1 })
       .lean(),
   ])
 
@@ -142,6 +152,33 @@ export default async function AdminPage() {
     }
   })
 
+  const initialDocuments = (documentsRaw as any[]).map((d) => ({
+    _id: String(d._id),
+    subjectId: String(d.subjectId),
+    type: d.type,
+    slug: d.slug || "",
+    subject_name: d.subject_name,
+    code: d.code,
+    file_url: d.file_url,
+    pdf_filename: d.pdf_filename,
+    exam_period: d.exam_period || "",
+    regulation: d.regulation,
+    department: d.department,
+    semester: d.semester,
+    addedDate: d.addedDate || "",
+    createdAt: d.createdAt ? new Date(d.createdAt).toISOString() : "",
+  }))
+
+  const initialSubjects = (subjectsRaw as any[]).map((s) => ({
+    _id: String(s._id),
+    code: s.code,
+    name: s.name,
+    department: s.department,
+    semester: s.semester,
+    regulation: s.regulation,
+    slug: s.slug,
+  }))
+
   return (
     <AdminDashboard
       adminEmail={session.email}
@@ -150,6 +187,8 @@ export default async function AdminPage() {
       initialReports={initialReports}
       initialUpdates={initialUpdates}
       initialUsers={initialUsers}
+      initialDocuments={initialDocuments}
+      initialSubjects={initialSubjects}
     />
   )
 }

@@ -28,7 +28,13 @@ import {
   Moon,
   ArrowUpRight,
   Globe,
+  FileText,
 } from "lucide-react"
+import {
+  AdminDocumentsPanel,
+  type AdminDocumentItem,
+  type AdminSubjectOption,
+} from "@/components/admin/AdminDocumentsPanel"
 
 export interface AdminContributionItem {
   submissionId: string
@@ -85,7 +91,7 @@ export interface AdminUserItem {
   isAdmin: boolean
 }
 
-type AdminTab = "overview" | "contributions" | "reports" | "updates" | "users"
+type AdminTab = "overview" | "documents" | "contributions" | "reports" | "updates" | "users"
 
 interface AdminDashboardProps {
   adminEmail: string
@@ -94,6 +100,8 @@ interface AdminDashboardProps {
   initialReports: AdminReportItem[]
   initialUpdates?: AdminUpdateItem[]
   initialUsers?: AdminUserItem[]
+  initialDocuments?: AdminDocumentItem[]
+  initialSubjects?: AdminSubjectOption[]
 }
 
 const STATUS_BADGE: Record<string, string> = {
@@ -115,6 +123,10 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
   overview: {
     title: "Overview",
     subtitle: "Monitor moderation queues, live announcements, and active accounts.",
+  },
+  documents: {
+    title: "Question Papers & Notes",
+    subtitle: "Add, edit, or delete PDF links for any Anna University subject.",
   },
   contributions: {
     title: "Contributions",
@@ -141,6 +153,8 @@ export function AdminDashboard({
   initialReports,
   initialUpdates = [],
   initialUsers = [],
+  initialDocuments = [],
+  initialSubjects = [],
 }: AdminDashboardProps) {
   const { resolvedTheme, setTheme } = useTheme()
 
@@ -150,6 +164,7 @@ export function AdminDashboard({
   const [reports, setReports] = useState(initialReports)
   const [updates, setUpdates] = useState(initialUpdates)
   const [users, setUsers] = useState(initialUsers)
+  const [documents, setDocuments] = useState(initialDocuments)
   const [statusFilter, setStatusFilter] = useState("all")
   const [query, setQuery] = useState("")
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -532,6 +547,14 @@ export function AdminDashboard({
     badgeTone?: string
   }[] = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
+    {
+      id: "documents",
+      label: "QPs & Notes",
+      icon: FileText,
+      badge: documents.length,
+      badgeTone:
+        "bg-gray-100 text-gray-600 dark:bg-zinc-800 dark:text-gray-300",
+    },
     {
       id: "contributions",
       label: "Contributions",
@@ -937,6 +960,17 @@ export function AdminDashboard({
                 </button>
               </div>
             </div>
+          )}
+
+          {/* DOCUMENTS (QPs & NOTES) */}
+          {tab === "documents" && (
+            <AdminDocumentsPanel
+              subjects={initialSubjects}
+              documents={documents}
+              query={query}
+              onDocumentsChange={setDocuments}
+              onFeedback={setFeedback}
+            />
           )}
 
           {/* CONTRIBUTIONS */}
