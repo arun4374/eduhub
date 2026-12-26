@@ -8,8 +8,24 @@ interface QPTableProps {
   documents: Document[]
 }
 
+function examPeriodSortValue(raw?: string): number {
+  if (!raw) return 0
+  const s = raw.toUpperCase().trim()
+  const yearMatch = s.match(/(20\d{2}|19\d{2})/)
+  const year = yearMatch ? parseInt(yearMatch[1], 10) : 0
+  let session = 0
+  if (/(^|[\s\-\/])(ND|NOV|DEC)/.test(s)) session = 2
+  else if (/(^|[\s\-\/])(AM|APR|MAY)/.test(s)) session = 1
+  return year * 10 + session
+}
+
 export function QPTable({ documents }: QPTableProps) {
-  const qps = documents.filter((doc) => doc.type === "question_paper")
+  const qps = documents
+    .filter((doc) => doc.type === "question_paper")
+    .sort(
+      (a, b) =>
+        examPeriodSortValue(b.exam_period) - examPeriodSortValue(a.exam_period)
+    )
 
   if (qps.length === 0) {
     return (

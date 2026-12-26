@@ -202,15 +202,34 @@ const _searchQuestionPapers = async ({
     }
   }
 
-  const [documents, totalDocuments] = await Promise.all([
+const examPeriodSortValue = (raw?: string): number => {
+  if (!raw) return 0
+  const s = raw.toUpperCase().trim()
+  const yearMatch = s.match(/(20\d{2}|19\d{2})/)
+  const year = yearMatch ? parseInt(yearMatch[1], 10) : 0
+  let session = 0
+  if (/(^|[\s\-\/])(ND|NOV|DEC)/.test(s)) session = 2
+  else if (/(^|[\s\-\/])(AM|APR|MAY)/.test(s)) session = 1
+  return year * 10 + session
+}
+
+  const [allMatching, totalDocuments] = await Promise.all([
     DocumentModel.find(filter)
       .select("_id subjectId subject_name code slug exam_period department semester regulation file_url pdf_filename type createdAt")
       .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(safeLimit)
       .lean(),
     DocumentModel.countDocuments(filter),
   ])
+
+  // Default sort: newest Exam Period first (e.g. ND-2025 > AM-2025 > ND-2024),
+  // falling back to createdAt newest-first when exam periods match.
+  const sortedDocs = [...allMatching].sort((a: any, b: any) => {
+    const diff = examPeriodSortValue(b.exam_period) - examPeriodSortValue(a.exam_period)
+    if (diff !== 0) return diff
+    return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+  })
+
+  const documents = sortedDocs.slice(skip, skip + safeLimit)
 
   // Batch-resolve the real Subject slug for these 10 rows in a single indexed $in query
   const subjectIds = Array.from(
