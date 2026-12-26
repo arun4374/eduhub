@@ -66,13 +66,19 @@ export async function PATCH(
     const isAdmin = isAdminEmail(session.email)
 
     if (action === "upvote") {
-      const idx = post.upvotes.indexOf(session.userId)
-      if (idx >= 0) post.upvotes.splice(idx, 1)
-      else post.upvotes.push(session.userId)
-      await post.save()
+      const hasUpvoted = post.upvotes.includes(session.userId)
+      const updated = await ForumPost.findOneAndUpdate(
+        { _id: post._id },
+        hasUpvoted
+          ? { $pull: { upvotes: session.userId } }
+          : { $addToSet: { upvotes: session.userId } },
+        { new: true }
+      )
+        .select("upvotes")
+        .lean()
       return NextResponse.json({
         success: true,
-        upvotes: post.upvotes,
+        upvotes: (updated as any)?.upvotes || [],
       })
     }
 
@@ -140,11 +146,24 @@ export async function PATCH(
       if (!reply) {
         return NextResponse.json({ success: false, message: "Reply not found" }, { status: 404 })
       }
-      const idx = reply.upvotes.indexOf(session.userId)
-      if (idx >= 0) reply.upvotes.splice(idx, 1)
-      else reply.upvotes.push(session.userId)
-      await post.save()
-      return NextResponse.json({ success: true, replyId, upvotes: reply.upvotes })
+      const hasUpvoted = reply.upvotes.includes(session.userId)
+      const updated = await ForumPost.findOneAndUpdate(
+        { _id: post._id, "replies._id": reply._id },
+        hasUpvoted
+          ? { $pull: { "replies.$.upvotes": session.userId } }
+          : { $addToSet: { "replies.$.upvotes": session.userId } },
+        { new: true }
+      )
+        .select("replies")
+        .lean()
+      const updatedReply = (updated as any)?.replies?.find(
+        (r: any) => String(r._id) === replyId
+      )
+      return NextResponse.json({
+        success: true,
+        replyId,
+        upvotes: updatedReply?.upvotes || [],
+      })
     }
 
     if (action === "delete_reply") {

@@ -1574,6 +1574,13 @@ export function AdminDashboard({
                               placeholder="Short summary"
                               className="w-full p-2.5 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
                             />
+                            <textarea
+                              rows={3}
+                              value={editUpContent}
+                              onChange={(e) => setEditUpContent(e.target.value)}
+                              placeholder="Full message content (optional — defaults to summary)"
+                              className="w-full p-2.5 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                            />
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                               <input
                                 type="url"

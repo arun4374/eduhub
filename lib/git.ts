@@ -1,5 +1,5 @@
 import "server-only"
-import { execSync } from "child_process"
+import { execFileSync } from "child_process"
 import path from "path"
 
 // Cache to avoid running git multiple times for the same file during a single build
@@ -26,7 +26,7 @@ export function getLastUpdatedDateForFile(
   }
 
   try {
-    const repoRoot = execSync("git rev-parse --show-toplevel", {
+    const repoRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], {
       stdio: ["ignore", "pipe", "ignore"],
     })
       .toString()
@@ -38,9 +38,10 @@ export function getLastUpdatedDateForFile(
       .split(path.sep)
       .join("/")
 
-    // Check commit history strictly for this single file
-    const lastCommitDateStr = execSync(
-      `git log -1 --format=%cI -- "${relativeFilePath}"`,
+    // Check commit history strictly for this single file (no shell interpolation)
+    const lastCommitDateStr = execFileSync(
+      "git",
+      ["log", "-1", "--format=%cI", "--", relativeFilePath],
       {
         cwd: repoRoot,
         stdio: ["ignore", "pipe", "ignore"],

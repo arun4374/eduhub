@@ -73,38 +73,59 @@ export function ForumThreadClient({
 
   const handleUpvotePost = async () => {
     if (!requireLogin()) return
-    const res = await fetch(`/api/forum/${post.slug}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "upvote" }),
-    })
-    const data = await res.json()
-    if (res.ok && data?.success) {
-      setPost((prev) => ({ ...prev, upvotes: data.upvotes }))
+    setError(null)
+    try {
+      const res = await fetch(`/api/forum/${post.slug}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "upvote" }),
+      })
+      const data = await res.json()
+      if (res.ok && data?.success) {
+        setPost((prev) => ({ ...prev, upvotes: data.upvotes }))
+      } else {
+        setError(data?.message || "Could not update upvote.")
+      }
+    } catch {
+      setError("Network error. Please try again.")
     }
   }
 
   const handleToggleSolved = async () => {
     if (!requireLogin()) return
-    const res = await fetch(`/api/forum/${post.slug}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "toggle_solved" }),
-    })
-    const data = await res.json()
-    if (res.ok && data?.success) {
-      setPost((prev) => ({ ...prev, isSolved: data.isSolved }))
+    setError(null)
+    try {
+      const res = await fetch(`/api/forum/${post.slug}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "toggle_solved" }),
+      })
+      const data = await res.json()
+      if (res.ok && data?.success) {
+        setPost((prev) => ({ ...prev, isSolved: data.isSolved }))
+      } else {
+        setError(data?.message || "Could not update solved status.")
+      }
+    } catch {
+      setError("Network error. Please try again.")
     }
   }
 
   const handleDeletePost = async () => {
     setDeletingPost(true)
-    const res = await fetch(`/api/forum/${post.slug}`, { method: "DELETE" })
-    if (res.ok) {
-      router.push("/forum")
-      return
+    setError(null)
+    try {
+      const res = await fetch(`/api/forum/${post.slug}`, { method: "DELETE" })
+      if (res.ok) {
+        router.push("/forum")
+        return
+      }
+      setError("Could not delete discussion.")
+    } catch {
+      setError("Network error while deleting discussion.")
+    } finally {
+      setDeletingPost(false)
     }
-    setDeletingPost(false)
   }
 
   const handleReplySubmit = async (e: React.FormEvent) => {
@@ -138,33 +159,47 @@ export function ForumThreadClient({
 
   const handleUpvoteReply = async (replyId: string) => {
     if (!requireLogin()) return
-    const res = await fetch(`/api/forum/${post.slug}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "upvote_reply", replyId }),
-    })
-    const data = await res.json()
-    if (res.ok && data?.success) {
-      setPost((prev) => ({
-        ...prev,
-        replies: prev.replies.map((r) =>
-          r._id === replyId ? { ...r, upvotes: data.upvotes } : r
-        ),
-      }))
+    setError(null)
+    try {
+      const res = await fetch(`/api/forum/${post.slug}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "upvote_reply", replyId }),
+      })
+      const data = await res.json()
+      if (res.ok && data?.success) {
+        setPost((prev) => ({
+          ...prev,
+          replies: prev.replies.map((r) =>
+            r._id === replyId ? { ...r, upvotes: data.upvotes } : r
+          ),
+        }))
+      } else {
+        setError(data?.message || "Could not update reply upvote.")
+      }
+    } catch {
+      setError("Network error. Please try again.")
     }
   }
 
   const handleDeleteReply = async (replyId: string) => {
-    const res = await fetch(`/api/forum/${post.slug}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "delete_reply", replyId }),
-    })
-    if (res.ok) {
-      setPost((prev) => ({
-        ...prev,
-        replies: prev.replies.filter((r) => r._id !== replyId),
-      }))
+    setError(null)
+    try {
+      const res = await fetch(`/api/forum/${post.slug}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete_reply", replyId }),
+      })
+      if (res.ok) {
+        setPost((prev) => ({
+          ...prev,
+          replies: prev.replies.filter((r) => r._id !== replyId),
+        }))
+      } else {
+        setError("Could not delete reply.")
+      }
+    } catch {
+      setError("Network error while deleting reply.")
     }
   }
 
