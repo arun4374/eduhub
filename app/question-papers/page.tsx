@@ -78,32 +78,32 @@ export default async function QuestionPapersPage({ searchParams }: Props) {
   const initial = await searchQuestionPapers({ query: search, page, limit: 10 })
 
   return (
-    <div className="relative min-h-[70vh] bg-white dark:bg-[#0F0F0F] transition-colors duration-200 overflow-hidden">
-      {/* Subtle top radial glow */}
-      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[48rem] rounded-full bg-gradient-to-tr from-indigo-500/10 via-violet-500/10 to-sky-500/5 dark:from-indigo-500/15 dark:via-violet-500/10 dark:to-sky-500/5 blur-3xl" />
-
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-12 sm:pt-32 sm:pb-16 space-y-8">
-        {/* Page Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30">
-            Question Bank
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-gray-50 tracking-tight">
+    <div className="min-h-screen bg-[#F5F6FA] dark:bg-[#0B0B0D] transition-colors duration-200 pb-16">
+      {/* Compact Institutional Header Banner */}
+      <div className="relative bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white pt-28 pb-16 sm:pt-32 sm:pb-20 px-4 sm:px-6 overflow-hidden">
+        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-64 w-[44rem] rounded-full bg-indigo-500/20 blur-3xl" />
+        <div className="relative z-10 max-w-4xl mx-auto text-center space-y-2.5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-indigo-300">
+            Anna University Question Bank
+          </p>
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
             {search ? (
               <>
-                <span className="text-indigo-600 dark:text-indigo-400">{search}</span>{" "}
-                Question Papers
+                <span className="text-indigo-300">{search}</span> Question Papers
               </>
             ) : (
-              "Anna University Question Papers"
+              "Previous Year Question Papers"
             )}
           </h1>
-          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">
-            Search previous semester exam papers by subject name or code and
-            download verified PDFs for free.
+          <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
+            Sorted automatically by newest Exam Period. Search any subject name,
+            code, or branch to view and download verified PDFs.
           </p>
         </div>
+      </div>
 
+      {/* Overlapping Workspace Card */}
+      <div className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 sm:-mt-10">
         <QPSearchTable
           initialQuery={search}
           initialPage={initial.pagination.currentPage}

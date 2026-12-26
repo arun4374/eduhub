@@ -10,12 +10,11 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
-  Copy,
   Loader2,
   Eye,
+  FileText,
 } from "lucide-react"
 import type { Document } from "@/data/mock-documents"
-import { Button } from "@/components/ui/button"
 import { Alertcard, type AlertType } from "@/components/ui/Alertcard"
 
 type QPDocument = Document & { code?: string; slug?: string; subjectSlug?: string }
@@ -91,7 +90,6 @@ function SearchTableContent({
   const [isLoading, setIsLoading] = useState(false)
   const [alert, setAlert] = useState<{ type: AlertType; message: string } | null>(null)
 
-  // Client-side cache so switching back/forth between pages & queries is instant (0ms)
   const cacheRef = useRef<
     Map<string, { documents: QPDocument[]; pagination: Pagination }>
   >(new Map())
@@ -99,7 +97,6 @@ function SearchTableContent({
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const seededRef = useRef(false)
 
-  // Seed initial SSR results into cache once
   if (!seededRef.current && initialDocuments.length > 0) {
     cacheRef.current.set(buildCacheKey(initialQuery, initialPage), {
       documents: initialDocuments,
@@ -108,7 +105,6 @@ function SearchTableContent({
     seededRef.current = true
   }
 
-  // Sync URL cleanly WITHOUT triggering a duplicate Next.js SSR round-trip
   const syncUrlWithoutReload = useCallback(
     (newQuery: string, newPage: number) => {
       if (typeof window === "undefined") return
@@ -122,7 +118,6 @@ function SearchTableContent({
     [pathname]
   )
 
-  // Fetch a page (checks cache first, supports silent background prefetch)
   const fetchPage = useCallback(
     async (q: string, p: number, opts?: { prefetch?: boolean }) => {
       const key = buildCacheKey(q, p)
@@ -180,7 +175,6 @@ function SearchTableContent({
     []
   )
 
-  // Prefetch next page quietly so clicking "Next" feels instant
   useEffect(() => {
     const total = Math.max(1, pagination.totalPages || 1)
     if (currentPage < total) {
@@ -194,7 +188,6 @@ function SearchTableContent({
     }
   }, [query, currentPage, pagination.totalPages, fetchPage])
 
-  // Handle initial mismatch if URL params differed from SSR props
   useEffect(() => {
     if (initialQuery !== urlSearch || initialPage !== urlPage) {
       setInputValue(urlSearch)
@@ -205,7 +198,6 @@ function SearchTableContent({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Cleanup timers/requests
   useEffect(() => {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current)
@@ -256,12 +248,8 @@ function SearchTableContent({
   const handleCopyCode = (code: string) => {
     if (!code || !navigator.clipboard) return
     navigator.clipboard.writeText(code).then(
-      () => {
-        setAlert({ type: "success", message: `Copied "${code}" to clipboard` })
-      },
-      () => {
-        setAlert({ type: "error", message: "Failed to copy to clipboard" })
-      }
+      () => setAlert({ type: "success", message: `Copied "${code}"` }),
+      () => setAlert({ type: "error", message: "Could not copy code" })
     )
   }
 
@@ -272,39 +260,59 @@ function SearchTableContent({
   const pageNumbers = getPageNumbers(currentPage, totalPages)
 
   return (
-    <div className="space-y-4">
-      {/* Search Toolbar */}
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-2 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] px-4 focus-within:border-indigo-500 dark:focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all shadow-sm">
-          <Search className="h-4 w-4 text-gray-400 shrink-0" />
-          <input
-            id="qp-main-search-input"
-            type="text"
-            placeholder="Search by subject name, code, or exam period (e.g. CS3401, ND-2024)..."
-            value={inputValue}
-            onChange={handleSearchChange}
-            className="w-full h-12 bg-transparent text-sm text-gray-900 dark:text-gray-50 placeholder:text-gray-400 dark:placeholder:text-gray-500 outline-none"
-          />
-          {isLoading && (
-            <Loader2 className="h-4 w-4 animate-spin text-indigo-500 shrink-0" />
-          )}
-          {inputValue && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              aria-label="Clear search"
-              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+    <>
+      <div className="rounded-2xl border border-gray-200/90 dark:border-zinc-800 bg-white dark:bg-[#141417] shadow-lg shadow-slate-900/5 dark:shadow-black/40 overflow-hidden">
+        {/* Clean Card Toolbar */}
+        <div className="p-4 sm:p-5 border-b border-gray-100 dark:border-zinc-800 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+              <FileText className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+              <span>
+                Total papers:{" "}
+                <strong className="font-bold text-gray-900 dark:text-white tabular-nums">
+                  {totalRows.toLocaleString()}
+                </strong>
+              </span>
+              {query.trim() && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="ml-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
 
-        {/* Popular Codes + Live Count */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div className="relative w-full sm:w-96">
+              <Search className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="qp-main-search-input"
+                type="text"
+                placeholder="Search by subject, code, or department..."
+                value={inputValue}
+                onChange={handleSearchChange}
+                className="w-full h-10 pl-10 pr-9 rounded-xl text-sm bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 text-gray-900 dark:text-gray-50 placeholder:text-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition-all"
+              />
+              {isLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin text-indigo-500 absolute right-3 top-1/2 -translate-y-1/2" />
+              ) : inputValue ? (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  aria-label="Clear search"
+                  className="p-1 rounded-md text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          {/* Subtle Quick-Pick Subject Codes */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-gray-400 dark:text-gray-500 mr-1">
-              Popular:
+            <span className="text-[11px] font-medium text-gray-400 mr-1">
+              Quick search:
             </span>
             {POPULAR_CODES.map((code) => {
               const active = inputValue.trim().toUpperCase() === code
@@ -313,10 +321,10 @@ function SearchTableContent({
                   key={code}
                   type="button"
                   onClick={() => handleQuickSearch(code)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border transition-colors cursor-pointer ${
+                  className={`px-2.5 py-0.5 rounded-md font-mono text-[11px] font-semibold border transition-colors cursor-pointer ${
                     active
-                      ? "bg-indigo-600 text-white border-indigo-600 dark:bg-indigo-500 dark:border-indigo-500"
-                      : "bg-white dark:bg-zinc-900 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-zinc-800 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400"
+                      ? "bg-slate-900 text-white border-slate-900 dark:bg-indigo-500 dark:border-indigo-500"
+                      : "bg-gray-50 dark:bg-zinc-900 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-zinc-800 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400"
                   }`}
                 >
                   {code}
@@ -324,297 +332,244 @@ function SearchTableContent({
               )
             })}
           </div>
-
-          <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">
-            {totalRows > 0
-              ? `Showing ${startItem}–${endItem} of ${totalRows}`
-              : "0 papers"}
-          </span>
         </div>
-      </div>
 
-      {/* Main Table Card */}
-      <div className="rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] overflow-hidden shadow-sm">
-        {/* Desktop Table with Clean Header */}
+        {/* Desktop Table (clean institutional hierarchy) */}
         <div className="hidden md:block overflow-x-auto">
-          <table id="query-qp-results-table" className="w-full text-left border-collapse">
+          <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-gray-200 dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900/80 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                <th className="py-3 pl-5 pr-3 whitespace-nowrap">Exam Period</th>
+              <tr className="bg-slate-900 dark:bg-zinc-900 text-white text-[11px] font-semibold uppercase tracking-wider">
+                <th className="py-3 pl-5 pr-3 w-14">S.No</th>
+                <th className="py-3 px-3 whitespace-nowrap">Exam Period</th>
                 <th className="py-3 px-3 whitespace-nowrap">Dept</th>
-                <th className="py-3 px-3 text-center whitespace-nowrap">Sem</th>
+                <th className="py-3 px-3 whitespace-nowrap text-center">Sem</th>
                 <th className="py-3 px-3 whitespace-nowrap">Code</th>
-                <th className="py-3 px-3 w-full">Subject Name</th>
+                <th className="py-3 px-3">Subject Name</th>
                 <th className="py-3 pl-3 pr-5 text-right whitespace-nowrap">Paper</th>
               </tr>
             </thead>
             <tbody
-              className={`divide-y divide-gray-100 dark:divide-zinc-800/80 transition-opacity duration-150 ${
-                isLoading ? "opacity-55 pointer-events-none" : "opacity-100"
+              className={`divide-y divide-gray-100 dark:divide-zinc-800/80 transition-opacity ${
+                isLoading ? "opacity-55" : "opacity-100"
               }`}
             >
-              {documents.length > 0 ? (
-                documents.map((qp) => {
-                  const subjectSlug =
+              {documents.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-16 text-center">
+                    <Inbox className="h-8 w-8 text-gray-300 dark:text-zinc-600 mx-auto mb-2" />
+                    <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+                      No question papers found
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      Try searching a different subject name or code.
+                    </p>
+                  </td>
+                </tr>
+              ) : (
+                documents.map((qp, index) => {
+                  const rowNum = startItem + index
+                  const subjectHref = `/subject/${
                     qp.subjectSlug || generateFallbackSlug(qp.subject_name, qp.code)
+                  }`
+
                   return (
                     <tr
-                      id={`row-qp-item-${qp._id}`}
                       key={qp._id}
-                      className="hover:bg-gray-50/80 dark:hover:bg-white/[0.025] transition-colors"
+                      className="even:bg-slate-50/70 dark:even:bg-white/[0.015] hover:bg-indigo-50/60 dark:hover:bg-indigo-500/10 transition-colors"
                     >
-                      <td className="py-3 pl-5 pr-3 font-mono text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap">
+                      <td className="py-3.5 pl-5 pr-3 text-xs font-mono text-gray-500 dark:text-gray-400 tabular-nums">
+                        {rowNum}
+                      </td>
+                      <td className="py-3.5 px-3 text-xs font-mono font-bold text-gray-800 dark:text-gray-200 whitespace-nowrap">
                         {qp.exam_period || "—"}
                       </td>
-                      <td className="py-3 px-3 text-xs font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">
-                        {qp.department || "—"}
+                      <td className="py-3.5 px-3 text-xs font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                        {qp.department}
                       </td>
-                      <td className="py-3 px-3 text-center whitespace-nowrap">
-                        {qp.semester ? (
-                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gray-100 dark:bg-zinc-800 text-[11px] font-bold text-gray-700 dark:text-gray-300">
-                            {qp.semester}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-gray-400">—</span>
-                        )}
+                      <td className="py-3.5 px-3 text-center whitespace-nowrap">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/70 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30">
+                          Sem {qp.semester}
+                        </span>
                       </td>
-                      <td className="py-3 px-3 whitespace-nowrap">
+                      <td className="py-3.5 px-3 whitespace-nowrap">
                         {qp.code ? (
                           <button
                             type="button"
-                            onClick={() => handleCopyCode(qp.code || "")}
-                            title={`Click to copy "${qp.code}"`}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 transition-colors cursor-pointer"
+                            onClick={() => handleCopyCode(qp.code!)}
+                            title="Click to copy code"
+                            className="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-zinc-700 hover:border-indigo-400 cursor-pointer transition-colors"
                           >
                             {qp.code}
-                            <Copy className="h-2.5 w-2.5 opacity-55" />
                           </button>
                         ) : (
-                          <span className="text-xs text-gray-400">—</span>
+                          "—"
                         )}
                       </td>
-                      <td className="py-3 px-3">
-                        {subjectSlug ? (
-                          <Link
-                            href={`/subject/${subjectSlug}`}
-                            className="text-sm font-medium text-gray-900 dark:text-gray-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors line-clamp-1"
-                          >
-                            {qp.subject_name}
-                          </Link>
-                        ) : (
-                          <span className="text-sm font-medium text-gray-900 dark:text-gray-100 line-clamp-1">
-                            {qp.subject_name}
-                          </span>
-                        )}
+                      <td className="py-3.5 px-3 max-w-xs lg:max-w-md">
+                        <Link
+                          href={subjectHref}
+                          className="text-sm font-semibold text-gray-900 dark:text-gray-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors line-clamp-1"
+                        >
+                          {qp.subject_name}
+                        </Link>
                       </td>
-                      <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap">
+                      <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
                           <a
                             href={qp.file_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             title="Open PDF in browser"
-                            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-gray-200 dark:border-zinc-700 text-xs font-medium text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-medium text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             <span>View</span>
                           </a>
                           <a
-                            id={`query-download-link-${qp._id}`}
                             href={qp.file_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             download={`Arivon-${qp.pdf_filename}`}
-                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white text-xs font-semibold transition-colors"
+                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-emerald-600/20 bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 dark:hover:bg-emerald-600 dark:hover:text-white text-xs font-semibold transition-colors"
                           >
                             <Download className="h-3.5 w-3.5" />
-                            <span>PDF</span>
+                            <span>Download</span>
                           </a>
                         </div>
                       </td>
                     </tr>
                   )
                 })
-              ) : (
-                <tr>
-                  <td colSpan={6} className="py-14 px-6 text-center">
-                    <Inbox className="h-8 w-8 text-gray-300 dark:text-zinc-600 mx-auto mb-2.5" />
-                    <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                      No question papers found
-                    </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      Try another subject name, code, or clear your search.
-                    </p>
-                    <Button
-                      id="empty-reset-btn"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleResetFilters}
-                      className="mt-4 h-8 rounded-lg text-xs cursor-pointer"
-                    >
-                      Clear Search
-                    </Button>
-                  </td>
-                </tr>
               )}
             </tbody>
           </table>
         </div>
 
-        {/* Mobile Compact Rows */}
+        {/* Mobile Stacked Cards (zero horizontal scrolling) */}
         <div
-          className={`md:hidden divide-y divide-gray-100 dark:divide-zinc-800/80 transition-opacity duration-150 ${
-            isLoading ? "opacity-55 pointer-events-none" : "opacity-100"
+          className={`md:hidden divide-y divide-gray-100 dark:divide-zinc-800/80 transition-opacity ${
+            isLoading ? "opacity-55" : "opacity-100"
           }`}
         >
-          {documents.length > 0 ? (
+          {documents.length === 0 ? (
+            <div className="py-14 px-6 text-center">
+              <Inbox className="h-8 w-8 text-gray-300 dark:text-zinc-600 mx-auto mb-2" />
+              <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+                No question papers found
+              </p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Try another subject name or code.
+              </p>
+            </div>
+          ) : (
             documents.map((qp) => {
-              const subjectSlug =
+              const subjectHref = `/subject/${
                 qp.subjectSlug || generateFallbackSlug(qp.subject_name, qp.code)
+              }`
               return (
-                <div
-                  key={qp._id}
-                  className="p-4 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {qp.code && (
-                        <button
-                          type="button"
-                          onClick={() => handleCopyCode(qp.code || "")}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 cursor-pointer"
-                        >
-                          {qp.code}
-                        </button>
-                      )}
-                      {qp.semester && (
-                        <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-300">
-                          S{qp.semester}
-                        </span>
-                      )}
-                      <span className="text-[11px] font-mono text-gray-500 dark:text-gray-400">
-                        {qp.exam_period}
-                      </span>
-                    </div>
-                    {subjectSlug ? (
-                      <Link
-                        href={`/subject/${subjectSlug}`}
-                        className="text-sm font-medium text-gray-900 dark:text-gray-100 hover:text-indigo-600 dark:hover:text-indigo-400 block truncate"
-                      >
-                        {qp.subject_name}
-                      </Link>
-                    ) : (
-                      <span className="text-sm font-medium text-gray-900 dark:text-gray-100 block truncate">
-                        {qp.subject_name}
+                <div key={qp._id} className="p-4 space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {qp.code && (
+                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-200">
+                        {qp.code}
                       </span>
                     )}
-                    {qp.department && (
-                      <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                        {qp.department}
-                        {qp.regulation ? ` · Reg ${qp.regulation}` : ""}
-                      </p>
-                    )}
+                    <span className="font-mono text-[11px] font-bold text-gray-700 dark:text-gray-300">
+                      {qp.exam_period || "—"}
+                    </span>
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
+                      {qp.department} · Sem {qp.semester}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
+
+                  <Link
+                    href={subjectHref}
+                    className="block text-sm font-bold text-gray-900 dark:text-gray-50 hover:text-indigo-600 dark:hover:text-indigo-400"
+                  >
+                    {qp.subject_name}
+                  </Link>
+
+                  <div className="flex items-center gap-2 pt-0.5">
                     <a
                       href={qp.file_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Open ${qp.subject_name} PDF in browser`}
-                      className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 transition-colors"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 rounded-lg border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold text-gray-700 dark:text-gray-200"
                     >
                       <Eye className="h-3.5 w-3.5" />
+                      View PDF
                     </a>
                     <a
                       href={qp.file_url}
                       target="_blank"
                       rel="noopener noreferrer"
                       download={`Arivon-${qp.pdf_filename}`}
-                      className="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 text-white text-xs font-semibold shrink-0"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 rounded-lg bg-emerald-600 text-white text-xs font-semibold"
                     >
                       <Download className="h-3.5 w-3.5" />
-                      <span>PDF</span>
+                      Download
                     </a>
                   </div>
                 </div>
               )
             })
-          ) : (
-            <div className="py-12 px-6 text-center">
-              <Inbox className="h-8 w-8 text-gray-300 dark:text-zinc-600 mx-auto mb-2.5" />
-              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                No question papers found
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleResetFilters}
-                className="mt-4 h-8 rounded-lg text-xs cursor-pointer"
-              >
-                Clear Search
-              </Button>
-            </div>
           )}
         </div>
 
-        {/* Always-Visible Pagination Footer with Numbered Page Jumps */}
-        <div className="px-4 sm:px-5 py-3 border-t border-gray-200 dark:border-zinc-800 bg-gray-50/70 dark:bg-zinc-900/50 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs font-mono text-gray-500 dark:text-gray-400 select-none">
-            Page {currentPage} of {totalPages}
-          </span>
+        {/* Always-Visible Pagination Bar */}
+        <div className="px-4 sm:px-5 py-3.5 border-t border-gray-100 dark:border-zinc-800 bg-gray-50/70 dark:bg-zinc-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs text-gray-500 dark:text-gray-400 text-center sm:text-left tabular-nums">
+            Showing <strong className="text-gray-800 dark:text-gray-200">{startItem}–{endItem}</strong> of{" "}
+            <strong className="text-gray-800 dark:text-gray-200">{totalRows.toLocaleString()}</strong>
+          </p>
 
-          <div className="flex items-center gap-1.5">
-            <Button
+          <div className="flex items-center justify-center gap-1">
+            <button
               id="pagination-prev-btn"
-              variant="outline"
-              size="sm"
+              type="button"
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={isLoading || currentPage <= 1}
-              className="inline-flex items-center gap-1 text-xs px-2.5 h-8 rounded-lg border-gray-200 dark:border-zinc-700 cursor-pointer"
+              aria-label="Previous page"
+              className="h-8 w-8 rounded-lg border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:border-indigo-400 disabled:opacity-40 cursor-pointer transition-colors"
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Prev</span>
-            </Button>
+              <ChevronLeft className="h-4 w-4" />
+            </button>
 
-            {/* Numbered Page Buttons (desktop/tablet) */}
-            <div className="hidden sm:flex items-center gap-1">
-              {pageNumbers.map((item, idx) =>
-                item === "..." ? (
-                  <span
-                    key={`ellipsis-${idx}`}
-                    className="px-1.5 text-xs text-gray-400 select-none"
-                  >
-                    …
-                  </span>
-                ) : (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => handlePageChange(item)}
-                    disabled={isLoading}
-                    className={`h-8 min-w-8 px-2 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer ${
-                      item === currentPage
-                        ? "bg-indigo-600 text-white dark:bg-indigo-500"
-                        : "text-gray-600 dark:text-gray-400 hover:bg-gray-200/70 dark:hover:bg-zinc-800"
-                    }`}
-                  >
-                    {item}
-                  </button>
-                )
-              )}
-            </div>
+            {pageNumbers.map((item, idx) =>
+              item === "..." ? (
+                <span
+                  key={`ellipsis-${idx}`}
+                  className="px-1.5 text-xs text-gray-400 select-none"
+                >
+                  …
+                </span>
+              ) : (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => handlePageChange(item)}
+                  disabled={isLoading}
+                  className={`h-8 min-w-8 px-2 rounded-lg text-xs font-mono font-semibold border transition-colors cursor-pointer ${
+                    item === currentPage
+                      ? "bg-slate-900 text-white border-slate-900 dark:bg-indigo-500 dark:border-indigo-500"
+                      : "bg-white dark:bg-zinc-900 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-zinc-700 hover:border-indigo-400"
+                  }`}
+                >
+                  {item}
+                </button>
+              )
+            )}
 
-            <Button
+            <button
               id="pagination-next-btn"
-              variant="outline"
-              size="sm"
+              type="button"
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={isLoading || currentPage >= totalPages}
-              className="inline-flex items-center gap-1 text-xs px-2.5 h-8 rounded-lg border-gray-200 dark:border-zinc-700 cursor-pointer"
+              aria-label="Next page"
+              className="h-8 w-8 rounded-lg border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:border-indigo-400 disabled:opacity-40 cursor-pointer transition-colors"
             >
-              <span className="hidden sm:inline">Next</span>
-              <ChevronRight className="h-3.5 w-3.5" />
-            </Button>
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </div>
@@ -625,7 +580,7 @@ function SearchTableContent({
         message={alert?.message ?? ""}
         onClose={() => setAlert(null)}
       />
-    </div>
+    </>
   )
 }
 
