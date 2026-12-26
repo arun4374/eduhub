@@ -11,6 +11,7 @@ import { RegulationSelector } from "@/components/department/RegulationSelector"
 import type { Metadata } from "next"
 import { SITE_URL } from "@/config/site"
 import { AdSlot } from "@/components/shared/AdSlot"
+import { SyllabusPdfCard } from "@/components/shared/SyllabusPdfCard"
 
 interface PageProps {
   params: Promise<{ dept: string }>;
@@ -140,8 +141,9 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
             />
           </div>
 
-          {/* Right Sidebar - Tags and Feedback comments system */}
+          {/* Right Sidebar - Syllabus PDF Card, Ads, Tags & Comments */}
           <div className="lg:col-span-1 space-y-5">
+            <SyllabusPdfCard regulation={currentRegulation} />
             <AdSlot
               slot={process.env.NEXT_PUBLIC_AD_SLOT_DEPT_SIDEBAR}
               variant="rectangle"

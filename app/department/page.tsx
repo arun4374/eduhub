@@ -3,6 +3,7 @@ import Link from "next/link"
 import Image from "next/image"
 import type { Metadata } from "next"
 import { DEPARTMENTS, type DepartmentConfig } from "@/config/departments"
+import { SyllabusPdfCard } from "@/components/shared/SyllabusPdfCard"
 import { getSubjectCountsByDepartment } from "@/lib/subjects"
 import { getQuestionPaperCountsByDepartment } from "@/lib/documents"
 import {
@@ -154,6 +155,8 @@ export default async function DepartmentsPage() {
             )
           })}
         </div>
+
+        <SyllabusPdfCard compact />
       </div>
     </main>
   )

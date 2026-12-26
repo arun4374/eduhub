@@ -12,6 +12,7 @@ import { CommentSection } from "@/components/shared/CommentSection"
 import { AdSlot } from "@/components/shared/AdSlot"
 import { BookmarkButton } from "@/components/shared/BookmarkButton"
 import { RecentSubjectTracker } from "@/components/shared/RecentSubjectTracker"
+import { SyllabusPdfCard } from "@/components/shared/SyllabusPdfCard"
 import type { Metadata } from "next"
 import { SITE_URL } from "@/config/site"
 import { Button } from "@/components/ui/button"
@@ -212,6 +213,7 @@ export default async function SubjectPage({ params }: PageProps) {
 
           {/* Right Sidebar */}
           <div className="lg:col-span-1 space-y-6">
+            <SyllabusPdfCard regulation={subject.regulation} />
             <TagsSection
               tags={subject.tags}
               departmentSlug={subject.department.toLowerCase()}
