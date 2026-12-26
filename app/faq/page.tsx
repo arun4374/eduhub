@@ -4,11 +4,37 @@ import { MessageSquare, ArrowRight } from "lucide-react"
 import { FaqAccordion, type FaqItem } from "@/components/faq/FaqAccordion"
 
 export const metadata: Metadata = {
-  title: "FAQ — Frequently Asked Questions | Arivon",
+  title: "FAQ — Frequently Asked Questions | Arivon Anna University",
   description:
-    "Find answers to common questions about Arivon question papers, notes, syllabus checklists, GPA/CGPA/Attendance calculators, and contributing study materials.",
+    "Answers to common questions about Arivon's free Anna University question papers, R2025/R2021/R2017 syllabus PDFs, optional Google sign-in, cloud-synced GPA/CGPA/Attendance calculators, data privacy, and real-time exam updates.",
+  keywords: [
+    "Arivon FAQ",
+    "Anna University question papers free download",
+    "Anna University R2025 syllabus PDF",
+    "Anna University GPA CGPA cloud sync",
+    "Anna University realtime exam updates",
+    "Anna University attendance calculator",
+    "is Arivon free",
+    "is Arivon safe",
+  ],
+  robots: { index: true, follow: true },
   alternates: {
     canonical: "https://www.myarivon.in/faq",
+  },
+  openGraph: {
+    title: "FAQ — Frequently Asked Questions | Arivon",
+    description:
+      "Everything you need to know about Arivon's free Anna University study materials, optional Google Sign-In, cloud-synced calculators, privacy, and live exam updates.",
+    url: "https://www.myarivon.in/faq",
+    siteName: "Arivon",
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "FAQ — Arivon Anna University Study Hub",
+    description:
+      "No login required for downloads. Optional Google sign-in for cloud-synced GPA/CGPA/Attendance, bookmarks & real-time exam alerts.",
   },
 }
 
@@ -35,11 +61,46 @@ const faqItems: FaqItem[] = [
       "Use the expandable search bar in the header (or press Ctrl+K on desktop) to search by subject name or code like CS3401 or EC3452. You can also visit the Question Papers page to filter and jump straight to any page of results.",
   },
   {
+    id: "new-site-trust",
+    category: "General",
+    question: "Arivon is a new website — is it reliable and actively maintained?",
+    answer:
+      "Yes! Even though Arivon is a newer platform, it is built carefully for Anna University students and actively updated — with verified previous year question papers sorted by newest Exam Period, direct official CAC syllabus PDFs, clean ad-light pages, dark mode, fast mobile tools, a Student Forum, and a companion Android app.",
+  },
+  {
+    id: "realtime-updates",
+    category: "Resources",
+    question: "Where can I check real-time Anna University results, circulars, and exam updates?",
+    answer:
+      "Visit the Live Updates page (/updates) for real-time Anna University exam news, result alerts, official circulars, internal marks, and important announcements. Arivon also shows live toast alerts while you browse the site and sends push notifications on the Android app.",
+  },
+  {
+    id: "login-optional",
+    category: "Account",
+    question: "Do I need to sign in to download question papers, syllabus, or use calculators?",
+    answer:
+      "No. Signing in with Google is 100% optional and never blocks normal usage. You can browse and download all question papers, lecture notes, R2025/R2021/R2017 syllabus PDFs, read articles, and use every calculator without creating an account.",
+  },
+  {
+    id: "cloud-sync-benefits",
+    category: "Account",
+    question: "Why is optional Google Sign-In useful?",
+    answer:
+      "When you choose to sign in with Google, you can save your GPA/CGPA and attendance to the cloud so you can access and update them from any device (phone, tablet, or laptop). You can also bookmark subjects, view your activity log, save your branch, and ask or reply to questions in the Student Forum.",
+  },
+  {
+    id: "data-privacy",
+    category: "Account",
+    question: "Does Arivon use, sell, or misuse my personal data?",
+    answer:
+      "No. We never sell or misuse your personal data, and we never store any passwords because sign-in uses Google OAuth only. You can export a JSON copy of your account data anytime from /profile, or deactivate your account (deactivated accounts are automatically deleted after 30 days unless you sign back in).",
+  },
+  {
     id: "departments-covered",
     category: "Resources",
-    question: "Which engineering departments are supported?",
+    question: "Which engineering departments and regulations are supported?",
     answer:
-      "Arivon currently covers CSE, ECE, EEE, MECH, and CIVIL engineering branches, organized semester by semester across available regulations such as Regulation 2021 and 2017.",
+      "Arivon covers CSE, ECE, EEE, MECH, CIVIL, IT, AI & DS, and Cyber Security engineering branches, organized semester by semester across Regulations 2025, 2021, and 2017. You can also download full official syllabus PDFs on /syllabus/r2025, /syllabus/r2021, and /syllabus/r2017.",
   },
   {
     id: "broken-pdf",
@@ -53,7 +114,7 @@ const faqItems: FaqItem[] = [
     category: "Calculators",
     question: "Are my GPA, CGPA, or attendance values saved on your server?",
     answer:
-      "No. All calculator inputs (grades, credits, conducted and attended classes) are computed directly in your browser. Nothing is uploaded or stored on Arivon servers.",
+      "If you use the tools without signing in, everything stays strictly in your browser. If you sign in optionally with Google and click Save to Profile, your CGPA and attendance are securely synced to the cloud so you can continue calculating from any device.",
   },
   {
     id: "calculator-accuracy",
@@ -99,8 +160,23 @@ export default function FaqPage() {
     })),
   }
 
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://www.myarivon.in" },
+      { "@type": "ListItem", position: 2, name: "FAQ", item: "https://www.myarivon.in/faq" },
+    ],
+  }
+
   return (
     <main className="relative min-h-[70vh] bg-white dark:bg-[#0F0F0F] transition-colors duration-200 overflow-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([faqSchema, breadcrumbSchema]),
+        }}
+      />
       {/* Subtle top radial glow */}
       <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[48rem] rounded-full bg-gradient-to-tr from-indigo-500/10 via-violet-500/10 to-sky-500/5 dark:from-indigo-500/15 dark:via-violet-500/10 dark:to-sky-500/5 blur-3xl" />
 
@@ -145,12 +221,6 @@ export default function FaqPage() {
           </Link>
         </div>
       </div>
-
-      {/* FAQPage JSON-LD for Google rich snippets */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
     </main>
   )
 }

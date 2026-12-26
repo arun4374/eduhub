@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react"
 
 export interface FaqItem {
   id: string
-  category: "Resources" | "Calculators" | "Contributing" | "General"
+  category: "Resources" | "Calculators" | "Account" | "Contributing" | "General"
   question: string
   answer: string
 }
@@ -15,6 +15,7 @@ const CATEGORIES: ("All" | FaqItem["category"])[] = [
   "All",
   "Resources",
   "Calculators",
+  "Account",
   "Contributing",
   "General",
 ]
