@@ -1,0 +1,531 @@
+'use client'
+
+import React, { useMemo, useState } from "react"
+import {
+  BookOpen,
+  Plus,
+  Pencil,
+  Trash2,
+  Check,
+  X,
+  ExternalLink,
+} from "lucide-react"
+
+export interface AdminSubjectItem {
+  _id: string
+  code: string
+  name: string
+  department: string
+  semester: string
+  regulation: string
+  slug: string
+  description?: string
+  syllabus_markdown?: string
+}
+
+const DEPARTMENTS = ["CSE", "ECE", "EEE", "MECH", "CIVIL"]
+const SEMESTERS = ["1", "2", "3", "4", "5", "6", "7", "8"]
+
+export function AdminSubjectsPanel({
+  subjects,
+  query,
+  onSubjectsChange,
+  onFeedback,
+}: {
+  subjects: AdminSubjectItem[]
+  query: string
+  onSubjectsChange: React.Dispatch<React.SetStateAction<AdminSubjectItem[]>>
+  onFeedback: (fb: { type: "success" | "error"; message: string } | null) => void
+}) {
+  const [deptFilter, setDeptFilter] = useState("all")
+  const [visibleCount, setVisibleCount] = useState(25)
+
+  // Add form state
+  const [code, setCode] = useState("")
+  const [name, setName] = useState("")
+  const [department, setDepartment] = useState("CSE")
+  const [semester, setSemester] = useState("1")
+  const [regulation, setRegulation] = useState("2021")
+  const [description, setDescription] = useState("")
+  const [syllabus, setSyllabus] = useState("")
+  const [submitting, setSubmitting] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
+
+  // Edit / Delete state
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editCode, setEditCode] = useState("")
+  const [editName, setEditName] = useState("")
+  const [editDept, setEditDept] = useState("CSE")
+  const [editSem, setEditSem] = useState("1")
+  const [editReg, setEditReg] = useState("2021")
+  const [editDesc, setEditDesc] = useState("")
+  const [editSyllabus, setEditSyllabus] = useState("")
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+
+  const filteredSubjects = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return subjects.filter((s) => {
+      if (deptFilter !== "all" && s.department !== deptFilter) return false
+      if (!q) return true
+      return (
+        s.code.toLowerCase().includes(q) ||
+        s.name.toLowerCase().includes(q) ||
+        s.department.toLowerCase().includes(q) ||
+        s.slug.toLowerCase().includes(q)
+      )
+    })
+  }, [subjects, deptFilter, query])
+
+  const handleAdd = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setFormError(null)
+    onFeedback(null)
+
+    if (!code.trim() || !name.trim()) {
+      setFormError("Subject code and name are required.")
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      const res = await fetch("/api/admin/subjects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: code.trim(),
+          name: name.trim(),
+          department,
+          semester,
+          regulation: regulation.trim() || "2021",
+          description: description.trim(),
+          syllabus_markdown: syllabus.trim(),
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        setFormError(data?.message || "Failed to add subject.")
+        return
+      }
+      const s = data.subject
+      onSubjectsChange((prev) => [
+        {
+          _id: String(s._id),
+          code: s.code,
+          name: s.name,
+          department: s.department,
+          semester: s.semester,
+          regulation: s.regulation,
+          slug: s.slug,
+          description: s.description || "",
+          syllabus_markdown: s.syllabus_markdown || "",
+        },
+        ...prev,
+      ])
+      setCode("")
+      setName("")
+      setDescription("")
+      setSyllabus("")
+      onFeedback({
+        type: "success",
+        message: `Subject ${s.code} — ${s.name} added!`,
+      })
+    } catch {
+      setFormError("Network error while adding subject.")
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const startEdit = (s: AdminSubjectItem) => {
+    setEditingId(s._id)
+    setEditCode(s.code)
+    setEditName(s.name)
+    setEditDept(s.department)
+    setEditSem(s.semester)
+    setEditReg(s.regulation)
+    setEditDesc(s.description || "")
+    setEditSyllabus(s.syllabus_markdown || "")
+  }
+
+  const handleSaveEdit = async (s: AdminSubjectItem) => {
+    setBusyId(s._id)
+    onFeedback(null)
+    try {
+      const res = await fetch("/api/admin/subjects", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: s._id,
+          code: editCode.trim(),
+          name: editName.trim(),
+          currentCode: s.code,
+          currentName: s.name,
+          department: editDept,
+          semester: editSem,
+          regulation: editReg.trim(),
+          description: editDesc.trim(),
+          syllabus_markdown: editSyllabus,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        onFeedback({
+          type: "error",
+          message: data?.message || "Failed to update subject.",
+        })
+        return
+      }
+      const u = data.subject
+      onSubjectsChange((prev) =>
+        prev.map((item) =>
+          item._id === s._id
+            ? {
+                ...item,
+                code: u.code,
+                name: u.name,
+                department: u.department,
+                semester: u.semester,
+                regulation: u.regulation,
+                description: u.description || "",
+                syllabus_markdown: u.syllabus_markdown || "",
+              }
+            : item
+        )
+      )
+      setEditingId(null)
+      onFeedback({ type: "success", message: `Updated ${u.code} — ${u.name}.` })
+    } catch {
+      onFeedback({ type: "error", message: "Network error while updating subject." })
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const handleDelete = async (id: string) => {
+    setBusyId(id)
+    onFeedback(null)
+    try {
+      const res = await fetch(`/api/admin/subjects?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        onFeedback({ type: "error", message: data?.message || "Failed to delete subject." })
+        return
+      }
+      onSubjectsChange((prev) => prev.filter((item) => item._id !== id))
+      setConfirmDeleteId(null)
+      onFeedback({ type: "success", message: "Subject deleted." })
+    } catch {
+      onFeedback({ type: "error", message: "Network error while deleting subject." })
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Add Subject Form */}
+      <form
+        onSubmit={handleAdd}
+        noValidate
+        className="overflow-hidden rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-white dark:bg-[#141417] shadow-xs"
+      >
+        <div className="px-5 py-4 border-b border-gray-100 dark:border-zinc-800/80 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <BookOpen className="h-4 w-4" />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+              Add New Subject
+            </h3>
+            <p className="text-[11px] text-gray-500 dark:text-gray-400">
+              Creates a dedicated /subject/[slug] page with SEO metadata automatically.
+            </p>
+          </div>
+        </div>
+
+        <div className="p-5 space-y-4">
+          {formError && (
+            <div className="px-3.5 py-2.5 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-medium text-red-700 dark:text-red-300">
+              {formError}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <input
+              type="text"
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              placeholder="Code (e.g. CS3401)"
+              className="md:col-span-3 h-10 px-3 rounded-xl text-xs font-mono bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500"
+            />
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Subject Name (e.g. Algorithms)"
+              className="md:col-span-5 h-10 px-3 rounded-xl text-xs bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500"
+            />
+            <select
+              value={department}
+              onChange={(e) => setDepartment(e.target.value)}
+              className="md:col-span-2 h-10 px-3 rounded-xl text-xs bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800"
+            >
+              {DEPARTMENTS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+            <select
+              value={semester}
+              onChange={(e) => setSemester(e.target.value)}
+              className="md:col-span-1 h-10 px-2 rounded-xl text-xs bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800"
+            >
+              {SEMESTERS.map((s) => (
+                <option key={s} value={s}>
+                  S{s}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              value={regulation}
+              onChange={(e) => setRegulation(e.target.value)}
+              placeholder="Reg"
+              className="md:col-span-1 h-10 px-2.5 rounded-xl text-xs bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800"
+            />
+          </div>
+
+          <textarea
+            rows={2}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Short description (optional)"
+            className="w-full p-3 rounded-xl text-xs bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500 resize-y"
+          />
+
+          <textarea
+            rows={3}
+            value={syllabus}
+            onChange={(e) => setSyllabus(e.target.value)}
+            placeholder="Syllabus Markdown (optional — e.g. ### Unit 1\n- Topic A...)"
+            className="w-full p-3 rounded-xl text-xs font-mono bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500 resize-y"
+          />
+        </div>
+
+        <div className="px-5 py-3.5 border-t border-gray-100 dark:border-zinc-800/80 bg-gray-50/50 dark:bg-zinc-900/40 flex justify-end">
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            {submitting ? "Adding..." : "Add Subject"}
+          </button>
+        </div>
+      </form>
+
+      {/* Filter Pills + Counter */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5">
+          {["all", ...DEPARTMENTS].map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => {
+                setDeptFilter(d)
+                setVisibleCount(25)
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
+                deptFilter === d
+                  ? "bg-indigo-600 text-white border-indigo-600"
+                  : "bg-white dark:bg-[#141417] text-gray-600 dark:text-gray-400 border-gray-200 dark:border-zinc-800"
+              }`}
+            >
+              {d === "all" ? "All Branches" : d}
+            </button>
+          ))}
+        </div>
+        <span className="text-xs font-mono text-gray-500 dark:text-gray-400">
+          Showing {Math.min(visibleCount, filteredSubjects.length)} of {filteredSubjects.length}
+        </span>
+      </div>
+
+      {/* Subjects List */}
+      <div className="space-y-3">
+        {filteredSubjects.length === 0 ? (
+          <p className="text-sm text-gray-500 py-10 text-center rounded-2xl border border-dashed border-gray-200 dark:border-zinc-800">
+            No subjects match this filter.
+          </p>
+        ) : (
+          filteredSubjects.slice(0, visibleCount).map((s) => {
+            const isEditing = editingId === s._id
+            return (
+              <div
+                key={s._id}
+                className="p-4 rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-white dark:bg-[#141417] shadow-xs space-y-3"
+              >
+                {isEditing ? (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                      <input
+                        type="text"
+                        value={editCode}
+                        onChange={(e) => setEditCode(e.target.value.toUpperCase())}
+                        className="md:col-span-3 h-9 px-3 rounded-xl text-xs font-mono bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                      />
+                      <input
+                        type="text"
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        className="md:col-span-5 h-9 px-3 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                      />
+                      <select
+                        value={editDept}
+                        onChange={(e) => setEditDept(e.target.value)}
+                        className="md:col-span-2 h-9 px-2 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                      >
+                        {DEPARTMENTS.map((d) => (
+                          <option key={d} value={d}>
+                            {d}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        value={editSem}
+                        onChange={(e) => setEditSem(e.target.value)}
+                        className="md:col-span-1 h-9 px-1.5 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                      >
+                        {SEMESTERS.map((sem) => (
+                          <option key={sem} value={sem}>
+                            S{sem}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="text"
+                        value={editReg}
+                        onChange={(e) => setEditReg(e.target.value)}
+                        className="md:col-span-1 h-9 px-2 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                      />
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={editDesc}
+                      onChange={(e) => setEditDesc(e.target.value)}
+                      placeholder="Description"
+                      className="w-full p-2.5 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                    />
+                    <textarea
+                      rows={4}
+                      value={editSyllabus}
+                      onChange={(e) => setEditSyllabus(e.target.value)}
+                      placeholder="Syllabus markdown"
+                      className="w-full p-2.5 rounded-xl text-xs font-mono bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" /> Cancel
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === s._id}
+                        onClick={() => handleSaveEdit(s)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+                      >
+                        <Check className="h-3.5 w-3.5" /> Save
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                          {s.code}
+                        </span>
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-300">
+                          {s.department} · Sem {s.semester} · Reg {s.regulation}
+                        </span>
+                      </div>
+                      <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
+                        {s.name}
+                      </p>
+                      <a
+                        href={`https://www.myarivon.in/subject/${s.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline"
+                      >
+                        /subject/{s.slug} <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(s)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-indigo-400 cursor-pointer"
+                      >
+                        <Pencil className="h-3.5 w-3.5" /> Edit
+                      </button>
+                      {confirmDeleteId === s._id ? (
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={busyId === s._id}
+                            onClick={() => handleDelete(s._id)}
+                            className="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white cursor-pointer"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={busyId === s._id}
+                          onClick={() => setConfirmDeleteId(s._id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400 border border-red-200/70 dark:border-red-500/30 hover:bg-red-600 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" /> Delete
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          })
+        )}
+
+        {filteredSubjects.length > visibleCount && (
+          <div className="flex justify-center pt-2">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + 50)}
+              className="px-5 py-2.5 rounded-xl text-xs font-semibold border border-gray-200 dark:border-zinc-700 bg-white dark:bg-[#141417] text-gray-700 dark:text-gray-200 hover:border-indigo-400 cursor-pointer"
+            >
+              Load more ({filteredSubjects.length - visibleCount} remaining)
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

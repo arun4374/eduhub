@@ -33,7 +33,12 @@ import {
   Pencil,
   Check,
   MessageSquare,
+  BookOpen,
 } from "lucide-react"
+import {
+  AdminSubjectsPanel,
+  type AdminSubjectItem,
+} from "@/components/admin/AdminSubjectsPanel"
 import {
   AdminForumPanel,
   type AdminForumItem,
@@ -99,7 +104,7 @@ export interface AdminUserItem {
   isAdmin: boolean
 }
 
-type AdminTab = "overview" | "documents" | "forum" | "contributions" | "reports" | "updates" | "users"
+type AdminTab = "overview" | "subjects" | "documents" | "forum" | "contributions" | "reports" | "updates" | "users"
 
 interface AdminDashboardProps {
   adminEmail: string
@@ -109,7 +114,10 @@ interface AdminDashboardProps {
   initialUpdates?: AdminUpdateItem[]
   initialUsers?: AdminUserItem[]
   initialDocuments?: AdminDocumentItem[]
-  initialSubjects?: AdminSubjectOption[]
+  initialSubjects?: (AdminSubjectOption & {
+    description?: string
+    syllabus_markdown?: string
+  })[]
   initialForumPosts?: AdminForumItem[]
 }
 
@@ -132,6 +140,10 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
   overview: {
     title: "Overview",
     subtitle: "Monitor moderation queues, live announcements, and active accounts.",
+  },
+  subjects: {
+    title: "Subjects Manager",
+    subtitle: "Add new Anna University subjects or edit syllabus and descriptions.",
   },
   documents: {
     title: "Question Papers & Notes",
@@ -179,6 +191,7 @@ export function AdminDashboard({
   const [updates, setUpdates] = useState(initialUpdates)
   const [users, setUsers] = useState(initialUsers)
   const [documents, setDocuments] = useState(initialDocuments)
+  const [subjects, setSubjects] = useState<AdminSubjectItem[]>(initialSubjects)
   const [forumPosts, setForumPosts] = useState(initialForumPosts)
   const [statusFilter, setStatusFilter] = useState("all")
   const [query, setQuery] = useState("")
@@ -654,6 +667,14 @@ export function AdminDashboard({
   }[] = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     {
+      id: "subjects",
+      label: "Subjects",
+      icon: BookOpen,
+      badge: subjects.length,
+      badgeTone:
+        "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
+    },
+    {
       id: "documents",
       label: "QPs & Notes",
       icon: FileText,
@@ -1076,10 +1097,20 @@ export function AdminDashboard({
             </div>
           )}
 
+          {/* SUBJECTS MANAGER */}
+          {tab === "subjects" && (
+            <AdminSubjectsPanel
+              subjects={subjects}
+              query={query}
+              onSubjectsChange={setSubjects}
+              onFeedback={setFeedback}
+            />
+          )}
+
           {/* DOCUMENTS (QPs & NOTES) */}
           {tab === "documents" && (
             <AdminDocumentsPanel
-              subjects={initialSubjects}
+              subjects={subjects}
               documents={documents}
               query={query}
               onDocumentsChange={setDocuments}

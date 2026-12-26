@@ -80,7 +80,7 @@ export default async function AdminPage() {
       .sort({ createdAt: -1 })
       .lean(),
     Subject.find({})
-      .select("code name department semester regulation slug")
+      .select("code name department semester regulation slug description syllabus_markdown")
       .sort({ department: 1, semester: 1, code: 1 })
       .lean(),
     ForumPost.find({})
@@ -181,6 +181,8 @@ export default async function AdminPage() {
     semester: s.semester,
     regulation: s.regulation,
     slug: s.slug,
+    description: s.description || "",
+    syllabus_markdown: s.syllabus_markdown || "",
   }))
 
   const initialForumPosts = (forumRaw as any[]).map((p) => ({
