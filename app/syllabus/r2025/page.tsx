@@ -10,16 +10,37 @@ import {
 export const metadata: Metadata = {
   title: "Anna University Regulation 2025 Syllabus (UG PDF Download) | Arivon",
   description:
-    "Download official Anna University Regulation 2025 (R2025) UG syllabus PDFs for CSE, IT, ECE, EEE, AI & DS, AI & ML, Data Science, Cyber Security, Mechanical, Civil, and other engineering degrees.",
+    "Download official Anna University Regulation 2025 (R2025) UG syllabus PDFs for CSE, IT, ECE, EEE, AI & DS, AI & ML, Data Science, Cyber Security, Mechanical, Civil, and other engineering degrees. Direct CAC links for 2025–2028 batch.",
+  keywords: [
+    "Anna University Regulation 2025 syllabus",
+    "R2025 syllabus PDF download",
+    "Anna University R2025 CSE syllabus",
+    "Anna University R2025 IT syllabus",
+    "Anna University R2025 ECE syllabus",
+    "Anna University R2025 EEE syllabus",
+    "Anna University R2025 AI and DS syllabus",
+    "Anna University R2025 Mechanical syllabus",
+    "Anna University R2025 Civil syllabus",
+    "CAC Anna University R2025 PDF",
+  ],
+  robots: { index: true, follow: true },
   alternates: {
     canonical: `${SITE_URL}/syllabus/r2025`,
   },
   openGraph: {
-    title: "Anna University Regulation 2025 Syllabus PDF | Arivon",
+    title: "Anna University Regulation 2025 Syllabus PDF Download | Arivon",
     description:
-      "Direct official Anna University CAC syllabus PDF links for Regulation 2025 B.E. & B.Tech engineering programs.",
+      "Direct official Anna University CAC syllabus PDF links for Regulation 2025 B.E. & B.Tech engineering programs (2025 batch onwards).",
     url: `${SITE_URL}/syllabus/r2025`,
+    siteName: "Arivon",
+    locale: "en_IN",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Anna University Regulation 2025 Syllabus PDFs | Arivon",
+    description:
+      "Official direct PDF downloads for Anna University R2025 CSE, IT, ECE, EEE, AI & DS, MECH, and CIVIL syllabus.",
   },
 }
 
@@ -178,7 +199,7 @@ export default function R2025SyllabusPage() {
         />
 
         {/* Quick Info Box */}
-        <section className="p-6 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#141417] space-y-3">
+        <section className="max-w-4xl mx-auto p-5 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#141417] space-y-3">
           <h2 className="text-base font-bold text-gray-900 dark:text-white">
             About Regulation 2025 Syllabus
           </h2>
@@ -198,23 +219,59 @@ export default function R2025SyllabusPage() {
         </section>
       </div>
 
-      {/* BreadcrumbList JSON-LD */}
+      {/* Rich Structured Data: BreadcrumbList + ItemList + FAQPage */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-              {
+          __html: JSON.stringify([
+            {
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: "R2025 Syllabus",
+                  item: `${SITE_URL}/syllabus/r2025`,
+                },
+              ],
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "ItemList",
+              name: "Anna University Regulation 2025 UG Syllabus PDFs",
+              numberOfItems: R2025_PROGRAMS.length,
+              itemListElement: R2025_PROGRAMS.map((p, idx) => ({
                 "@type": "ListItem",
-                position: 2,
-                name: "R2025 Syllabus",
-                item: `${SITE_URL}/syllabus/r2025`,
-              },
-            ],
-          }),
+                position: idx + 1,
+                name: `${p.degree} ${p.name} (${p.shortCode}) R2025 Syllabus PDF`,
+                url: p.pdfUrl,
+              })),
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: [
+                {
+                  "@type": "Question",
+                  name: "Who does Anna University Regulation 2025 apply to?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Regulation 2025 applies to B.E. and B.Tech students admitted from the 2025 academic year onwards at Anna University affiliated engineering colleges.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "Are these official Anna University R2025 syllabus PDFs?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Yes. Every PDF button links directly to the official Centre for Academic Courses (cac.annauniv.edu) syllabus file.",
+                  },
+                },
+              ],
+            },
+          ]),
         }}
       />
     </main>

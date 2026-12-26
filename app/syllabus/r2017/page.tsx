@@ -10,16 +10,34 @@ import {
 export const metadata: Metadata = {
   title: "Anna University Regulation 2017 Syllabus (UG PDF Download) | Arivon",
   description:
-    "Download Anna University Regulation 2017 (R2017) UG syllabus PDFs for CSE, IT, ECE, EEE, Civil, and other engineering degrees.",
+    "Download Anna University Regulation 2017 (R2017) UG syllabus PDFs for CSE, IT, ECE, EEE, Civil, and other engineering degrees (2017–2020 batches).",
+  keywords: [
+    "Anna University Regulation 2017 syllabus",
+    "R2017 syllabus PDF download",
+    "Anna University R2017 CSE syllabus",
+    "Anna University R2017 IT syllabus",
+    "Anna University R2017 ECE syllabus",
+    "Anna University R2017 EEE syllabus",
+    "Anna University R2017 Civil syllabus",
+  ],
+  robots: { index: true, follow: true },
   alternates: {
     canonical: `${SITE_URL}/syllabus/r2017`,
   },
   openGraph: {
-    title: "Anna University Regulation 2017 Syllabus PDF | Arivon",
+    title: "Anna University Regulation 2017 Syllabus PDF Download | Arivon",
     description:
-      "Direct curriculum & syllabus PDF downloads for Anna University Regulation 2017 B.E. & B.Tech engineering programs.",
+      "Direct curriculum & syllabus PDF downloads for Anna University Regulation 2017 B.E. & B.Tech engineering programs (2017–2020 batches).",
     url: `${SITE_URL}/syllabus/r2017`,
+    siteName: "Arivon",
+    locale: "en_IN",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Anna University Regulation 2017 Syllabus PDFs | Arivon",
+    description:
+      "Direct PDF downloads for Anna University R2017 CSE, IT, ECE, EEE, and CIVIL syllabus.",
   },
 }
 
@@ -117,7 +135,7 @@ export default function R2017SyllabusPage() {
           regulationLabel="R2017"
         />
 
-        <section className="p-6 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#141417] space-y-3">
+        <section className="max-w-4xl mx-auto p-5 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#141417] space-y-3">
           <h2 className="text-base font-bold text-gray-900 dark:text-white">
             About Regulation 2017 Syllabus
           </h2>
@@ -140,19 +158,47 @@ export default function R2017SyllabusPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-              {
+          __html: JSON.stringify([
+            {
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: "R2017 Syllabus",
+                  item: `${SITE_URL}/syllabus/r2017`,
+                },
+              ],
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "ItemList",
+              name: "Anna University Regulation 2017 UG Syllabus PDFs",
+              numberOfItems: R2017_PROGRAMS.length,
+              itemListElement: R2017_PROGRAMS.map((p, idx) => ({
                 "@type": "ListItem",
-                position: 2,
-                name: "R2017 Syllabus",
-                item: `${SITE_URL}/syllabus/r2017`,
-              },
-            ],
-          }),
+                position: idx + 1,
+                name: `${p.degree} ${p.name} (${p.shortCode}) R2017 Syllabus PDF`,
+                url: p.pdfUrl,
+              })),
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: [
+                {
+                  "@type": "Question",
+                  name: "Who does Anna University Regulation 2017 apply to?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Regulation 2017 applies to B.E. and B.Tech students admitted in the 2017, 2018, 2019, and 2020 batches at Anna University affiliated colleges.",
+                  },
+                },
+              ],
+            },
+          ]),
         }}
       />
     </main>

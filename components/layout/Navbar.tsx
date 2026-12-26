@@ -300,18 +300,6 @@ export function Navbar() {
                                   </span>
                                 </Link>
                               ))}
-                              <div className="my-1 border-t border-gray-100 dark:border-zinc-800" />
-                              <Link
-                                href="/syllabus/r2025"
-                                className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/20 transition-colors"
-                              >
-                                <span className="font-semibold text-xs text-emerald-700 dark:text-emerald-300">
-                                  Syllabus PDFs (R2025/21/17)
-                                </span>
-                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">
-                                  NEW
-                                </span>
-                              </Link>
                             </div>
                           </div>
                         </div>
