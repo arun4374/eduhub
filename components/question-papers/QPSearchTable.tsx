@@ -44,6 +44,20 @@ function slugifyPart(text: string): string {
     .replace(/-+/g, "-")
 }
 
+function formatSubjectName(raw?: string): string {
+  if (!raw) return ""
+  const romanNumerals = new Set(["i", "ii", "iii", "iv", "v", "vi"])
+  return raw
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word) => {
+      if (romanNumerals.has(word)) return word.toUpperCase()
+      return word.charAt(0).toUpperCase() + word.slice(1)
+    })
+    .join(" ")
+}
+
 function generateFallbackSlug(subjectName?: string, code?: string): string {
   const namePart = subjectName ? slugifyPart(subjectName) : ""
   const codePart = code ? code.toLowerCase().trim() : ""
@@ -410,7 +424,7 @@ function SearchTableContent({
                           href={subjectHref}
                           className="text-sm font-semibold text-gray-900 dark:text-gray-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors line-clamp-1"
                         >
-                          {qp.subject_name}
+                          {formatSubjectName(qp.subject_name)}
                         </Link>
                       </td>
                       <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
@@ -486,7 +500,7 @@ function SearchTableContent({
                     href={subjectHref}
                     className="block text-sm font-bold text-gray-900 dark:text-gray-50 hover:text-indigo-600 dark:hover:text-indigo-400"
                   >
-                    {qp.subject_name}
+                    {formatSubjectName(qp.subject_name)}
                   </Link>
 
                   <div className="flex items-center gap-2 pt-0.5">
