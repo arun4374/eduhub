@@ -212,7 +212,11 @@ export default async function SubjectPage({ params }: PageProps) {
 
           {/* Right Sidebar */}
           <div className="lg:col-span-1 space-y-6">
-            <TagsSection tags={subject.tags} />
+            <TagsSection
+              tags={subject.tags}
+              departmentSlug={subject.department.toLowerCase()}
+              subjectContext
+            />
             <AdSlot
               slot={process.env.NEXT_PUBLIC_AD_SLOT_DEPT_SIDEBAR}
               variant="rectangle"

@@ -142,7 +142,7 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
               slot={process.env.NEXT_PUBLIC_AD_SLOT_DEPT_SIDEBAR}
               variant="rectangle"
             />
-            <TagsSection tags={uniqueTags} />
+            <TagsSection tags={uniqueTags} departmentSlug={department.slug} />
             <CommentSection pageType="department" pageId={matchedSlug} />
           </div>
 
