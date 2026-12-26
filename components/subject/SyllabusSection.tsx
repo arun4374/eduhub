@@ -230,13 +230,13 @@ export function SyllabusSection({
             ),
             h2: ({ ...props }) => (
               <h3
-                className="text-sm sm:text-base font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50/70 dark:bg-indigo-500/10 border-l-4 border-indigo-500 px-3.5 py-2 rounded-r-xl mt-6 mb-3"
+                className="text-base sm:text-lg font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50/70 dark:bg-indigo-500/10 border-l-4 border-indigo-500 px-3.5 py-2.5 rounded-r-xl mt-6 mb-3 tracking-tight"
                 {...props}
               />
             ),
             h3: ({ ...props }) => (
               <h4
-                className="text-sm font-bold text-gray-900 dark:text-gray-100 mt-5 mb-2 flex items-center gap-2"
+                className="text-base sm:text-[17px] font-bold text-gray-900 dark:text-gray-100 mt-5 mb-2 flex items-center gap-2 tracking-tight"
                 {...props}
               />
             ),
