@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from "motion/react"
 import type { LiveUpdateItem } from "@/components/updates/LiveUpdatesFeed"
 
 const STORAGE_KEY = "arivon_last_seen_update_id"
-const POLL_INTERVAL_MS = 10000
+const POLL_INTERVAL_MS = 60000
 const AUTO_DISMISS_MS = 9000
 
 /**

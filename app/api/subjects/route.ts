@@ -21,12 +21,18 @@ export async function GET(request: NextRequest) {
       filter.regulation = regulation;
     }
 
-    // Using .lean() for performance, as we only need plain JS objects.
-    const subjects = await SubjectModel.find(filter).sort({ semester: 1, name: 1 }).lean();
+    // Return only lightweight fields needed for search & dropdowns
+    const subjects = await SubjectModel.find(filter)
+      .select("_id name code slug department semester regulation")
+      .sort({ semester: 1, name: 1 })
+      .lean();
 
-    // The response from Mongoose is already serializable by NextResponse.json,
-    // including converting ObjectId to string.
-    return NextResponse.json(subjects, { status: 200 });
+    return NextResponse.json(subjects, {
+      status: 200,
+      headers: {
+        "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=1200",
+      },
+    });
   } catch (error) {
     console.error("GET /api/subjects Error:", error);
     return NextResponse.json({ message: 'Error fetching subjects' }, { status: 500 });

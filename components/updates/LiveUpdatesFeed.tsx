@@ -80,13 +80,13 @@ export function LiveUpdatesFeed({
     }
   }, [])
 
-  // Auto-refresh every 5 seconds while tab is visible
+  // Auto-refresh every 30 seconds while tab is visible (matches CDN s-maxage=30)
   useEffect(() => {
     const interval = setInterval(() => {
       if (document.visibilityState === "visible") {
         fetchLatestUpdates(false)
       }
-    }, 5000)
+    }, 30000)
 
     return () => clearInterval(interval)
   }, [fetchLatestUpdates])

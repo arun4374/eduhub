@@ -51,8 +51,33 @@ export function Navbar() {
       .catch(() => {})
   }, [])
 
-  // Fetch subjects once for instant search
+  // Lazy-load subjects with a 30-minute browser localStorage cache (zero repeat API calls)
+  const subjectsFetchedRef = useRef(false)
   useEffect(() => {
+    if (!searchOpen || subjectsFetchedRef.current) return
+    subjectsFetchedRef.current = true
+
+    const CACHE_KEY = "arivon_subjects_cache_v1"
+    const TTL_MS = 30 * 60 * 1000
+
+    try {
+      const raw = localStorage.getItem(CACHE_KEY)
+      if (raw) {
+        const parsed = JSON.parse(raw) as { data: Subject[]; savedAt: number }
+        if (
+          Array.isArray(parsed?.data) &&
+          typeof parsed?.savedAt === "number" &&
+          Date.now() - parsed.savedAt < TTL_MS
+        ) {
+          setAllSubjects(parsed.data)
+          setSubjectsLoading(false)
+          return
+        }
+      }
+    } catch {
+      // Ignore storage errors and fall back to network fetch
+    }
+
     const fetchSubjects = async () => {
       try {
         setSubjectsLoading(true)
@@ -60,14 +85,23 @@ export function Navbar() {
         if (!response.ok) throw new Error("Failed to fetch subjects")
         const data: Subject[] = await response.json()
         setAllSubjects(data)
+        try {
+          localStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify({ data, savedAt: Date.now() })
+          )
+        } catch {
+          // Ignore quota errors
+        }
       } catch (error) {
         console.error("Error fetching subjects:", error)
+        subjectsFetchedRef.current = false
       } finally {
         setSubjectsLoading(false)
       }
     }
     fetchSubjects()
-  }, [])
+  }, [searchOpen])
 
   // Close overlays on navigation
   useEffect(() => {

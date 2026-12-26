@@ -63,7 +63,7 @@ export async function GET(req: NextRequest) {
       { success: true, data: normalized.slice(0, limit) },
       {
         headers: {
-          "Cache-Control": "no-store",
+          "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
         },
       }
     )
