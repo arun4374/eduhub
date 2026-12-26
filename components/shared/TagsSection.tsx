@@ -15,6 +15,10 @@ const DEPT_MAP: Record<string, string> = {
   eee: "eee",
   mech: "mech",
   civil: "civil",
+  it: "it",
+  aids: "aids",
+  "ai&ds": "aids",
+  cyber: "cyber",
 }
 
 function resolveTagHref(

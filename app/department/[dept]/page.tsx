@@ -73,8 +73,12 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
   const currentRegulation =
     typeof resolvedSearchParams.regulation === 'string' && availableRegulations.includes(resolvedSearchParams.regulation)
       ? resolvedSearchParams.regulation
-      // Default to '2021' if available, otherwise the latest regulation, with a final fallback to '2021'.
-      : availableRegulations.includes("2021") ? "2021" : availableRegulations[0] || "2021";
+      // Prefer '2025' if available, then '2021', then the latest available regulation.
+      : availableRegulations.includes("2025")
+      ? "2025"
+      : availableRegulations.includes("2021")
+      ? "2021"
+      : availableRegulations[0] || "2025";
 
   // Fetch subjects for this department and the selected regulation
   const deptSubjects = await getSubjectsByDepartment(department.shortName, currentRegulation)

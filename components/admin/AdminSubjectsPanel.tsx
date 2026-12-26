@@ -41,7 +41,7 @@ export interface AdminSubjectItem {
   downloads?: number
 }
 
-const DEPARTMENTS = ["CSE", "ECE", "EEE", "MECH", "CIVIL"]
+const DEPARTMENTS = ["CSE", "ECE", "EEE", "MECH", "CIVIL", "IT", "AIDS", "CYBER"]
 const SEMESTERS = ["1", "2", "3", "4", "5", "6", "7", "8"]
 
 function slugifyPreview(text: string): string {
@@ -482,9 +482,9 @@ export function AdminSubjectsPanel({
                   onChange={(e) => setRegulation(e.target.value)}
                   className="w-full h-10 px-3 rounded-xl text-xs font-medium bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800"
                 >
+                  <option value="2025">2025 (2025–2028)</option>
                   <option value="2021">2021 (2021–2024)</option>
                   <option value="2017">2017 (2017–2020)</option>
-                  <option value="2025">2025 (2025–2028)</option>
                   <option value="2013">2013 (2013–2016)</option>
                 </select>
               </div>

@@ -12,7 +12,7 @@ import {
   yearFromSemester,
 } from "@/lib/subjectSeo"
 
-const VALID_DEPTS = ["CSE", "ECE", "EEE", "MECH", "CIVIL"] as const
+const VALID_DEPTS = ["CSE", "ECE", "EEE", "MECH", "CIVIL", "IT", "AIDS", "CYBER"] as const
 const VALID_YEARS = ["1st", "2nd", "3rd", "4th"] as const
 const VALID_SEMS = ["1", "2", "3", "4", "5", "6", "7", "8"] as const
 

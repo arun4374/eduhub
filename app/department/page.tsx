@@ -11,6 +11,9 @@ import {
   Zap,
   Settings,
   Building,
+  Globe,
+  Brain,
+  Shield,
   ArrowUpRight,
   GraduationCap,
   FileText,
@@ -20,7 +23,7 @@ import {
 export const metadata: Metadata = {
   title: "Engineering Departments — Arivon Anna University",
   description:
-    "Choose your engineering discipline to view syllabus, lecture notes, textbook solutions and semester question papers for CSE, ECE, EEE, MECH and CIVIL branches.",
+    "Choose your engineering discipline to view syllabus, lecture notes, textbook solutions and semester question papers for CSE, ECE, EEE, MECH, CIVIL, IT, AI & DS, and Cyber Security branches.",
   alternates: {
     canonical: "https://www.myarivon.in/department",
   },
@@ -35,6 +38,9 @@ const iconMap: Record<
   Zap,
   Settings,
   Building,
+  Globe,
+  Brain,
+  Shield,
 }
 
 export default async function DepartmentsPage() {

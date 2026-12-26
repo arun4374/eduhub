@@ -34,7 +34,7 @@ interface ProfileFormProps {
   }
 }
 
-const DEPARTMENTS = ["CSE", "ECE", "EEE", "MECH", "CIVIL"]
+const DEPARTMENTS = ["CSE", "ECE", "EEE", "MECH", "CIVIL", "IT", "AIDS", "CYBER"]
 const SEMESTERS = ["1", "2", "3", "4", "5", "6", "7", "8"]
 
 const inputClass =

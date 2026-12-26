@@ -14,13 +14,13 @@ export interface ImportantQuestionTopic {
 export interface ImportantQuestionSubject {
   code: string
   name: string
-  department: "CSE" | "ECE" | "EEE" | "MECH" | "CIVIL"
+  department: "CSE" | "ECE" | "EEE" | "MECH" | "CIVIL" | "IT" | "AIDS" | "CYBER"
   semester: string
   regulation: string
   topics: ImportantQuestionTopic[]
 }
 
-const DEPARTMENTS = ["All", "CSE", "ECE", "EEE", "MECH", "CIVIL"] as const
+const DEPARTMENTS = ["All", "CSE", "ECE", "EEE", "MECH", "CIVIL", "IT", "AIDS", "CYBER"] as const
 
 export function ImportantQuestionsClient({
   subjects,

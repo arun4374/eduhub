@@ -11,6 +11,9 @@ import {
   Zap,
   Settings,
   Building,
+  Globe,
+  Brain,
+  Shield,
   type LucideProps,
 } from "lucide-react"
 
@@ -23,6 +26,9 @@ const iconMap: Record<
   Zap,
   Settings,
   Building,
+  Globe,
+  Brain,
+  Shield,
 }
 
 function DepartmentCard({ dept }: { dept: DepartmentConfig }) {

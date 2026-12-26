@@ -12,7 +12,7 @@ export interface Subject {
   slug: string
   code: string
   name: string
-  department: "CSE" | "ECE" | "EEE" | "MECH" | "CIVIL"
+  department: "CSE" | "ECE" | "EEE" | "MECH" | "CIVIL" | "IT" | "AIDS" | "CYBER"
   year: "1st" | "2nd" | "3rd" | "4th"
   semester: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8"
   regulation: string

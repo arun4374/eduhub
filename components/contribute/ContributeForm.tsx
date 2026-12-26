@@ -37,8 +37,8 @@ const MATERIAL_OPTIONS = [
   { value: "other", label: "Other Material" },
 ]
 
-const DEPARTMENTS = ["CSE", "ECE", "EEE", "MECH", "CIVIL", "OTHER"]
-const REGULATIONS = ["2021", "2017", "2025", "Other"]
+const DEPARTMENTS = ["CSE", "ECE", "EEE", "MECH", "CIVIL", "IT", "AIDS", "CYBER", "OTHER"]
+const REGULATIONS = ["2025", "2021", "2017", "Other"]
 const SEMESTERS = ["1", "2", "3", "4", "5", "6", "7", "8"]
 
 const inputClass =

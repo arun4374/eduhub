@@ -14,8 +14,8 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'Arivon - Anna University Study Materials, QP, Notes & Syllabus',
-  description: 'Access Anna University question papers, lecture notes, syllabus checklists, and CGPA calculators for all engineering departments. Built for CSE, ECE, EEE, MECH, and CIVIL branches.',
-  keywords: 'Anna University, Question Papers, Engineering Notes, Regulation 2021, Syllabus, CSE, ECE, EEE, MECH, CIVIL',
+  description: 'Access Anna University question papers, lecture notes, syllabus checklists, and CGPA calculators for all engineering departments. Built for CSE, ECE, EEE, MECH, CIVIL, IT, AI & DS, and Cyber Security under Regulations 2025, 2021, and 2017.',
+  keywords: 'Anna University, Question Papers, Engineering Notes, Regulation 2025, Regulation 2021, Syllabus, CSE, ECE, EEE, MECH, CIVIL, IT, AI and DS, Cyber Security',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: '48x48', type: 'image/x-icon' },

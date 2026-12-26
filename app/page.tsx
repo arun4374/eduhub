@@ -13,7 +13,7 @@ import { AdSlot } from "@/components/shared/AdSlot"
 export const metadata: Metadata = {
   title: "Arivon — Anna University Question Papers, Notes, Syllabus & Calculators",
   description:
-    "Free Anna University study hub for CSE, ECE, EEE, MECH, and CIVIL students. Download previous year question papers, lecture notes, Regulation 2021 syllabus, and use GPA/CGPA calculators.",
+    "Free Anna University study hub for CSE, ECE, EEE, MECH, CIVIL, IT, AI & DS, and Cyber Security students. Download previous year question papers, lecture notes, Regulation 2025 & 2021 syllabus, and use GPA/CGPA calculators.",
   alternates: {
     canonical: SITE_URL,
   },

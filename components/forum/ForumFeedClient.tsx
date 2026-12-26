@@ -229,6 +229,9 @@ export function ForumFeedClient({
               <option value="EEE">EEE</option>
               <option value="MECH">MECH</option>
               <option value="CIVIL">CIVIL</option>
+              <option value="IT">IT</option>
+              <option value="AIDS">AI &amp; DS</option>
+              <option value="CYBER">Cyber Security</option>
             </select>
             <input
               type="text"

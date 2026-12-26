@@ -18,6 +18,9 @@ export type ContributionDepartment =
   | "EEE"
   | "MECH"
   | "CIVIL"
+  | "IT"
+  | "AIDS"
+  | "CYBER"
   | "OTHER"
 
 export type ContributionStatus = "pending" | "approved" | "rejected"
@@ -36,6 +39,9 @@ export const CONTRIBUTION_DEPARTMENTS: ContributionDepartment[] = [
   "EEE",
   "MECH",
   "CIVIL",
+  "IT",
+  "AIDS",
+  "CYBER",
   "OTHER",
 ]
 

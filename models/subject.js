@@ -27,7 +27,7 @@ const subjectSchema = new mongoose.Schema({
   department: {
     type: String,
     required: true,
-    enum: ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL']
+    enum: ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL', 'IT', 'AIDS', 'CYBER']
   },
   year: {
     type: String,

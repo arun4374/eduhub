@@ -1,10 +1,10 @@
 export interface DepartmentConfig {
   slug: string
-  shortName: "CSE" | "ECE" | "EEE" | "MECH" | "CIVIL"
+  shortName: "CSE" | "ECE" | "EEE" | "MECH" | "CIVIL" | "IT" | "AIDS" | "CYBER"
   fullName: string
   bannerImage: string
   description: string
-  iconName: "Laptop" | "Cpu" | "Zap" | "Settings" | "Building"
+  iconName: "Laptop" | "Cpu" | "Zap" | "Settings" | "Building" | "Globe" | "Brain" | "Shield"
 }
 
 export const DEPARTMENTS: DepartmentConfig[] = [
@@ -47,7 +47,31 @@ export const DEPARTMENTS: DepartmentConfig[] = [
     bannerImage: "/assets/department/civil.jpg",
     description: "Obtain Fluid Mechanics guides, Mechanics of Solids equations, and Levelling/Surveying field worksheets for Civil Engineering (CIVIL).",
     iconName: "Building",
-  }
+  },
+  {
+    slug: "it",
+    shortName: "IT",
+    fullName: "Information Tech",
+    bannerImage: "/assets/department/cse.webp",
+    description: "Access lecture notes, syllabus guides, and previous year question papers for Information Technology (IT) under Regulations 2025, 2021 & 2017.",
+    iconName: "Globe",
+  },
+  {
+    slug: "aids",
+    shortName: "AIDS",
+    fullName: "AI & Data Science",
+    bannerImage: "/assets/department/cse.webp",
+    description: "Download Artificial Intelligence, Machine Learning, Data Science notes, syllabus, and question papers for B.Tech AI & DS (AIDS).",
+    iconName: "Brain",
+  },
+  {
+    slug: "cyber",
+    shortName: "CYBER",
+    fullName: "Cyber Security",
+    bannerImage: "/assets/department/cse.webp",
+    description: "Find Cryptography, Network Security, Ethical Hacking notes, syllabus, and previous exam question papers for Cyber Security (CSE-CS).",
+    iconName: "Shield",
+  },
 ];
 
 export function resolveDepartmentConfig(raw?: string | null): DepartmentConfig | null {
