@@ -3,7 +3,35 @@ import dbConnect from "@/lib/dbConnect";
 import User from "../../../models/user";
 import Profile from "../../../models/profile";
 import { logAccountActivity } from "@/lib/activity";
-import { clearSessionCookie, getSessionUser } from "@/lib/auth";
+import {
+  clearSessionCookie,
+  getSessionUser,
+  isAdminEmail,
+  hasValidMobileAppSecret,
+} from "@/lib/auth";
+
+async function authorizeProfileAccess(
+  req: NextRequest,
+  targetEmail: string
+): Promise<boolean> {
+  if (hasValidMobileAppSecret(req)) return true;
+  const session = await getSessionUser();
+  if (!session) return false;
+  return (
+    session.email.toLowerCase().trim() === targetEmail.toLowerCase().trim() ||
+    isAdminEmail(session.email)
+  );
+}
+
+function isSafeAvatarUrl(url: string): boolean {
+  if (!url) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 // ─── Helper: Build combined response object ───────────────────────────────────
 
@@ -52,6 +80,20 @@ export async function POST(req: NextRequest) {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
+
+    if (!(await authorizeProfileAccess(req, normalizedEmail))) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    if (profileimg && !isSafeAvatarUrl(String(profileimg))) {
+      return NextResponse.json(
+        { success: false, error: "Invalid profile image URL." },
+        { status: 400 }
+      );
+    }
 
     // Check existing user
     let user = await User.findOne({ email: normalizedEmail });
@@ -134,8 +176,17 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
+
+    if (!(await authorizeProfileAccess(req, normalizedEmail))) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     const user = await User.findOne({
-      email: email.toLowerCase().trim(),
+      email: normalizedEmail,
       isDeleted: false,
     }).select("name email profilePicture");
 
@@ -200,8 +251,24 @@ export async function PUT(req: NextRequest) {
       );
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
+
+    if (!(await authorizeProfileAccess(req, normalizedEmail))) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    if (profileimg !== undefined && !isSafeAvatarUrl(String(profileimg))) {
+      return NextResponse.json(
+        { success: false, error: "Invalid profile image URL." },
+        { status: 400 }
+      );
+    }
+
     const user = await User.findOne({
-      email: email.toLowerCase().trim(),
+      email: normalizedEmail,
       isDeleted: false,
     });
 

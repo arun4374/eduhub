@@ -45,8 +45,9 @@ export async function GET(req: NextRequest) {
                 return NextResponse.json({ success: false, message: "That doesn't look like a valid ticket ID." }, { status: 400 });
             }
 
+            const escapedTicket = ticketIdRaw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const report = await Report.findOne({
-                ticketId: { $regex: `^${ticketIdRaw}$`, $options: "i" },
+                ticketId: { $regex: `^${escapedTicket}$`, $options: "i" },
             }).lean();
 
             if (!report) {

@@ -3,7 +3,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { redirect } from "next/navigation"
 import { ArrowLeft, AlertCircle } from "lucide-react"
-import { getSessionUser } from "@/lib/auth"
+import { getSessionUser, sanitizeNextPath } from "@/lib/auth"
 
 export const metadata: Metadata = {
   title: "Sign In (Optional) | Arivon",
@@ -38,8 +38,7 @@ export default async function LoginPage({
   const errorMessage = params?.error
     ? ERROR_MESSAGES[params.error] || "Unable to sign in right now."
     : null
-  const nextUrl =
-    params?.next && params.next.startsWith("/") ? params.next : "/profile"
+  const nextUrl = sanitizeNextPath(params?.next, "/profile")
 
   return (
     <main className="relative min-h-[82vh] flex items-center justify-center bg-white dark:bg-[#0F0F0F] px-4 sm:px-6 pt-28 pb-16 sm:pt-32 sm:pb-20 overflow-hidden">

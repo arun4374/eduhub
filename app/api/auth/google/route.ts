@@ -1,6 +1,6 @@
 import crypto from "crypto"
 import { NextRequest, NextResponse } from "next/server"
-import { OAUTH_STATE_COOKIE_NAME } from "@/lib/auth"
+import { OAUTH_STATE_COOKIE_NAME, sanitizeNextPath } from "@/lib/auth"
 
 export async function GET(req: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID
@@ -10,8 +10,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL("/login?error=oauth_not_configured", origin))
   }
 
-  const nextParam = req.nextUrl.searchParams.get("next") || "/profile"
-  const safeNext = nextParam.startsWith("/") ? nextParam : "/profile"
+  const nextParam = req.nextUrl.searchParams.get("next")
+  const safeNext = sanitizeNextPath(nextParam, "/profile")
 
   const statePayload = JSON.stringify({
     nonce: crypto.randomBytes(16).toString("hex"),

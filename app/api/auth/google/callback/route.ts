@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from "next/server"
 import dbConnect from "@/lib/dbConnect"
 import User from "@/models/user"
 import Profile from "@/models/profile"
-import { attachSessionCookie, OAUTH_STATE_COOKIE_NAME } from "@/lib/auth"
+import {
+  attachSessionCookie,
+  OAUTH_STATE_COOKIE_NAME,
+  sanitizeNextPath,
+} from "@/lib/auth"
 import { logAccountActivity } from "@/lib/activity"
 
 export async function GET(req: NextRequest) {
@@ -29,8 +33,8 @@ export async function GET(req: NextRequest) {
   let nextPath = "/profile"
   try {
     const parsedState = JSON.parse(Buffer.from(state, "base64url").toString("utf8"))
-    if (typeof parsedState.next === "string" && parsedState.next.startsWith("/")) {
-      nextPath = parsedState.next
+    if (typeof parsedState.next === "string") {
+      nextPath = sanitizeNextPath(parsedState.next, "/profile")
     }
   } catch {
     nextPath = "/profile"
@@ -71,8 +75,8 @@ export async function GET(req: NextRequest) {
     const name = String(profileData.name || email.split("@")[0] || "Student")
     const picture = String(profileData.picture || "")
 
-    if (!email) {
-      return NextResponse.redirect(new URL("/login?error=no_email", origin))
+    if (!email || profileData.email_verified !== true) {
+      return NextResponse.redirect(new URL("/login?error=userinfo_failed", origin))
     }
 
     await dbConnect()

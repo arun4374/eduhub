@@ -16,15 +16,36 @@ export interface SessionPayload {
 }
 
 function getAuthSecret(): string {
-  const secret =
-    process.env.AUTH_SECRET ||
-    process.env.NEXTAUTH_SECRET ||
-    process.env.RECAPTCHA_SECRET_KEY
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET
   if (secret) return secret
   if (process.env.NODE_ENV !== "production") {
     return "arivon-dev-insecure-session-secret"
   }
   throw new Error("AUTH_SECRET environment variable is not configured.")
+}
+
+export function sanitizeNextPath(raw?: string | null, fallback = "/profile"): string {
+  if (!raw || typeof raw !== "string") return fallback
+  const trimmed = raw.trim()
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.startsWith("/\\")
+  ) {
+    return fallback
+  }
+  return trimmed
+}
+
+export function hasValidMobileAppSecret(req: Request): boolean {
+  const provided = req.headers.get("x-app-secret") || ""
+  const expected =
+    process.env.MOBILE_API_SECRET || process.env.CONTACT_API_SECRET || ""
+  if (!provided || !expected) return false
+  const a = Buffer.from(provided)
+  const b = Buffer.from(expected)
+  if (a.length !== b.length) return false
+  return crypto.timingSafeEqual(a, b)
 }
 
 function base64UrlEncode(input: Buffer | string): string {

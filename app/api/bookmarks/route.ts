@@ -48,7 +48,27 @@ export async function POST(req: NextRequest) {
     }
 
     const body = (await req.json()) as BookmarkItem
-    if (!body?.href || !body?.title || (body.kind !== "subject" && body.kind !== "qp")) {
+    const rawHref = typeof body?.href === "string" ? body.href.trim() : ""
+    const isSafeRelative =
+      rawHref.startsWith("/") &&
+      !rawHref.startsWith("//") &&
+      !rawHref.startsWith("/\\")
+    let isSafeHttp = false
+    if (!isSafeRelative && rawHref) {
+      try {
+        const parsed = new URL(rawHref)
+        isSafeHttp = parsed.protocol === "http:" || parsed.protocol === "https:"
+      } catch {
+        isSafeHttp = false
+      }
+    }
+
+    if (
+      !rawHref ||
+      (!isSafeRelative && !isSafeHttp) ||
+      !body?.title ||
+      (body.kind !== "subject" && body.kind !== "qp")
+    ) {
       return NextResponse.json(
         { success: false, message: "Invalid bookmark payload" },
         { status: 400 }
