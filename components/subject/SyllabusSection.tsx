@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react"
 import Markdown from "react-markdown"
 import remarkGfm from "remark-gfm"
-import { BookOpen, CheckCircle2, Circle, RotateCcw, Copy, Check } from "lucide-react"
+import { BookOpen, CheckCircle2, Circle, RotateCcw, Printer } from "lucide-react"
 
 interface SyllabusSectionProps {
   syllabusMarkdown?: string
@@ -57,7 +57,6 @@ export function SyllabusSection({
 
   const storageKey = `arivon_syllabus_progress_${subjectSlug}`
   const [completedIds, setCompletedIds] = useState<string[]>([])
-  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     try {
@@ -94,15 +93,10 @@ export function SyllabusSection({
     }
   }
 
-  const handleCopy = () => {
-    if (!normalized || !navigator.clipboard) return
-    navigator.clipboard
-      .writeText(normalized)
-      .then(() => {
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
-      })
-      .catch(() => {})
+  const handlePrint = () => {
+    if (typeof window !== "undefined") {
+      window.print()
+    }
   }
 
   if (!normalized) {
@@ -149,20 +143,11 @@ export function SyllabusSection({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900 text-xs font-medium text-gray-700 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+            onClick={handlePrint}
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900 text-xs font-medium text-gray-700 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer print:hidden"
           >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-500" />
-                Copied
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                Copy
-              </>
-            )}
+            <Printer className="h-3.5 w-3.5" />
+            Print / PDF
           </button>
 
           {completedCount > 0 && (
@@ -218,7 +203,7 @@ export function SyllabusSection({
       )}
 
       {/* Enhanced GFM Markdown Renderer */}
-      <div className="markdown-body select-text text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+      <div className="markdown-body text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
         <Markdown
           remarkPlugins={[remarkGfm]}
           components={{
