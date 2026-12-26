@@ -111,31 +111,38 @@ export default async function DepartmentPage({ params, searchParams }: PageProps
         totalViews={totalViews}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
           
           {/* Main Semester Curriculum Breakdown */}
-          <div className="lg:col-span-2 space-y-10">
-            <div className="flex items-center justify-between gap-4">
+          <div className="lg:col-span-2 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <GraduationCap className="h-5 w-5 text-indigo-500" />
-                <h2 className="text-xl font-bold text-[#111827] dark:text-[#F9FAFB]">
-                  Curriculum Resources
+                <GraduationCap className="h-5 w-5 text-indigo-500 shrink-0" />
+                <h2 className="text-lg sm:text-xl font-bold text-[#111827] dark:text-[#F9FAFB]">
+                  Subjects &amp; Study Materials
                 </h2>
               </div>
               <RegulationSelector regulations={availableRegulations} currentRegulation={currentRegulation} />
             </div>
             
-            <SemesterSubjectList subjects={deptSubjects} />
+            <SemesterSubjectList
+              subjects={deptSubjects}
+              initialSemester={
+                typeof resolvedSearchParams.sem === "string"
+                  ? resolvedSearchParams.sem
+                  : undefined
+              }
+            />
           </div>
 
           {/* Right Sidebar - Tags and Feedback comments system */}
-          <div className="lg:col-span-1 space-y-6">
-            <TagsSection tags={uniqueTags} />
+          <div className="lg:col-span-1 space-y-5">
             <AdSlot
               slot={process.env.NEXT_PUBLIC_AD_SLOT_DEPT_SIDEBAR}
               variant="rectangle"
             />
+            <TagsSection tags={uniqueTags} />
             <CommentSection pageType="department" pageId={matchedSlug} />
           </div>
 
