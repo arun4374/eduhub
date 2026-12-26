@@ -13,6 +13,10 @@ import { AdSlot } from "@/components/shared/AdSlot"
 import { BookmarkButton } from "@/components/shared/BookmarkButton"
 import { RecentSubjectTracker } from "@/components/shared/RecentSubjectTracker"
 import { SyllabusPdfCard } from "@/components/shared/SyllabusPdfCard"
+import { SubjectVideosSection } from "@/components/subject/SubjectVideosSection"
+import dbConnect from "@/lib/dbConnect"
+import Video from "@/models/Video"
+import type { StudyVideoItem } from "@/components/videos/VideosClient"
 import type { Metadata } from "next"
 import { SITE_URL } from "@/config/site"
 import { Button } from "@/components/ui/button"
@@ -83,8 +87,38 @@ export default async function SubjectPage({ params }: PageProps) {
     )
   }
 
-  // Fetch corresponding files (notes, question papers, etc.)
-  const documents = await getDocumentsForSubject(subject._id)
+  // Fetch corresponding files (notes, question papers, etc.) and matching study videos
+  const [documents, videosRaw] = await Promise.all([
+    getDocumentsForSubject(subject._id),
+    (async () => {
+      try {
+        await dbConnect()
+        return await Video.find({ subjectCode: subject.code.toUpperCase() })
+          .sort({ unit: 1, createdAt: -1 })
+          .limit(12)
+          .lean()
+      } catch {
+        return []
+      }
+    })(),
+  ])
+
+  const subjectVideos: StudyVideoItem[] = (videosRaw as any[]).map((v) => ({
+    _id: String(v._id),
+    title: v.title,
+    topic: v.topic,
+    youtubeUrl: v.youtubeUrl,
+    videoId: v.videoId || "",
+    playlistId: v.playlistId || "",
+    isPlaylist: Boolean(v.isPlaylist),
+    channelName: v.channelName || "YouTube",
+    department: v.department || "ALL",
+    semester: v.semester || "",
+    subjectCode: v.subjectCode || "",
+    unit: v.unit || "",
+    duration: v.duration || "",
+    createdAt: v.createdAt ? new Date(v.createdAt).toISOString() : "",
+  }))
 
   // Formatting date stamp
   const formattedDate = new Date(subject.updatedAt).toLocaleDateString("en-US", {
@@ -142,6 +176,14 @@ export default async function SubjectPage({ params }: PageProps) {
             >
               Syllabus
             </a>
+            {subjectVideos.length > 0 && (
+              <a
+                href="#videos"
+                className="px-3 py-1 rounded-full text-xs font-medium bg-red-50/70 dark:bg-red-500/10 border border-red-200/80 dark:border-red-500/30 text-red-600 dark:text-red-400 hover:border-red-400 transition-colors"
+              >
+                Videos ({subjectVideos.length})
+              </a>
+            )}
             <span className="font-mono text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-500/30">
               {subject.code}
             </span>
@@ -193,6 +235,12 @@ export default async function SubjectPage({ params }: PageProps) {
                 subjectSlug={subject.slug}
               />
             </div>
+
+            {/* Section D: Matching Curated YouTube Videos */}
+            <SubjectVideosSection
+              videos={subjectVideos}
+              subjectCode={subject.code}
+            />
 
             {/* Direct Description footnote */}
             <div id="subject-description-box" className="p-5 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-gray-50/70 dark:bg-[#161618] flex gap-3.5 items-start">

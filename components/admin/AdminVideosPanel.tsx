@@ -11,11 +11,14 @@ import {
   Video as VideoIcon,
   Play,
   Loader2,
+  Sparkles,
+  ListVideo,
 } from "lucide-react"
 import {
-  extractYouTubeVideoId,
+  parseYouTubeResource,
   getYouTubeThumbnailUrl,
   getYouTubeWatchUrl,
+  getYouTubePlaylistWatchUrl,
 } from "@/lib/youtube"
 
 export interface AdminVideoItem {
@@ -24,6 +27,8 @@ export interface AdminVideoItem {
   topic: string
   youtubeUrl: string
   videoId: string
+  playlistId?: string
+  isPlaylist?: boolean
   channelName: string
   department: string
   semester?: string
@@ -60,6 +65,7 @@ export function AdminVideosPanel({
 }) {
   const [deptFilter, setDeptFilter] = useState("ALL")
   const [submitting, setSubmitting] = useState(false)
+  const [fetchingMeta, setFetchingMeta] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
@@ -88,8 +94,8 @@ export function AdminVideosPanel({
     duration: "",
   })
 
-  const previewVideoId = useMemo(
-    () => extractYouTubeVideoId(youtubeUrl),
+  const parsedPreview = useMemo(
+    () => parseYouTubeResource(youtubeUrl),
     [youtubeUrl]
   )
 
@@ -108,6 +114,48 @@ export function AdminVideosPanel({
     })
   }, [videos, query, deptFilter])
 
+  const handleAutoFill = async () => {
+    const parsed = parseYouTubeResource(youtubeUrl)
+    if (!parsed) {
+      onFeedback({
+        type: "error",
+        message: "Paste a valid YouTube video or playlist URL first.",
+      })
+      return
+    }
+    setFetchingMeta(true)
+    onFeedback(null)
+    try {
+      const res = await fetch(
+        `/api/admin/videos/oembed?url=${encodeURIComponent(youtubeUrl.trim())}`
+      )
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        onFeedback({
+          type: "error",
+          message: data?.message || "Could not auto-fill from YouTube.",
+        })
+        return
+      }
+      if (data.title && !title.trim()) setTitle(data.title)
+      else if (data.title) setTitle(data.title)
+      if (data.channelName) setChannelName(data.channelName)
+      onFeedback({
+        type: "success",
+        message: data.isPlaylist
+          ? "Playlist title and channel auto-filled."
+          : "Video title and channel auto-filled.",
+      })
+    } catch {
+      onFeedback({
+        type: "error",
+        message: "Network error while fetching YouTube details.",
+      })
+    } finally {
+      setFetchingMeta(false)
+    }
+  }
+
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim() || !topic.trim() || !youtubeUrl.trim()) {
@@ -117,10 +165,11 @@ export function AdminVideosPanel({
       })
       return
     }
-    if (!extractYouTubeVideoId(youtubeUrl)) {
+    if (!parseYouTubeResource(youtubeUrl)) {
       onFeedback({
         type: "error",
-        message: "Please enter a valid YouTube URL or 11-character video ID.",
+        message:
+          "Please enter a valid YouTube video URL, playlist URL, or 11-character video ID.",
       })
       return
     }
@@ -158,7 +207,9 @@ export function AdminVideosPanel({
           title: created.title,
           topic: created.topic,
           youtubeUrl: created.youtubeUrl,
-          videoId: created.videoId,
+          videoId: created.videoId || "",
+          playlistId: created.playlistId || "",
+          isPlaylist: Boolean(created.isPlaylist),
           channelName: created.channelName || "YouTube",
           department: created.department || "ALL",
           semester: created.semester || "",
@@ -182,7 +233,9 @@ export function AdminVideosPanel({
       setDuration("")
       onFeedback({
         type: "success",
-        message: "Video added and published to /videos.",
+        message: created.isPlaylist
+          ? "Playlist added and published to /videos."
+          : "Video added and published to /videos.",
       })
     } catch {
       onFeedback({ type: "error", message: "Network error while adding video." })
@@ -194,10 +247,16 @@ export function AdminVideosPanel({
   const startEdit = (v: AdminVideoItem) => {
     setEditingId(v._id)
     setConfirmDeleteId(null)
+    const fallbackUrl =
+      v.isPlaylist && v.playlistId
+        ? getYouTubePlaylistWatchUrl(v.playlistId)
+        : v.videoId
+          ? getYouTubeWatchUrl(v.videoId)
+          : ""
     setEditForm({
       title: v.title,
       topic: v.topic,
-      youtubeUrl: v.youtubeUrl || getYouTubeWatchUrl(v.videoId),
+      youtubeUrl: v.youtubeUrl || fallbackUrl,
       channelName: v.channelName || "",
       department: v.department || "ALL",
       semester: v.semester || "",
@@ -215,10 +274,10 @@ export function AdminVideosPanel({
       })
       return
     }
-    if (!extractYouTubeVideoId(editForm.youtubeUrl)) {
+    if (!parseYouTubeResource(editForm.youtubeUrl)) {
       onFeedback({
         type: "error",
-        message: "Please enter a valid YouTube URL or 11-character video ID.",
+        message: "Please enter a valid YouTube video or playlist URL.",
       })
       return
     }
@@ -259,7 +318,9 @@ export function AdminVideosPanel({
                 title: updated.title,
                 topic: updated.topic,
                 youtubeUrl: updated.youtubeUrl,
-                videoId: updated.videoId,
+                videoId: updated.videoId || "",
+                playlistId: updated.playlistId || "",
+                isPlaylist: Boolean(updated.isPlaylist),
                 channelName: updated.channelName || "YouTube",
                 department: updated.department || "ALL",
                 semester: updated.semester || "",
@@ -296,7 +357,7 @@ export function AdminVideosPanel({
       }
       onVideosChange((prev) => prev.filter((v) => v._id !== id))
       setConfirmDeleteId(null)
-      onFeedback({ type: "success", message: "Video removed from /videos." })
+      onFeedback({ type: "success", message: "Removed from /videos." })
     } catch {
       onFeedback({ type: "error", message: "Network error while deleting video." })
     } finally {
@@ -306,7 +367,7 @@ export function AdminVideosPanel({
 
   return (
     <div className="space-y-6">
-      {/* Add Video Form */}
+      {/* Add Video / Playlist Form */}
       <form
         onSubmit={handleAdd}
         className="p-5 sm:p-6 rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-white dark:bg-[#141417] space-y-4 shadow-xs"
@@ -318,10 +379,10 @@ export function AdminVideosPanel({
             </span>
             <div>
               <h2 className="text-sm font-bold text-gray-900 dark:text-white">
-                Add Curated YouTube Video
+                Add YouTube Video or Playlist
               </h2>
               <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                Paste any YouTube URL (watch, youtu.be, shorts, embed) or 11-char video ID.
+                Paste a video link, playlist link (<code className="font-mono">?list=...</code>), or ID, then click <strong>Auto-fill</strong>.
               </p>
             </div>
           </div>
@@ -337,9 +398,51 @@ export function AdminVideosPanel({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="space-y-1 lg:col-span-2">
+            <label className="text-[11px] font-semibold text-gray-600 dark:text-gray-400">
+              YouTube Video / Playlist URL or ID *
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                required
+                value={youtubeUrl}
+                onChange={(e) => setYoutubeUrl(e.target.value)}
+                placeholder="https://youtu.be/... or https://www.youtube.com/playlist?list=..."
+                className="flex-1 min-w-0 h-9 px-3 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500 font-mono"
+              />
+              <button
+                type="button"
+                onClick={handleAutoFill}
+                disabled={fetchingMeta || !parsedPreview}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-500/25 disabled:opacity-50 cursor-pointer shrink-0"
+              >
+                {fetchingMeta ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" />
+                )}
+                <span>Auto-fill</span>
+              </button>
+            </div>
+          </div>
+
           <div className="space-y-1">
             <label className="text-[11px] font-semibold text-gray-600 dark:text-gray-400">
-              Video Title *
+              Channel / Creator Name
+            </label>
+            <input
+              type="text"
+              value={channelName}
+              onChange={(e) => setChannelName(e.target.value)}
+              placeholder="e.g. Gate Smashers"
+              className="w-full h-9 px-3 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold text-gray-600 dark:text-gray-400">
+              Title *
             </label>
             <input
               type="text"
@@ -361,33 +464,6 @@ export function AdminVideosPanel({
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder="e.g. Shortest Path Algorithms"
-              className="w-full h-9 px-3 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-[11px] font-semibold text-gray-600 dark:text-gray-400">
-              YouTube URL or ID *
-            </label>
-            <input
-              type="text"
-              required
-              value={youtubeUrl}
-              onChange={(e) => setYoutubeUrl(e.target.value)}
-              placeholder="https://youtu.be/... or dQw4w9WgXcQ"
-              className="w-full h-9 px-3 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500 font-mono"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-[11px] font-semibold text-gray-600 dark:text-gray-400">
-              Channel / Creator Name
-            </label>
-            <input
-              type="text"
-              value={channelName}
-              onChange={(e) => setChannelName(e.target.value)}
-              placeholder="e.g. Gate Smashers"
               className="w-full h-9 px-3 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500"
             />
           </div>
@@ -471,24 +547,36 @@ export function AdminVideosPanel({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          {previewVideoId ? (
+          {parsedPreview ? (
             <div className="flex items-center gap-2.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={getYouTubeThumbnailUrl(previewVideoId)}
-                alt="Video preview"
-                className="h-10 w-18 rounded-lg object-cover border border-gray-200 dark:border-zinc-700"
-              />
+              {parsedPreview.videoId ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={getYouTubeThumbnailUrl(parsedPreview.videoId)}
+                  alt="Video preview"
+                  className="h-10 w-18 rounded-lg object-cover border border-gray-200 dark:border-zinc-700"
+                />
+              ) : (
+                <div className="h-10 w-16 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-200 dark:border-indigo-500/30">
+                  <ListVideo className="h-5 w-5" />
+                </div>
+              )}
               <div className="text-[11px]">
                 <p className="font-semibold text-emerald-600 dark:text-emerald-400">
-                  Valid YouTube video detected
+                  {parsedPreview.isPlaylist
+                    ? "Valid YouTube playlist detected"
+                    : "Valid YouTube video detected"}
                 </p>
-                <p className="font-mono text-gray-400">{previewVideoId}</p>
+                <p className="font-mono text-gray-400">
+                  {parsedPreview.isPlaylist
+                    ? parsedPreview.playlistId
+                    : parsedPreview.videoId}
+                </p>
               </div>
             </div>
           ) : (
             <p className="text-[11px] text-gray-400">
-              Thumbnail preview appears automatically once a valid YouTube link is entered.
+              Supports single videos and full playlists. Preview appears automatically.
             </p>
           )}
 
@@ -502,7 +590,11 @@ export function AdminVideosPanel({
             ) : (
               <Plus className="h-3.5 w-3.5" />
             )}
-            {submitting ? "Adding..." : "Add Video"}
+            {submitting
+              ? "Adding..."
+              : parsedPreview?.isPlaylist
+                ? "Add Playlist"
+                : "Add Video"}
           </button>
         </div>
       </form>
@@ -526,7 +618,7 @@ export function AdminVideosPanel({
           ))}
         </div>
         <span className="text-xs font-mono text-gray-400">
-          {filtered.length} {filtered.length === 1 ? "video" : "videos"}
+          {filtered.length} {filtered.length === 1 ? "item" : "items"}
         </span>
       </div>
 
@@ -534,12 +626,17 @@ export function AdminVideosPanel({
       <div className="space-y-3">
         {filtered.length === 0 ? (
           <div className="py-12 text-center rounded-2xl border border-dashed border-gray-200 dark:border-zinc-800 text-sm text-gray-500">
-            No videos found. Add your first curated YouTube study video above.
+            No videos or playlists found. Add your first curated YouTube resource above.
           </div>
         ) : (
           filtered.map((v) => {
             const isEditing = editingId === v._id
             const isBusy = busyId === v._id
+            const watchHref =
+              v.youtubeUrl ||
+              (v.isPlaylist && v.playlistId
+                ? getYouTubePlaylistWatchUrl(v.playlistId)
+                : getYouTubeWatchUrl(v.videoId))
 
             if (isEditing) {
               return (
@@ -554,7 +651,7 @@ export function AdminVideosPanel({
                       onChange={(e) =>
                         setEditForm((f) => ({ ...f, title: e.target.value }))
                       }
-                      placeholder="Video title"
+                      placeholder="Title"
                       className="h-9 px-3 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500"
                     />
                     <input
@@ -575,7 +672,7 @@ export function AdminVideosPanel({
                           youtubeUrl: e.target.value,
                         }))
                       }
-                      placeholder="YouTube URL or ID"
+                      placeholder="YouTube video or playlist URL"
                       className="h-9 px-3 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500 font-mono"
                     />
                     <input
@@ -691,20 +788,35 @@ export function AdminVideosPanel({
               >
                 <div className="flex items-start gap-3.5 min-w-0">
                   <a
-                    href={v.youtubeUrl || getYouTubeWatchUrl(v.videoId)}
+                    href={watchHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="relative shrink-0 w-28 sm:w-32 aspect-video rounded-xl overflow-hidden bg-gray-100 dark:bg-zinc-900 border border-gray-200/80 dark:border-zinc-800 group"
+                    className="relative shrink-0 w-28 sm:w-32 aspect-video rounded-xl overflow-hidden bg-gradient-to-br from-slate-800 to-indigo-950 border border-gray-200/80 dark:border-zinc-800 group flex items-center justify-center"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={getYouTubeThumbnailUrl(v.videoId)}
-                      alt={v.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <span className="absolute inset-0 bg-black/25 group-hover:bg-black/40 flex items-center justify-center transition-colors">
-                      <Play className="h-4 w-4 text-white fill-white" />
-                    </span>
+                    {v.videoId ? (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={getYouTubeThumbnailUrl(v.videoId)}
+                          alt={v.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute inset-0 bg-black/25 group-hover:bg-black/40 flex items-center justify-center transition-colors">
+                          {v.isPlaylist ? (
+                            <ListVideo className="h-5 w-5 text-white" />
+                          ) : (
+                            <Play className="h-4 w-4 text-white fill-white" />
+                          )}
+                        </span>
+                      </>
+                    ) : (
+                      <ListVideo className="h-6 w-6 text-indigo-300" />
+                    )}
+                    {v.isPlaylist ? (
+                      <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-indigo-600 text-[9px] font-bold uppercase text-white">
+                        Playlist
+                      </span>
+                    ) : null}
                     {v.duration && (
                       <span className="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/80 text-[9px] font-mono text-white">
                         {v.duration}
@@ -747,7 +859,7 @@ export function AdminVideosPanel({
 
                 <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
                   <a
-                    href={v.youtubeUrl || getYouTubeWatchUrl(v.videoId)}
+                    href={watchHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-gray-200 dark:border-zinc-700 text-xs font-medium text-gray-600 dark:text-gray-300 hover:border-indigo-400"

@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server"
 import dbConnect from "@/lib/dbConnect"
 import Video from "@/models/Video"
 import { getAdminSession } from "@/lib/auth"
-import { extractYouTubeVideoId, getYouTubeWatchUrl } from "@/lib/youtube"
+import { parseYouTubeResource } from "@/lib/youtube"
 
 export async function GET() {
   try {
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     const title = String(body?.title || "").trim()
     const topic = String(body?.topic || "").trim()
     const rawUrl = String(body?.youtubeUrl || "").trim()
-    const videoId = extractYouTubeVideoId(rawUrl)
+    const parsed = parseYouTubeResource(rawUrl)
 
     if (!title || !topic) {
       return NextResponse.json(
@@ -44,9 +44,9 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       )
     }
-    if (!videoId) {
+    if (!parsed) {
       return NextResponse.json(
-        { success: false, message: "Please enter a valid YouTube video URL or 11-character video ID." },
+        { success: false, message: "Please enter a valid YouTube video URL, playlist URL, or 11-character video ID." },
         { status: 400 }
       )
     }
@@ -55,8 +55,10 @@ export async function POST(req: NextRequest) {
     const created = await Video.create({
       title: title.slice(0, 160),
       topic: topic.slice(0, 120),
-      youtubeUrl: getYouTubeWatchUrl(videoId),
-      videoId,
+      youtubeUrl: parsed.watchUrl,
+      videoId: parsed.videoId,
+      playlistId: parsed.playlistId,
+      isPlaylist: parsed.isPlaylist,
       channelName: String(body?.channelName || "YouTube").trim().slice(0, 80),
       department: String(body?.department || "ALL").trim().toUpperCase(),
       semester: String(body?.semester || "").trim(),
@@ -101,12 +103,14 @@ export async function PATCH(req: NextRequest) {
       updates.topic = topic.slice(0, 120)
     }
     if (body?.youtubeUrl !== undefined) {
-      const videoId = extractYouTubeVideoId(String(body.youtubeUrl))
-      if (!videoId) {
-        return NextResponse.json({ success: false, message: "Invalid YouTube URL." }, { status: 400 })
+      const parsed = parseYouTubeResource(String(body.youtubeUrl))
+      if (!parsed) {
+        return NextResponse.json({ success: false, message: "Invalid YouTube video or playlist URL." }, { status: 400 })
       }
-      updates.videoId = videoId
-      updates.youtubeUrl = getYouTubeWatchUrl(videoId)
+      updates.videoId = parsed.videoId
+      updates.playlistId = parsed.playlistId
+      updates.isPlaylist = parsed.isPlaylist
+      updates.youtubeUrl = parsed.watchUrl
     }
     if (body?.channelName !== undefined) updates.channelName = String(body.channelName).trim()
     if (body?.department !== undefined) updates.department = String(body.department).trim().toUpperCase()

@@ -5,6 +5,7 @@ import {
   BookOpen,
   CalendarCheck,
   ArrowUpRight,
+  Video as VideoIcon,
 } from "lucide-react"
 
 const tools = [
@@ -15,6 +16,7 @@ const tools = [
       "Combine multiple semesters to compute your cumulative CGPA using Anna University standards.",
     icon: Calculator,
     href: "/tools/cgpa-calculator",
+    cta: "Open calculator",
     iconClassName:
       "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
   },
@@ -25,6 +27,7 @@ const tools = [
       "Enter subject grades (O, A+, A, etc.) and credit weights for an instant semester GPA.",
     icon: BookOpen,
     href: "/tools/gpa-calculator",
+    cta: "Open calculator",
     iconClassName:
       "bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400",
   },
@@ -35,8 +38,20 @@ const tools = [
       "Track your attendance percentage and see how many classes you can skip or need for 75%.",
     icon: CalendarCheck,
     href: "/tools/attendance",
+    cta: "Open calculator",
     iconClassName:
       "bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400",
+  },
+  {
+    id: "videos",
+    name: "Study Videos",
+    description:
+      "Watch curated YouTube lectures and playlists organized by branch, subject code, and unit.",
+    icon: VideoIcon,
+    href: "/videos",
+    cta: "Browse videos",
+    iconClassName:
+      "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
   },
 ]
 
@@ -67,8 +82,8 @@ export function ToolsSection() {
           </Link>
         </div>
 
-        {/* 3-Column Tool Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {/* 4-Column Tool & Study Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           {tools.map((tool) => {
             const Icon = tool.icon
             return (
@@ -95,7 +110,7 @@ export function ToolsSection() {
                 </div>
 
                 <div className="mt-6 pt-4 border-t border-gray-100 dark:border-zinc-800/80 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                  Open calculator
+                  {tool.cta}
                 </div>
               </Link>
             )

@@ -10,6 +10,8 @@ export interface IVideo extends MongooseDocument {
   topic: string
   youtubeUrl: string
   videoId: string
+  playlistId?: string
+  isPlaylist?: boolean
   channelName: string
   department: string
   semester?: string
@@ -25,7 +27,9 @@ const VideoSchema = new Schema<IVideo>(
     title: { type: String, required: true, trim: true, maxlength: 160 },
     topic: { type: String, required: true, trim: true, maxlength: 120 },
     youtubeUrl: { type: String, required: true, trim: true },
-    videoId: { type: String, required: true, trim: true, index: true },
+    videoId: { type: String, trim: true, default: "", index: true },
+    playlistId: { type: String, trim: true, default: "" },
+    isPlaylist: { type: Boolean, default: false },
     channelName: { type: String, trim: true, default: "YouTube" },
     department: {
       type: String,

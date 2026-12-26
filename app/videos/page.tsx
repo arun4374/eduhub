@@ -5,7 +5,7 @@ import Video from "@/models/Video"
 import { SITE_URL } from "@/config/site"
 import { VideosClient, type StudyVideoItem } from "@/components/videos/VideosClient"
 
-export const revalidate = 300
+export const revalidate = 86400
 
 export const metadata: Metadata = {
   title: "Anna University Study Videos & Topic Lectures | Arivon",
@@ -50,7 +50,9 @@ export default async function VideosPage() {
       title: v.title,
       topic: v.topic,
       youtubeUrl: v.youtubeUrl,
-      videoId: v.videoId,
+      videoId: v.videoId || "",
+      playlistId: v.playlistId || "",
+      isPlaylist: Boolean(v.isPlaylist),
       channelName: v.channelName || "YouTube",
       department: v.department || "ALL",
       semester: v.semester || "",
