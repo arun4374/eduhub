@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState } from "react"
+import React, { useEffect, useMemo, useState } from "react"
 import {
   BookOpen,
   Plus,
@@ -9,7 +9,21 @@ import {
   Check,
   X,
   ExternalLink,
+  Sparkles,
+  RefreshCw,
+  Shuffle,
+  Eye,
+  Download,
+  Tag,
 } from "lucide-react"
+import {
+  generateRandomCounts,
+  generateSubjectDescription,
+  generateTrendingKeywords,
+  generateTrendingTags,
+  ordinalSemester,
+  yearFromSemester,
+} from "@/lib/subjectSeo"
 
 export interface AdminSubjectItem {
   _id: string
@@ -21,10 +35,23 @@ export interface AdminSubjectItem {
   slug: string
   description?: string
   syllabus_markdown?: string
+  keywords?: string[]
+  tags?: string[]
+  views?: number
+  downloads?: number
 }
 
 const DEPARTMENTS = ["CSE", "ECE", "EEE", "MECH", "CIVIL"]
 const SEMESTERS = ["1", "2", "3", "4", "5", "6", "7", "8"]
+
+function slugifyPreview(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+}
 
 export function AdminSubjectsPanel({
   subjects,
@@ -43,13 +70,63 @@ export function AdminSubjectsPanel({
   // Add form state
   const [code, setCode] = useState("")
   const [name, setName] = useState("")
-  const [department, setDepartment] = useState("CSE")
-  const [semester, setSemester] = useState("1")
-  const [regulation, setRegulation] = useState("2021")
+  const [department, setDepartment] = useState("EEE")
+  const [semester, setSemester] = useState("6")
+  const [regulation, setRegulation] = useState("2017")
   const [description, setDescription] = useState("")
+  const [descManuallyEdited, setDescManuallyEdited] = useState(false)
   const [syllabus, setSyllabus] = useState("")
+  const [keywordsText, setKeywordsText] = useState("")
+  const [tagsText, setTagsText] = useState("")
+  const [seoManuallyEdited, setSeoManuallyEdited] = useState(false)
+  const [views, setViews] = useState(640)
+  const [downloads, setDownloads] = useState(280)
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+
+  // Initialize random acceptable views/downloads on mount
+  useEffect(() => {
+    const c = generateRandomCounts()
+    setViews(c.views)
+    setDownloads(c.downloads)
+  }, [])
+
+  // Auto-generate description using the global template whenever subject details change
+  useEffect(() => {
+    if (descManuallyEdited) return
+    setDescription(
+      generateSubjectDescription({
+        name,
+        code,
+        department,
+        semester,
+        regulation,
+      })
+    )
+  }, [name, code, department, semester, regulation, descManuallyEdited])
+
+  // Auto-generate trending SEO keywords & tags
+  useEffect(() => {
+    if (seoManuallyEdited) return
+    setKeywordsText(
+      generateTrendingKeywords({
+        name,
+        code,
+        department,
+        semester,
+        regulation,
+      }).join(", ")
+    )
+    setTagsText(
+      generateTrendingTags({
+        name,
+        code,
+        department,
+        semester,
+        regulation,
+      }).join(", ")
+    )
+  }, [name, code, department, semester, regulation, seoManuallyEdited])
 
   // Edit / Delete state
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -62,6 +139,17 @@ export function AdminSubjectsPanel({
   const [editSyllabus, setEditSyllabus] = useState("")
   const [busyId, setBusyId] = useState<string | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+
+  const previewSlug = slugifyPreview(`${name || "subject-name"}-${code || "code"}`)
+  const previewTags = useMemo(
+    () =>
+      tagsText
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .slice(0, 14),
+    [tagsText]
+  )
 
   const filteredSubjects = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -77,15 +165,54 @@ export function AdminSubjectsPanel({
     })
   }, [subjects, deptFilter, query])
 
+  const handleRegenerateDescription = () => {
+    setDescManuallyEdited(false)
+    setDescription(
+      generateSubjectDescription({ name, code, department, semester, regulation })
+    )
+  }
+
+  const handleRegenerateSeo = () => {
+    setSeoManuallyEdited(false)
+    setKeywordsText(
+      generateTrendingKeywords({
+        name,
+        code,
+        department,
+        semester,
+        regulation,
+      }).join(", ")
+    )
+    setTagsText(
+      generateTrendingTags({
+        name,
+        code,
+        department,
+        semester,
+        regulation,
+      }).join(", ")
+    )
+  }
+
+  const handleShuffleCounts = () => {
+    const c = generateRandomCounts()
+    setViews(c.views)
+    setDownloads(c.downloads)
+  }
+
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault()
     setFormError(null)
     onFeedback(null)
 
     if (!code.trim() || !name.trim()) {
-      setFormError("Subject code and name are required.")
+      setFormError("Please enter both Subject Code and Subject Name.")
       return
     }
+
+    const finalDesc =
+      description.trim() ||
+      generateSubjectDescription({ name, code, department, semester, regulation })
 
     setSubmitting(true)
     try {
@@ -98,8 +225,12 @@ export function AdminSubjectsPanel({
           department,
           semester,
           regulation: regulation.trim() || "2021",
-          description: description.trim(),
+          description: finalDesc,
           syllabus_markdown: syllabus.trim(),
+          keywords: keywordsText,
+          tags: tagsText,
+          views,
+          downloads,
         }),
       })
       const data = await res.json()
@@ -119,16 +250,22 @@ export function AdminSubjectsPanel({
           slug: s.slug,
           description: s.description || "",
           syllabus_markdown: s.syllabus_markdown || "",
+          keywords: s.keywords || [],
+          tags: s.tags || [],
+          views: s.views,
+          downloads: s.downloads,
         },
         ...prev,
       ])
       setCode("")
       setName("")
-      setDescription("")
       setSyllabus("")
+      setDescManuallyEdited(false)
+      setSeoManuallyEdited(false)
+      handleShuffleCounts()
       onFeedback({
         type: "success",
-        message: `Subject ${s.code} — ${s.name} added!`,
+        message: `Added ${s.code} — ${s.name} with auto-generated description, SEO keywords & ${s.views} views.`,
       })
     } catch {
       setFormError("Network error while adding subject.")
@@ -226,106 +363,301 @@ export function AdminSubjectsPanel({
 
   return (
     <div className="space-y-6">
-      {/* Add Subject Form */}
+      {/* Redesigned Subject Upload Form */}
       <form
         onSubmit={handleAdd}
         noValidate
-        className="overflow-hidden rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-white dark:bg-[#141417] shadow-xs"
+        className="overflow-hidden rounded-3xl border border-gray-200/80 dark:border-zinc-800 bg-white dark:bg-[#141417] shadow-sm"
       >
-        <div className="px-5 py-4 border-b border-gray-100 dark:border-zinc-800/80 flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <BookOpen className="h-4 w-4" />
+        {/* Header */}
+        <div className="px-6 py-4 border-b border-gray-100 dark:border-zinc-800/80 bg-gray-50/70 dark:bg-zinc-900/50 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                Add New Subject
+              </h3>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                Description, trending SEO keywords, tags, and starter counts are generated automatically.
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-sm font-bold text-gray-900 dark:text-white">
-              Add New Subject
-            </h3>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400">
-              Creates a dedicated /subject/[slug] page with SEO metadata automatically.
-            </p>
-          </div>
+
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 text-gray-500 dark:text-gray-400">
+            /subject/{previewSlug}
+          </span>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="p-6 space-y-6">
           {formError && (
-            <div className="px-3.5 py-2.5 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-medium text-red-700 dark:text-red-300">
+            <div className="px-4 py-3 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-medium text-red-700 dark:text-red-300">
               {formError}
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-            <input
-              type="text"
-              required
-              value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              placeholder="Code (e.g. CS3401)"
-              className="md:col-span-3 h-10 px-3 rounded-xl text-xs font-mono bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500"
-            />
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Subject Name (e.g. Algorithms)"
-              className="md:col-span-5 h-10 px-3 rounded-xl text-xs bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500"
-            />
-            <select
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-              className="md:col-span-2 h-10 px-3 rounded-xl text-xs bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800"
-            >
-              {DEPARTMENTS.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-            <select
-              value={semester}
-              onChange={(e) => setSemester(e.target.value)}
-              className="md:col-span-1 h-10 px-2 rounded-xl text-xs bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800"
-            >
-              {SEMESTERS.map((s) => (
-                <option key={s} value={s}>
-                  S{s}
-                </option>
-              ))}
-            </select>
-            <input
-              type="text"
-              value={regulation}
-              onChange={(e) => setRegulation(e.target.value)}
-              placeholder="Reg"
-              className="md:col-span-1 h-10 px-2.5 rounded-xl text-xs bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800"
+          {/* Section 1: Basic Details */}
+          <div className="space-y-4">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+              1. Basic Subject Details
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+              <div className="md:col-span-4 space-y-1.5">
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                  Subject Code <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                  placeholder="e.g. EE8691"
+                  className="w-full h-11 px-3.5 rounded-xl text-sm font-mono bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div className="md:col-span-8 space-y-1.5">
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                  Subject Name <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Embedded Systems"
+                  className="w-full h-11 px-3.5 rounded-xl text-sm bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+              <div className="md:col-span-6 space-y-1.5">
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                  Department
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {DEPARTMENTS.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setDepartment(d)}
+                      className={`h-10 px-3.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                        department === d
+                          ? "bg-indigo-600 text-white border-indigo-600"
+                          : "bg-gray-50/70 dark:bg-zinc-900/70 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-zinc-800 hover:border-indigo-400"
+                      }`}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="md:col-span-3 space-y-1.5">
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                  Semester ({yearFromSemester(semester)} Year)
+                </label>
+                <select
+                  value={semester}
+                  onChange={(e) => setSemester(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl text-xs font-medium bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800"
+                >
+                  {SEMESTERS.map((s) => (
+                    <option key={s} value={s}>
+                      {ordinalSemester(s)} Semester
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="md:col-span-3 space-y-1.5">
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                  Regulation
+                </label>
+                <select
+                  value={regulation}
+                  onChange={(e) => setRegulation(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl text-xs font-medium bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800"
+                >
+                  <option value="2021">2021 (2021–2024)</option>
+                  <option value="2017">2017 (2017–2020)</option>
+                  <option value="2025">2025 (2025–2028)</option>
+                  <option value="2013">2013 (2013–2016)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Section 2: Auto-Generated Description */}
+          <div className="pt-5 border-t border-gray-100 dark:border-zinc-800/80 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+                <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  2. Auto-Generated Description
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleRegenerateDescription}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900 text-gray-600 dark:text-gray-300 hover:border-indigo-400 cursor-pointer"
+              >
+                <RefreshCw className="h-3 w-3" />
+                Reset to Template
+              </button>
+            </div>
+            <textarea
+              rows={4}
+              value={description}
+              onChange={(e) => {
+                setDescManuallyEdited(true)
+                setDescription(e.target.value)
+              }}
+              className="w-full p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed bg-indigo-50/30 dark:bg-indigo-500/5 border border-indigo-200/70 dark:border-indigo-500/20 focus:outline-none focus:border-indigo-500 resize-y"
             />
           </div>
 
-          <textarea
-            rows={2}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Short description (optional)"
-            className="w-full p-3 rounded-xl text-xs bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500 resize-y"
-          />
+          {/* Section 3: Trending SEO Keywords & Tags */}
+          <div className="pt-5 border-t border-gray-100 dark:border-zinc-800/80 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Tag className="h-3.5 w-3.5 text-emerald-500" />
+                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  3. Trending SEO Keywords &amp; Tags
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleRegenerateSeo}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900 text-gray-600 dark:text-gray-300 hover:border-indigo-400 cursor-pointer"
+              >
+                <RefreshCw className="h-3 w-3" />
+                Regenerate SEO
+              </button>
+            </div>
 
-          <textarea
-            rows={3}
-            value={syllabus}
-            onChange={(e) => setSyllabus(e.target.value)}
-            placeholder="Syllabus Markdown (optional — e.g. ### Unit 1\n- Topic A...)"
-            className="w-full p-3 rounded-xl text-xs font-mono bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500 resize-y"
-          />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                  SEO Keywords (comma-separated)
+                </label>
+                <textarea
+                  rows={3}
+                  value={keywordsText}
+                  onChange={(e) => {
+                    setSeoManuallyEdited(true)
+                    setKeywordsText(e.target.value)
+                  }}
+                  className="w-full p-3 rounded-xl text-xs bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500 resize-y"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                  Display Tags (comma-separated)
+                </label>
+                <textarea
+                  rows={3}
+                  value={tagsText}
+                  onChange={(e) => {
+                    setSeoManuallyEdited(true)
+                    setTagsText(e.target.value)
+                  }}
+                  className="w-full p-3 rounded-xl text-xs bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500 resize-y"
+                />
+              </div>
+            </div>
+
+            {previewTags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {previewTags.map((t) => (
+                  <span
+                    key={t}
+                    className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-300"
+                  >
+                    #{t}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Section 4: Starter Views/Downloads + Syllabus */}
+          <div className="pt-5 border-t border-gray-100 dark:border-zinc-800/80 grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div className="md:col-span-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                  4. Starting Counts
+                </p>
+                <button
+                  type="button"
+                  onClick={handleShuffleCounts}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900 text-gray-600 dark:text-gray-300 hover:border-indigo-400 cursor-pointer"
+                >
+                  <Shuffle className="h-3 w-3" />
+                  Randomize
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-xl bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 space-y-1">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-gray-500">
+                    <Eye className="h-3 w-3" /> Views
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={views}
+                    onChange={(e) => setViews(Math.max(0, Number(e.target.value) || 0))}
+                    className="w-full bg-transparent text-base font-bold text-gray-900 dark:text-white focus:outline-none tabular-nums"
+                  />
+                </div>
+                <div className="p-3 rounded-xl bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 space-y-1">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-gray-500">
+                    <Download className="h-3 w-3" /> Downloads
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={downloads}
+                    onChange={(e) =>
+                      setDownloads(Math.max(0, Number(e.target.value) || 0))
+                    }
+                    className="w-full bg-transparent text-base font-bold text-gray-900 dark:text-white focus:outline-none tabular-nums"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="md:col-span-7 space-y-1.5">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                Syllabus Markdown (optional)
+              </label>
+              <textarea
+                rows={4}
+                value={syllabus}
+                onChange={(e) => setSyllabus(e.target.value)}
+                placeholder={"### UNIT I – INTRODUCTION\nTopics covered in Unit 1..."}
+                className="w-full p-3 rounded-xl text-xs font-mono bg-gray-50/70 dark:bg-zinc-900/70 border border-gray-200 dark:border-zinc-800 focus:outline-none focus:border-indigo-500 resize-y"
+              />
+            </div>
+          </div>
         </div>
 
-        <div className="px-5 py-3.5 border-t border-gray-100 dark:border-zinc-800/80 bg-gray-50/50 dark:bg-zinc-900/40 flex justify-end">
+        {/* Footer */}
+        <div className="px-6 py-4 border-t border-gray-100 dark:border-zinc-800/80 bg-gray-50/50 dark:bg-zinc-900/40 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Creates <span className="font-mono font-semibold text-gray-700 dark:text-gray-200">/subject/{previewSlug}</span> instantly
+          </p>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-2 h-10 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm disabled:opacity-50 cursor-pointer"
           >
-            <Plus className="h-3.5 w-3.5" />
-            {submitting ? "Adding..." : "Add Subject"}
+            <Plus className="h-4 w-4" />
+            {submitting ? "Creating Subject..." : "Create Subject"}
           </button>
         </div>
       </form>
@@ -414,13 +746,34 @@ export function AdminSubjectsPanel({
                         className="md:col-span-1 h-9 px-2 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
                       />
                     </div>
-                    <textarea
-                      rows={2}
-                      value={editDesc}
-                      onChange={(e) => setEditDesc(e.target.value)}
-                      placeholder="Description"
-                      className="w-full p-2.5 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
-                    />
+                    <div className="space-y-1.5">
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditDesc(
+                              generateSubjectDescription({
+                                name: editName,
+                                code: editCode,
+                                department: editDept,
+                                semester: editSem,
+                                regulation: editReg,
+                              })
+                            )
+                          }
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                        >
+                          <RefreshCw className="h-3 w-3" /> Regenerate Description
+                        </button>
+                      </div>
+                      <textarea
+                        rows={3}
+                        value={editDesc}
+                        onChange={(e) => setEditDesc(e.target.value)}
+                        placeholder="Description"
+                        className="w-full p-2.5 rounded-xl text-xs bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800"
+                      />
+                    </div>
                     <textarea
                       rows={4}
                       value={editSyllabus}

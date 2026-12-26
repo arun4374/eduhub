@@ -3,6 +3,13 @@ import { NextRequest, NextResponse } from "next/server"
 import dbConnect from "@/lib/dbConnect"
 import Subject from "@/models/subject"
 import { getAdminSession } from "@/lib/auth"
+import {
+  generateRandomCounts,
+  generateSubjectDescription,
+  generateTrendingKeywords,
+  generateTrendingTags,
+  yearFromSemester,
+} from "@/lib/subjectSeo"
 
 const VALID_DEPTS = ["CSE", "ECE", "EEE", "MECH", "CIVIL"] as const
 const VALID_YEARS = ["1st", "2nd", "3rd", "4th"] as const
@@ -17,12 +24,17 @@ function slugify(text: string): string {
     .replace(/-+/g, "-")
 }
 
-function yearFromSemester(sem: string): (typeof VALID_YEARS)[number] {
-  const n = parseInt(sem, 10)
-  if (n <= 2) return "1st"
-  if (n <= 4) return "2nd"
-  if (n <= 6) return "3rd"
-  return "4th"
+function normalizeStringList(raw: unknown): string[] {
+  if (Array.isArray(raw)) {
+    return raw.map((item) => String(item).trim()).filter(Boolean)
+  }
+  if (typeof raw === "string") {
+    return raw
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean)
+  }
+  return []
 }
 
 export async function GET() {
@@ -63,11 +75,6 @@ export async function POST(req: NextRequest) {
       ? body.year
       : yearFromSemester(semester)
     const regulation = String(body?.regulation || "2021").trim()
-    const description = String(body?.description || "").trim()
-    const syllabus_markdown = String(body?.syllabus_markdown || "").trim()
-    const pageTitle =
-      String(body?.pageTitle || "").trim() ||
-      `${name} (${code}) — Syllabus, Notes & Question Papers`
 
     if (!code || !name) {
       return NextResponse.json(
@@ -100,19 +107,52 @@ export async function POST(req: NextRequest) {
     const existing = await Subject.findOne({ slug }).lean()
     if (existing) {
       return NextResponse.json(
-        { success: false, message: `A subject with slug "${slug}" already exists.` },
+        {
+          success: false,
+          message: `A subject with slug "${slug}" already exists.`,
+        },
         { status: 409 }
       )
     }
 
-    const keywords = [
-      code,
+    const generatedDescription = generateSubjectDescription({
       name,
-      `${code} question papers`,
-      `${name} notes`,
-      `Anna University ${department}`,
-      `Regulation ${regulation}`,
-    ]
+      code,
+      department,
+      semester,
+      regulation,
+    })
+    const description =
+      String(body?.description || "").trim() || generatedDescription
+    const syllabus_markdown = String(body?.syllabus_markdown || "").trim()
+
+    const customKeywords = normalizeStringList(body?.keywords)
+    const keywords =
+      customKeywords.length > 0
+        ? customKeywords
+        : generateTrendingKeywords({ name, code, department, semester, regulation })
+
+    const customTags = normalizeStringList(body?.tags)
+    const tags =
+      customTags.length > 0
+        ? customTags
+        : generateTrendingTags({ name, code, department, semester, regulation })
+
+    const randomCounts = generateRandomCounts()
+    const parsedViews = Number(body?.views)
+    const parsedDownloads = Number(body?.downloads)
+    const views =
+      Number.isFinite(parsedViews) && parsedViews >= 0
+        ? Math.round(parsedViews)
+        : randomCounts.views
+    const downloads =
+      Number.isFinite(parsedDownloads) && parsedDownloads >= 0
+        ? Math.round(parsedDownloads)
+        : randomCounts.downloads
+
+    const pageTitle =
+      String(body?.pageTitle || "").trim() ||
+      `${name} (${code}) — Syllabus, Notes & Question Papers`
 
     const created = await Subject.create({
       pageTitle,
@@ -125,12 +165,12 @@ export async function POST(req: NextRequest) {
       regulation,
       description,
       syllabus_markdown,
-      metaTitle: `${name} (${code}) Study Materials — Arivon`,
-      metaDescription:
-        description ||
-        `Download ${name} (${code}) Anna University syllabus, lecture notes, and previous year question papers for Regulation ${regulation}.`,
+      metaTitle: `${name} (${code}) Study Materials | Anna University R${regulation} — Arivon`,
+      metaDescription: description.slice(0, 160),
       keywords,
-      tags: [department, `Sem ${semester}`, `Reg ${regulation}`, code],
+      tags,
+      views,
+      downloads,
     })
 
     return NextResponse.json(
@@ -186,7 +226,10 @@ export async function PATCH(req: NextRequest) {
     if (body?.department !== undefined && VALID_DEPTS.includes(body.department)) {
       updates.department = body.department
     }
-    if (body?.semester !== undefined && VALID_SEMS.includes(String(body.semester) as any)) {
+    if (
+      body?.semester !== undefined &&
+      VALID_SEMS.includes(String(body.semester) as any)
+    ) {
       updates.semester = String(body.semester)
       updates.year = yearFromSemester(String(body.semester))
     }
@@ -195,9 +238,16 @@ export async function PATCH(req: NextRequest) {
     }
     if (body?.description !== undefined) {
       updates.description = String(body.description).trim()
+      updates.metaDescription = updates.description.slice(0, 160)
     }
     if (body?.syllabus_markdown !== undefined) {
       updates.syllabus_markdown = String(body.syllabus_markdown)
+    }
+    if (body?.keywords !== undefined) {
+      updates.keywords = normalizeStringList(body.keywords)
+    }
+    if (body?.tags !== undefined) {
+      updates.tags = normalizeStringList(body.tags)
     }
     if (updates.name || updates.code) {
       const nameForTitle = updates.name || body?.currentName || ""
