@@ -50,8 +50,8 @@ const _getSubjectsByDepartment = async (department: string, regulation?: string)
 
 export const getSubjectsByDepartment = unstable_cache(
   _getSubjectsByDepartment,
-  ["subjects_by_department"], // A unique cache key for this data
-  { revalidate: 3600 } // Revalidate every hour
+  ["subjects_by_department"],
+  { revalidate: 300, tags: ["subjects"] }
 )
 
 const _getAvailableRegulations = async (department: string): Promise<string[]> => {
@@ -67,7 +67,7 @@ const _getAvailableRegulations = async (department: string): Promise<string[]> =
 export const getAvailableRegulations = unstable_cache(
   _getAvailableRegulations,
   ['regulations_by_department'],
-  { revalidate: 3600 } // Revalidate every hour
+  { revalidate: 300, tags: ["subjects"] }
 );
 
 // ---------------------------------------------------------------------------
@@ -94,7 +94,7 @@ const _getAllSubjects = async (): Promise<SubjectSummary[]> => {
 export const getAllSubjects: () => Promise<SubjectSummary[]> = unstable_cache(
   _getAllSubjects,
   ["all_subjects"],
-  { revalidate: 3600 } // Revalidate every hour
+  { revalidate: 300, tags: ["subjects"] }
 )
 
 // Used by the subject detail page (generateMetadata + the page body).
@@ -116,7 +116,7 @@ const _findSubjectBySlug = async (slug: string): Promise<Subject | null> => {
 export const findSubjectBySlug = unstable_cache(
   _findSubjectBySlug,
   ["subject_by_slug"],
-  { revalidate: 3600 } // Revalidate every hour
+  { revalidate: 300, tags: ["subjects"] }
 )
 
 // Used by the subject detail page to fetch question papers / notes tied to

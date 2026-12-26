@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import { revalidatePath, revalidateTag } from "next/cache"
 import { NextRequest, NextResponse } from "next/server"
 import dbConnect from "@/lib/dbConnect"
 import Subject from "@/models/subject"
@@ -173,6 +174,11 @@ export async function POST(req: NextRequest) {
       downloads,
     })
 
+    revalidateTag("subjects", "max")
+    revalidatePath(`/subject/${slug}`)
+    revalidatePath(`/department/${department.toLowerCase()}`)
+    revalidatePath("/sitemap")
+
     return NextResponse.json(
       { success: true, subject: created },
       { status: 201 }
@@ -271,6 +277,11 @@ export async function PATCH(req: NextRequest) {
       )
     }
 
+    revalidateTag("subjects", "max")
+    revalidatePath(`/subject/${(updated as any).slug}`)
+    revalidatePath(`/department/${String((updated as any).department || "").toLowerCase()}`)
+    revalidatePath("/sitemap")
+
     return NextResponse.json({ success: true, subject: updated })
   } catch (error) {
     console.error("PATCH /api/admin/subjects error:", error)
@@ -304,6 +315,11 @@ export async function DELETE(req: NextRequest) {
         { status: 404 }
       )
     }
+
+    revalidateTag("subjects", "max")
+    revalidatePath(`/subject/${(deleted as any).slug}`)
+    revalidatePath(`/department/${String((deleted as any).department || "").toLowerCase()}`)
+    revalidatePath("/sitemap")
 
     return NextResponse.json({ success: true })
   } catch (error) {

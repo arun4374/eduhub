@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import { revalidatePath, revalidateTag } from "next/cache"
 import { NextRequest, NextResponse } from "next/server"
 import dbConnect from "@/lib/dbConnect"
 import DocumentModel from "@/models/document"
@@ -127,6 +128,10 @@ export async function POST(req: NextRequest) {
       addedDate: formatTodayDDMMYYYY(),
     })
 
+    revalidateTag("subjects", "max")
+    revalidatePath("/question-papers")
+    revalidatePath(`/subject/${s.slug}`)
+
     return NextResponse.json(
       { success: true, document: created },
       { status: 201 }
@@ -214,6 +219,9 @@ export async function PATCH(req: NextRequest) {
       )
     }
 
+    revalidateTag("subjects", "max")
+    revalidatePath("/question-papers")
+
     return NextResponse.json({ success: true, document: updated })
   } catch (error) {
     console.error("PATCH /api/admin/documents error:", error)
@@ -247,6 +255,9 @@ export async function DELETE(req: NextRequest) {
         { status: 404 }
       )
     }
+
+    revalidateTag("subjects", "max")
+    revalidatePath("/question-papers")
 
     return NextResponse.json({ success: true })
   } catch (error) {
