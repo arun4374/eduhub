@@ -94,9 +94,16 @@ export function SyllabusSection({
   }
 
   const handlePrint = () => {
-    if (typeof window !== "undefined") {
-      window.print()
+    if (typeof window === "undefined") return
+    document.body.classList.add("printing-syllabus")
+    const cleanup = () => {
+      document.body.classList.remove("printing-syllabus")
+      window.removeEventListener("afterprint", cleanup)
     }
+    window.addEventListener("afterprint", cleanup)
+    window.print()
+    // Fallback cleanup for browsers where afterprint may not fire
+    setTimeout(cleanup, 1500)
   }
 
   if (!normalized) {
@@ -117,55 +124,95 @@ export function SyllabusSection({
   const progressPct =
     units.length > 0 ? Math.round((completedCount / units.length) * 100) : 0
 
+  const sourceUrl = `https://www.myarivon.in/subject/${subjectSlug}`
+
   return (
     <div
       id="subject-syllabus-display"
-      className="p-5 sm:p-7 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] shadow-sm transition-colors duration-200 space-y-5"
+      className="relative p-5 sm:p-7 rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#161618] shadow-sm transition-colors duration-200 space-y-5"
     >
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 dark:border-zinc-800/80 pb-4">
-        <div className="flex items-center gap-3">
-          <span className="p-2 bg-indigo-50 dark:bg-indigo-500/15 rounded-xl text-indigo-600 dark:text-indigo-400">
-            <BookOpen className="h-4 w-4" />
-          </span>
+      {/* Subtle Repeating Diagonal Watermark (Print / PDF only) */}
+      <div
+        aria-hidden="true"
+        className="print-watermark hidden select-none"
+      >
+        <span
+          style={{
+            transform: "rotate(-32deg)",
+            fontSize: "48px",
+            fontWeight: 800,
+            letterSpacing: "0.08em",
+            color: "rgba(79, 70, 229, 0.08)",
+            whiteSpace: "nowrap",
+          }}
+        >
+          Arivon · myarivon.in
+        </span>
+      </div>
+
+      <div className="print-content-layer space-y-5">
+        {/* Branded Print Header with Clickable Hyperlink (Print / PDF only) */}
+        <div className="print-only-flex hidden items-center justify-between gap-4 border-b-2 border-indigo-600 pb-3 mb-2">
           <div>
-            <h3 className="font-bold text-base sm:text-lg text-gray-900 dark:text-gray-50 tracking-tight">
-              Syllabus Unit-Wise Breakdown
-            </h3>
-            {units.length > 0 && (
-              <p className="text-[11px] font-mono font-semibold text-indigo-600 dark:text-indigo-400">
-                {completedCount}/{units.length} units revised ({progressPct}%)
-              </p>
+            <p className="text-lg font-extrabold tracking-tight text-gray-900">
+              Arivon — Anna University Syllabus
+            </p>
+            <a
+              href={sourceUrl}
+              className="text-xs font-medium text-indigo-700 underline"
+            >
+              {sourceUrl}
+            </a>
+          </div>
+          <p className="text-[11px] font-mono text-gray-500">
+            myarivon.in
+          </p>
+        </div>
+
+        {/* Screen Header */}
+        <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 dark:border-zinc-800/80 pb-4">
+          <div className="flex items-center gap-3">
+            <span className="p-2 bg-indigo-50 dark:bg-indigo-500/15 rounded-xl text-indigo-600 dark:text-indigo-400">
+              <BookOpen className="h-4 w-4" />
+            </span>
+            <div>
+              <h3 className="font-bold text-base sm:text-lg text-gray-900 dark:text-gray-50 tracking-tight">
+                Syllabus Unit-Wise Breakdown
+              </h3>
+              {units.length > 0 && (
+                <p className="text-[11px] font-mono font-semibold text-indigo-600 dark:text-indigo-400">
+                  {completedCount}/{units.length} units revised ({progressPct}%)
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900 text-xs font-medium text-gray-700 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Print / PDF
+            </button>
+
+            {completedCount > 0 && (
+              <button
+                type="button"
+                onClick={resetProgress}
+                title="Reset checklist progress"
+                className="h-8 w-8 rounded-lg border border-gray-200 dark:border-zinc-700 flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900 text-xs font-medium text-gray-700 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer print:hidden"
-          >
-            <Printer className="h-3.5 w-3.5" />
-            Print / PDF
-          </button>
-
-          {completedCount > 0 && (
-            <button
-              type="button"
-              onClick={resetProgress}
-              title="Reset checklist progress"
-              className="h-8 w-8 rounded-lg border border-gray-200 dark:border-zinc-700 flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Interactive Progress Checklist */}
-      {units.length > 0 && (
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-gray-50/80 dark:bg-zinc-900/50 border border-gray-200/70 dark:border-zinc-800/80 space-y-3">
+        {/* Interactive Progress Checklist (hidden on print) */}
+        {units.length > 0 && (
+          <div className="no-print p-3.5 sm:p-4 rounded-2xl bg-gray-50/80 dark:bg-zinc-900/50 border border-gray-200/70 dark:border-zinc-800/80 space-y-3">
           <div className="h-2 w-full rounded-full bg-gray-200 dark:bg-zinc-800 overflow-hidden">
             <div
               className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300"
@@ -287,6 +334,18 @@ export function SyllabusSection({
         >
           {normalized}
         </Markdown>
+      </div>
+
+      {/* Hyperlink Attribution Footer (Print / PDF only) */}
+      <div className="print-only hidden border-t border-gray-300 pt-3 mt-6 text-center text-[11px] text-gray-600">
+        Free Anna University Study Materials, Question Papers &amp; Notes —{" "}
+        <a
+          href="https://www.myarivon.in"
+          className="font-semibold text-indigo-700 underline"
+        >
+          https://www.myarivon.in
+        </a>
+      </div>
       </div>
     </div>
   )

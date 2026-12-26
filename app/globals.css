@@ -1,3 +1,60 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Clean Syllabus-only Print Mode */
+@media print {
+  @page {
+    margin: 14mm 12mm 16mm 12mm;
+  }
+
+  body.printing-syllabus * {
+    visibility: hidden !important;
+  }
+
+  body.printing-syllabus #subject-syllabus-display,
+  body.printing-syllabus #subject-syllabus-display * {
+    visibility: visible !important;
+  }
+
+  body.printing-syllabus #subject-syllabus-display {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  body.printing-syllabus #subject-syllabus-display .no-print {
+    display: none !important;
+  }
+
+  body.printing-syllabus #subject-syllabus-display .print-only {
+    display: block !important;
+  }
+
+  body.printing-syllabus #subject-syllabus-display .print-only-flex {
+    display: flex !important;
+  }
+
+  body.printing-syllabus #subject-syllabus-display .print-watermark {
+    display: flex !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+
+  body.printing-syllabus #subject-syllabus-display .print-content-layer {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+}
