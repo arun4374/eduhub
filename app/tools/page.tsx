@@ -167,5 +167,5 @@ export default function ToolsIndexPage() {
   )
 }
 
-export const dynamic = "force-dynamic"
+
 export const dynamicParams = true

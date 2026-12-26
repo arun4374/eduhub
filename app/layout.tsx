@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { headers } from 'next/headers'
 import { Inter } from 'next/font/google'
 import { ThemeProvider } from '@/components/layout/ThemeProvider'
 import { SiteShell } from '@/components/layout/SiteShell'
@@ -36,15 +35,11 @@ export const metadata: Metadata = {
 }
 
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const headerList = await headers()
-  const host = (headerList.get('host') || '').toLowerCase()
-  const isAdminHost = host.startsWith('admin.myarivon.in') || host.startsWith('admin.localhost')
-
   const siteStructuredData = [
     {
       '@context': 'https://schema.org',
@@ -88,7 +83,7 @@ export default async function RootLayout({
           defaultTheme="system"
           enableSystem
         >
-          <SiteShell isAdminHost={isAdminHost}>{children}</SiteShell>
+          <SiteShell>{children}</SiteShell>
         </ThemeProvider>
         <Analytics/>
       </body>

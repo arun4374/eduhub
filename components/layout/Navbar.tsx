@@ -37,7 +37,7 @@ export function Navbar() {
     setMounted(true)
   }, [])
 
-  // Fetch optional session status
+  // Fetch optional session status once on mount (avoids hitting MongoDB on every click)
   useEffect(() => {
     fetch("/api/auth/session", { cache: "no-store" })
       .then((res) => res.json())
@@ -49,7 +49,7 @@ export function Navbar() {
         }
       })
       .catch(() => {})
-  }, [pathname])
+  }, [])
 
   // Fetch subjects once for instant search
   useEffect(() => {
