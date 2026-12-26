@@ -137,15 +137,26 @@ export function AdminVideosPanel({
         })
         return
       }
-      if (data.title && !title.trim()) setTitle(data.title)
-      else if (data.title) setTitle(data.title)
+      if (data.title) setTitle(data.title)
       if (data.channelName) setChannelName(data.channelName)
-      onFeedback({
-        type: "success",
-        message: data.isPlaylist
-          ? "Playlist title and channel auto-filled."
-          : "Video title and channel auto-filled.",
-      })
+      if (data.duration) setDuration(data.duration)
+
+      if (data.embeddable === false) {
+        onFeedback({
+          type: "error",
+          message:
+            "Details auto-filled, but this video owner disabled embedding on other websites. Students can still open it via the YouTube button.",
+        })
+      } else {
+        onFeedback({
+          type: "success",
+          message: data.duration
+            ? "Title, channel name, and duration auto-filled."
+            : data.isPlaylist
+              ? "Playlist title and channel auto-filled."
+              : "Video title and channel auto-filled. (Add YOUTUBE_API_KEY for duration.)",
+        })
+      }
     } catch {
       onFeedback({
         type: "error",

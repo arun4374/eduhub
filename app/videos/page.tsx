@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Video as VideoIcon } from "lucide-react"
+import { Video as VideoIcon, Heart } from "lucide-react"
 import dbConnect from "@/lib/dbConnect"
 import Video from "@/models/Video"
 import { SITE_URL } from "@/config/site"
@@ -85,7 +85,20 @@ export default async function VideosPage() {
         </div>
       </section>
 
-      <div className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 sm:-mt-10 space-y-6">
+      <div className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 sm:-mt-10 space-y-5">
+        {/* Creator Credit Banner */}
+        <div className="p-4 sm:px-5 sm:py-3.5 rounded-2xl border border-indigo-200/80 dark:border-indigo-500/30 bg-white dark:bg-[#141417] shadow-sm flex items-start sm:items-center gap-3">
+          <span className="h-8 w-8 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+            <Heart className="h-4 w-4 fill-rose-500/20" />
+          </span>
+          <p className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+            Thanks for providing these wonderful videos for future engineers.{" "}
+            <span className="font-semibold text-gray-900 dark:text-white">
+              All credit goes to the respective video creators.
+            </span>
+          </p>
+        </div>
+
         <VideosClient videos={videos} />
       </div>
 
