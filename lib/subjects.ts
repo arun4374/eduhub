@@ -28,6 +28,10 @@ export interface Subject {
   updatedAt: string
 }
 
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
 // This function fetches data directly from the database.
 // It's cached to avoid hitting the DB on every request for the same department.
 const _getSubjectsByDepartment = async (department: string, regulation?: string): Promise<Subject[]> => {
@@ -35,7 +39,7 @@ const _getSubjectsByDepartment = async (department: string, regulation?: string)
 
   const filter: { department?: RegExp; regulation?: string } = {}
   if (department) {
-    filter.department = new RegExp(`^${department}$`, 'i')
+    filter.department = new RegExp(`^${escapeRegex(department.trim())}$`, 'i')
   }
   if (regulation) {
     filter.regulation = regulation
@@ -57,7 +61,7 @@ export const getSubjectsByDepartment = unstable_cache(
 const _getAvailableRegulations = async (department: string): Promise<string[]> => {
   await dbConnect();
   const regulations = await SubjectModel.distinct('regulation', {
-    department: new RegExp(`^${department}$`, 'i')
+    department: new RegExp(`^${escapeRegex(department.trim())}$`, 'i')
   });
 
   // Sort regulations numerically in descending order (e.g., 2021, 2017)
@@ -134,7 +138,7 @@ const _getDocumentsForSubject = async (subjectId: string): Promise<any[]> => {
 export const getDocumentsForSubject = unstable_cache(
   _getDocumentsForSubject,
   ["documents_for_subject"],
-  { revalidate: 300 } // Revalidate every 5 minutes — same cadence as getQuestionPapers
+  { revalidate: 300, tags: ["subjects", "documents"] } // Revalidate every 5 minutes — same cadence as getQuestionPapers
 )
 
 // Counts real subjects per department directly from MongoDB using a single
@@ -164,5 +168,5 @@ export const getSubjectCountsByDepartment: () => Promise<Record<string, number>>
   unstable_cache(
     _getSubjectCountsByDepartment,
     ["subject_counts_by_department"],
-    { revalidate: 3600 } // Revalidate every hour
+    { revalidate: 3600, tags: ["subjects"] } // Revalidate every hour
   )

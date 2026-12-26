@@ -12,8 +12,9 @@ export async function GET(request: NextRequest) {
 
     const filter: { department?: RegExp; regulation?: string } = {};
     if (department) {
-      // Use a case-insensitive regex for matching the department
-      filter.department = new RegExp(`^${department}$`, 'i');
+      // Escape regex metacharacters before case-insensitive matching
+      const escapedDept = department.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.department = new RegExp(`^${escapedDept}$`, 'i');
     }
 
     if (regulation) {

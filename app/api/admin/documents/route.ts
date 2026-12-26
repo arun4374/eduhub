@@ -5,6 +5,7 @@ import dbConnect from "@/lib/dbConnect"
 import DocumentModel from "@/models/document"
 import Subject from "@/models/subject"
 import { getAdminSession } from "@/lib/auth"
+import { clearDocumentSearchCache } from "@/lib/documents"
 
 const VALID_TYPES = ["question_paper", "notes", "syllabus", "reference"] as const
 type DocType = (typeof VALID_TYPES)[number]
@@ -129,6 +130,8 @@ export async function POST(req: NextRequest) {
     })
 
     revalidateTag("subjects", "max")
+    revalidateTag("documents", "max")
+    clearDocumentSearchCache()
     revalidatePath("/question-papers")
     revalidatePath(`/subject/${s.slug}`)
 
@@ -205,6 +208,13 @@ export async function PATCH(req: NextRequest) {
       updates.code = code
     }
 
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json(
+        { success: false, message: "No fields provided to update." },
+        { status: 400 }
+      )
+    }
+
     await dbConnect()
     const updated = await DocumentModel.findByIdAndUpdate(
       id,
@@ -220,6 +230,8 @@ export async function PATCH(req: NextRequest) {
     }
 
     revalidateTag("subjects", "max")
+    revalidateTag("documents", "max")
+    clearDocumentSearchCache()
     revalidatePath("/question-papers")
 
     return NextResponse.json({ success: true, document: updated })
@@ -257,6 +269,8 @@ export async function DELETE(req: NextRequest) {
     }
 
     revalidateTag("subjects", "max")
+    revalidateTag("documents", "max")
+    clearDocumentSearchCache()
     revalidatePath("/question-papers")
 
     return NextResponse.json({ success: true })

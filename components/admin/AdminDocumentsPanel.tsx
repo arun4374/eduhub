@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState } from "react"
+import React, { useEffect, useMemo, useState } from "react"
 import {
   FileText,
   Plus,
@@ -110,6 +110,15 @@ export function AdminDocumentsPanel({
       )
       .slice(0, 60)
   }, [subjects, subjectSearch])
+
+  useEffect(() => {
+    if (
+      matchingSubjects.length === 0 ||
+      !matchingSubjects.some((s) => s._id === selectedSubjectId)
+    ) {
+      setSelectedSubjectId(matchingSubjects[0]?._id || "")
+    }
+  }, [matchingSubjects, selectedSubjectId])
 
   const filteredDocs = useMemo(() => {
     const q = query.trim().toLowerCase()

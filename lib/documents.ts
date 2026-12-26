@@ -61,6 +61,7 @@ export const getQuestionPapers = unstable_cache(
   ["all_documents"], // A unique cache key for this data
   {
     revalidate: 300, // Revalidate every 5 minutes
+    tags: ["documents"],
   }
 )
 
@@ -86,7 +87,7 @@ const _findDocBySlug = async (slug: string): Promise<(Document & { code?: string
 export const findDocBySlug = unstable_cache(
   _findDocBySlug,
   ["document_by_slug"], // Cache key prefix
-  { revalidate: 300 } // Revalidate every 5 minutes
+  { revalidate: 300, tags: ["documents"] } // Revalidate every 5 minutes
 )
 
 const _getRelatedDocuments = async (
@@ -134,7 +135,7 @@ const _getRelatedDocuments = async (
 export const getRelatedDocuments = unstable_cache(
   _getRelatedDocuments,
   ["related_documents"],
-  { revalidate: 300 }
+  { revalidate: 300, tags: ["documents"] }
 )
 
 // ADD THIS to your existing lib/documents.ts, below getRelatedDocuments.
@@ -158,6 +159,10 @@ function escapeRegex(text: string): string {
 const searchCache = new Map<string, { value: SearchDocumentsResult; expiresAt: number }>()
 const SEARCH_CACHE_TTL_MS = 60_000
 const SEARCH_CACHE_MAX_ENTRIES = 200
+
+export function clearDocumentSearchCache(): void {
+  searchCache.clear()
+}
 
 const _searchQuestionPapers = async ({
   query,
@@ -310,7 +315,7 @@ export const getQuestionPaperCountsByDepartment: () => Promise<Record<string, nu
   unstable_cache(
     _getQuestionPaperCountsByDepartment,
     ["qp_counts_by_department"],
-    { revalidate: 300 }
+    { revalidate: 300, tags: ["documents"] }
   )
 
 // Fetches the newest unique-by-subject question papers from MongoDB for the homepage.
@@ -345,5 +350,5 @@ const _getRecentQuestionPapers = async (
 export const getRecentQuestionPapers = unstable_cache(
   _getRecentQuestionPapers,
   ["recent_question_papers"],
-  { revalidate: 300 }
+  { revalidate: 300, tags: ["documents"] }
 )

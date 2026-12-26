@@ -15,7 +15,9 @@ export async function GET(
       { slug },
       { $inc: { views: 1 } },
       { new: true }
-    ).lean()
+    )
+      .select("-authorEmail -replies.authorEmail")
+      .lean()
 
     if (!post) {
       return NextResponse.json(

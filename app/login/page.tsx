@@ -29,16 +29,17 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ error?: string; next?: string }>
 }) {
+  const params = await searchParams
+  const nextUrl = sanitizeNextPath(params?.next, "/profile")
+
   const session = await getSessionUser()
   if (session) {
-    redirect("/profile")
+    redirect(nextUrl)
   }
 
-  const params = await searchParams
   const errorMessage = params?.error
     ? ERROR_MESSAGES[params.error] || "Unable to sign in right now."
     : null
-  const nextUrl = sanitizeNextPath(params?.next, "/profile")
 
   return (
     <main className="relative min-h-[82vh] flex items-center justify-center bg-white dark:bg-[#0F0F0F] px-4 sm:px-6 pt-28 pb-16 sm:pt-32 sm:pb-20 overflow-hidden">

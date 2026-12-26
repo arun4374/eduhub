@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { email, username, profileimg, fcmToken, device } = body; // ← ADD fcmToken, device
 
-    if (!email) {
+    if (!email || typeof email !== "string") {
       return NextResponse.json(
         { success: false, error: "Email is required." },
         { status: 400 }
@@ -280,7 +280,7 @@ export async function PUT(req: NextRequest) {
     }
 
     // Update user fields
-    if (name !== undefined) user.name = name.trim();
+    if (typeof name === "string") user.name = name.trim();
     if (profileimg !== undefined) user.profilePicture = profileimg;
     await user.save();
 
@@ -289,9 +289,9 @@ export async function PUT(req: NextRequest) {
     // ──────────────────────────────────────────────────────────────────
 
     const profileUpdates: Record<string, any> = {};
-    if (department !== undefined) profileUpdates.department = department.trim();
+    if (typeof department === "string") profileUpdates.department = department.trim();
     if (semester !== undefined) profileUpdates.semester = semester;
-    if (institute !== undefined) profileUpdates.institute = institute.trim();
+    if (typeof institute === "string") profileUpdates.institute = institute.trim();
 
     const profile = await Profile.findOneAndUpdate(
       { userId: user._id },

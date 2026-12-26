@@ -360,6 +360,3 @@ export default function AttendancePage() {
     </main>
   )
 }
-
-
-export const dynamicParams = true

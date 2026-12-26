@@ -33,12 +33,14 @@ async function verifyRecaptcha(token) {
 
   if (!token) return false;
 
-  const verificationUrl = `https://www.google.com/recaptcha/api/siteverify?secret=${secretKey}&response=${token}`;
-
   try {
-    const response = await fetch(verificationUrl, { method: 'POST' });
+    const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ secret: secretKey, response: String(token) }),
+    });
     const data = await response.json();
-    return data.success && data.score > 0.5;
+    return Boolean(data.success && data.score > 0.5);
   } catch (error) {
     console.error('[contact] Error verifying reCAPTCHA:', error);
     return false;
@@ -86,14 +88,15 @@ async function verifyRequest(req, gRecaptchaToken) {
 // ─── Validation ───────────────────────────────────────────────────────────────
 function validate({ name, email, phone, position, message, honeypot }) {
   if (honeypot !== '')           return 'Bad request.';
-  if (!name?.trim())             return 'Name is required.';
-  if (!/^[\w-.]+@([\w-]+\.)+[\w-]{2,}$/.test(email?.trim()))
+  if (typeof name !== 'string' || !name.trim())
+                                 return 'Name is required.';
+  if (typeof email !== 'string' || !/^[\w-.]+@([\w-]+\.)+[\w-]{2,}$/.test(email.trim()))
                                  return 'A valid email is required.';
-  if (phone?.trim().replace(/\D/g, '').length < 10)
+  if (typeof phone !== 'string' || phone.trim().replace(/\D/g, '').length < 10)
                                  return 'A valid phone number is required.';
   if (!ALLOWED_POSITIONS.includes(position))
                                  return 'Invalid position value.';
-  if (message?.trim().length < 10)
+  if (typeof message !== 'string' || message.trim().length < 10)
                                  return 'Message must be at least 10 characters.';
   return null;
 }

@@ -69,17 +69,26 @@ export async function POST(req: NextRequest) {
             auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
         });
 
+        const escapeHtml = (value: string) =>
+            value
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+
+        const safePageUrl = escapeHtml(pageUrl);
         const subject = `[${ticketId}] New Issue Report: ${pageUrl.substring(0, 50)}`;
         const textContent = `A new issue has been reported on Arivon.\n\nTicket: ${ticketId}\nCategory: ${category}\nFrom: ${name} (${email})\nPage URL: ${pageUrl}\n\nDescription:\n${description}`;
         const htmlContent = `
             <div style="font-family: sans-serif; line-height: 1.6;">
                 <h2>New Issue Report on Arivon</h2>
-                <p><strong>Ticket:</strong> ${ticketId}</p>
-                <p><strong>Category:</strong> ${category}</p>
-                <p><strong>From:</strong> ${name} (${email})</p>
-                <p><strong>Page URL:</strong> <a href="${pageUrl}">${pageUrl}</a></p>
+                <p><strong>Ticket:</strong> ${escapeHtml(ticketId)}</p>
+                <p><strong>Category:</strong> ${escapeHtml(category)}</p>
+                <p><strong>From:</strong> ${escapeHtml(name)} (${escapeHtml(email)})</p>
+                <p><strong>Page URL:</strong> <a href="${safePageUrl}">${safePageUrl}</a></p>
                 <hr><h3>Description of Issue:</h3>
-                <div style="background-color: #f9f9f9; border: 1px solid #ddd; padding: 15px; border-radius: 5px; white-space: pre-wrap;">${description}</div>
+                <div style="background-color: #f9f9f9; border: 1px solid #ddd; padding: 15px; border-radius: 5px; white-space: pre-wrap;">${escapeHtml(description)}</div>
             </div>`;
 
         try {

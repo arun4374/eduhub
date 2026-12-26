@@ -229,8 +229,11 @@ export async function PATCH(req: NextRequest) {
       }
       updates.name = name
     }
-    if (body?.department !== undefined && VALID_DEPTS.includes(body.department)) {
-      updates.department = body.department
+    if (body?.department !== undefined) {
+      const normalizedDept = String(body.department).trim().toUpperCase()
+      if (VALID_DEPTS.includes(normalizedDept as any)) {
+        updates.department = normalizedDept
+      }
     }
     if (
       body?.semester !== undefined &&
@@ -261,6 +264,13 @@ export async function PATCH(req: NextRequest) {
       if (nameForTitle && codeForTitle) {
         updates.pageTitle = `${nameForTitle} (${codeForTitle}) — Syllabus, Notes & Question Papers`
       }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json(
+        { success: false, message: "No fields provided to update." },
+        { status: 400 }
+      )
     }
 
     await dbConnect()

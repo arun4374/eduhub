@@ -44,7 +44,12 @@ export default async function UpdatesPage() {
         link: doc.link || "",
         isImportant: Boolean(doc.isImportant),
         rawTimestamp: doc.rawTimestamp || "",
-        createdAt: doc.timestamp || doc.createdAt || new Date().toISOString(),
+        createdAt: (() => {
+          const rawDate = doc.timestamp || doc.createdAt
+          if (!rawDate) return new Date().toISOString()
+          const d = new Date(rawDate)
+          return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString()
+        })(),
       }))
       .sort(
         (a, b) =>

@@ -52,7 +52,7 @@ export function CommentSection({ pageType, pageId }: CommentSectionProps) {
       setIsLoading(true);
       setError(null);
       try {
-        const response = await fetch(`/api/comments?pageType=${pageType}&pageId=${pageId}`);
+        const response = await fetch(`/api/comments?pageType=${encodeURIComponent(pageType)}&pageId=${encodeURIComponent(pageId)}`);
         if (!response.ok) throw new Error('Failed to fetch comments.');
         
         const result = await response.json();

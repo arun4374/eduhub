@@ -15,7 +15,10 @@ export async function GET() {
     }
 
     await dbConnect()
-    const user = await User.findById(session.userId)
+    const user = await User.findOne({
+      _id: session.userId,
+      isDeleted: { $ne: true },
+    })
       .select("name email profilePicture")
       .lean()
 

@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
     await dbConnect();
 
     const body = await req.json();
-    const { featureId } = body;
+    const featureId = typeof body?.featureId === 'string' ? body.featureId.trim() : '';
 
     if (!featureId) {
       return NextResponse.json({ success: false, message: 'featureId is required' }, { status: 400 });

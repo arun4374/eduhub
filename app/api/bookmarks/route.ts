@@ -63,10 +63,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const rawTitle = typeof body?.title === "string" ? body.title.trim() : ""
+
     if (
       !rawHref ||
       (!isSafeRelative && !isSafeHttp) ||
-      !body?.title ||
+      !rawTitle ||
       (body.kind !== "subject" && body.kind !== "qp")
     ) {
       return NextResponse.json(
@@ -83,7 +85,7 @@ export async function POST(req: NextRequest) {
     )
 
     const existingIndex = (profile.bookmarks || []).findIndex(
-      (b: BookmarkItem) => b.href === body.href
+      (b: BookmarkItem) => b.href === rawHref
     )
 
     let saved = false
@@ -93,9 +95,9 @@ export async function POST(req: NextRequest) {
     } else {
       profile.bookmarks.unshift({
         kind: body.kind,
-        title: body.title.trim(),
-        code: body.code?.trim() || "",
-        href: body.href.trim(),
+        title: rawTitle,
+        code: typeof body.code === "string" ? body.code.trim() : "",
+        href: rawHref,
         savedAt: new Date(),
       })
       // Cap bookmarks at 50 per user
@@ -112,10 +114,10 @@ export async function POST(req: NextRequest) {
       email: session.email,
       action: saved ? "bookmark_add" : "bookmark_remove",
       title: saved
-        ? `Saved ${body.code ? `${body.code} · ` : ""}${body.title}`
-        : `Removed ${body.code ? `${body.code} · ` : ""}${body.title}`,
+        ? `Saved ${body.code ? `${body.code} · ` : ""}${rawTitle}`
+        : `Removed ${body.code ? `${body.code} · ` : ""}${rawTitle}`,
       detail: body.kind === "subject" ? "Subject bookmark" : "Question paper bookmark",
-      href: body.href,
+      href: rawHref,
     })
 
     return NextResponse.json({

@@ -316,6 +316,3 @@ export default function GPACalculatorPage() {
     </main>
   )
 }
-
-
-export const dynamicParams = true

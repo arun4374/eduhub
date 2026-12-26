@@ -89,8 +89,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: article.coverImage ? "summary_large_image" : "summary",
-      title: article.metaTitle,
-      description: article.metaDescription,
+      title,
+      description,
       images: article.coverImage ? [article.coverImage] : undefined,
     },
   }

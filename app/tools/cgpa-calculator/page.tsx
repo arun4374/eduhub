@@ -517,6 +517,3 @@ export default function CGPACalculatorPage() {
     </main>
   )
 }
-
-
-export const dynamicParams = true

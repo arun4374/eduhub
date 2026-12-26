@@ -45,6 +45,10 @@ export async function PATCH(req: NextRequest) {
     if (body?.isLocked !== undefined) updates.isLocked = Boolean(body.isLocked)
     if (body?.isSolved !== undefined) updates.isSolved = Boolean(body.isSolved)
 
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ success: false, message: "No fields provided to update" }, { status: 400 })
+    }
+
     await dbConnect()
     const updated = await ForumPost.findByIdAndUpdate(
       id,
