@@ -34,6 +34,7 @@ import {
   Check,
   MessageSquare,
   BookOpen,
+  Video,
 } from "lucide-react"
 import {
   AdminSubjectsPanel,
@@ -43,6 +44,10 @@ import {
   AdminForumPanel,
   type AdminForumItem,
 } from "@/components/admin/AdminForumPanel"
+import {
+  AdminVideosPanel,
+  type AdminVideoItem,
+} from "@/components/admin/AdminVideosPanel"
 import {
   AdminDocumentsPanel,
   type AdminDocumentItem,
@@ -104,7 +109,7 @@ export interface AdminUserItem {
   isAdmin: boolean
 }
 
-type AdminTab = "overview" | "subjects" | "documents" | "forum" | "contributions" | "reports" | "updates" | "users"
+type AdminTab = "overview" | "subjects" | "documents" | "videos" | "forum" | "contributions" | "reports" | "updates" | "users"
 
 interface AdminDashboardProps {
   adminEmail: string
@@ -119,6 +124,7 @@ interface AdminDashboardProps {
     syllabus_markdown?: string
   })[]
   initialForumPosts?: AdminForumItem[]
+  initialVideos?: AdminVideoItem[]
 }
 
 const STATUS_BADGE: Record<string, string> = {
@@ -148,6 +154,10 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
   documents: {
     title: "Question Papers & Notes",
     subtitle: "Add, edit, or delete PDF links for any Anna University subject.",
+  },
+  videos: {
+    title: "Study Videos",
+    subtitle: "Curate YouTube study videos with topics and creator attribution for /videos.",
   },
   forum: {
     title: "Student Forum",
@@ -181,6 +191,7 @@ export function AdminDashboard({
   initialDocuments = [],
   initialSubjects = [],
   initialForumPosts = [],
+  initialVideos = [],
 }: AdminDashboardProps) {
   const { resolvedTheme, setTheme } = useTheme()
 
@@ -193,6 +204,7 @@ export function AdminDashboard({
   const [documents, setDocuments] = useState(initialDocuments)
   const [subjects, setSubjects] = useState<AdminSubjectItem[]>(initialSubjects)
   const [forumPosts, setForumPosts] = useState(initialForumPosts)
+  const [videos, setVideos] = useState<AdminVideoItem[]>(initialVideos)
   const [statusFilter, setStatusFilter] = useState("all")
   const [query, setQuery] = useState("")
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -683,6 +695,14 @@ export function AdminDashboard({
         "bg-gray-100 text-gray-600 dark:bg-zinc-800 dark:text-gray-300",
     },
     {
+      id: "videos",
+      label: "Videos",
+      icon: Video,
+      badge: videos.length,
+      badgeTone:
+        "bg-red-50 text-red-700 dark:bg-red-500/20 dark:text-red-300",
+    },
+    {
       id: "forum",
       label: "Forum",
       icon: MessageSquare,
@@ -1114,6 +1134,16 @@ export function AdminDashboard({
               documents={documents}
               query={query}
               onDocumentsChange={setDocuments}
+              onFeedback={setFeedback}
+            />
+          )}
+
+          {/* VIDEOS */}
+          {tab === "videos" && (
+            <AdminVideosPanel
+              videos={videos}
+              query={query}
+              onVideosChange={setVideos}
               onFeedback={setFeedback}
             />
           )}

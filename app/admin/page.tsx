@@ -12,6 +12,7 @@ import Update from "@/models/updates"
 import DocumentModel from "@/models/document"
 import Subject from "@/models/subject"
 import ForumPost from "@/models/ForumPost"
+import Video from "@/models/Video"
 import { AdminDashboard } from "@/components/admin/AdminDashboard"
 
 export const dynamic = "force-dynamic"
@@ -66,7 +67,7 @@ export default async function AdminPage() {
 
   await dbConnect()
 
-  const [contributionsRaw, reportsRaw, totalUsers, updatesRaw, usersRaw, documentsRaw, subjectsRaw, forumRaw] = await Promise.all([
+  const [contributionsRaw, reportsRaw, totalUsers, updatesRaw, usersRaw, documentsRaw, subjectsRaw, forumRaw, videosRaw] = await Promise.all([
     Contribution.find({}).sort({ createdAt: -1 }).limit(100).lean(),
     Report.find({}).sort({ createdAt: -1 }).limit(100).lean(),
     User.countDocuments({ isDeleted: { $ne: true } }),
@@ -86,6 +87,9 @@ export default async function AdminPage() {
     ForumPost.find({})
       .sort({ isPinned: -1, createdAt: -1 })
       .limit(100)
+      .lean(),
+    Video.find({})
+      .sort({ createdAt: -1 })
       .lean(),
   ])
 
@@ -202,6 +206,21 @@ export default async function AdminPage() {
     createdAt: p.createdAt ? new Date(p.createdAt).toISOString() : "",
   }))
 
+  const initialVideos = (videosRaw as any[]).map((v) => ({
+    _id: String(v._id),
+    title: v.title,
+    topic: v.topic,
+    youtubeUrl: v.youtubeUrl,
+    videoId: v.videoId,
+    channelName: v.channelName || "YouTube",
+    department: v.department || "ALL",
+    semester: v.semester || "",
+    subjectCode: v.subjectCode || "",
+    unit: v.unit || "",
+    duration: v.duration || "",
+    createdAt: v.createdAt ? new Date(v.createdAt).toISOString() : "",
+  }))
+
   return (
     <AdminDashboard
       adminEmail={session.email}
@@ -213,6 +232,7 @@ export default async function AdminPage() {
       initialDocuments={initialDocuments}
       initialSubjects={initialSubjects}
       initialForumPosts={initialForumPosts}
+      initialVideos={initialVideos}
     />
   )
 }
