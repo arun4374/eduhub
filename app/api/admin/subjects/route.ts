@@ -96,8 +96,8 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const slug = slugify(String(body?.slug || `${name}-${code}`))
-    if (!slug) {
+    const baseSlug = slugify(String(body?.slug || `${name}-${code}`))
+    if (!baseSlug) {
       return NextResponse.json(
         { success: false, message: "Could not generate valid slug." },
         { status: 400 }
@@ -105,15 +105,33 @@ export async function POST(req: NextRequest) {
     }
 
     await dbConnect()
-    const existing = await Subject.findOne({ slug }).lean()
-    if (existing) {
+
+    // Prevent genuine duplicate (same code + regulation + department)
+    const exactDuplicate = await Subject.findOne({
+      code,
+      regulation,
+      department,
+    }).lean()
+    if (exactDuplicate) {
       return NextResponse.json(
         {
           success: false,
-          message: `A subject with slug "${slug}" already exists.`,
+          message: `${code} for ${department} (Regulation ${regulation}) already exists.`,
         },
         { status: 409 }
       )
+    }
+
+    // Keep clean slug when free; otherwise disambiguate with regulation (and department if needed)
+    let slug = baseSlug
+    if (await Subject.findOne({ slug }).lean()) {
+      slug = slugify(`${baseSlug}-r${regulation}`)
+    }
+    if (await Subject.findOne({ slug }).lean()) {
+      slug = slugify(`${baseSlug}-r${regulation}-${department}`)
+    }
+    if (await Subject.findOne({ slug }).lean()) {
+      slug = `${baseSlug}-r${regulation}-${Date.now().toString(36).slice(-4)}`
     }
 
     const generatedDescription = generateSubjectDescription({
