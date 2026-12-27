@@ -2,6 +2,11 @@ import "server-only"
 import crypto from "crypto"
 import { cookies } from "next/headers"
 import type { NextResponse } from "next/server"
+import {
+  ALL_ADMIN_PERMISSIONS,
+  sanitizeAdminPermissions,
+  type AdminPermission,
+} from "@/lib/adminPermissions"
 
 export const SESSION_COOKIE_NAME = "arivon_session"
 export const OAUTH_STATE_COOKIE_NAME = "arivon_oauth_state"
@@ -159,9 +164,68 @@ export function isAdminEmail(email?: string | null): boolean {
   return admins.includes(email.trim().toLowerCase())
 }
 
-export async function getAdminSession(): Promise<SessionPayload | null> {
+export interface AdminAccessInfo {
+  isSuperAdmin: boolean
+  isAdmin: boolean
+  permissions: AdminPermission[]
+}
+
+export async function getAdminAccess(
+  email?: string | null
+): Promise<AdminAccessInfo> {
+  if (!email) {
+    return { isSuperAdmin: false, isAdmin: false, permissions: [] }
+  }
+  const normalized = email.trim().toLowerCase()
+  if (isAdminEmail(normalized)) {
+    return {
+      isSuperAdmin: true,
+      isAdmin: true,
+      permissions: [...ALL_ADMIN_PERMISSIONS],
+    }
+  }
+  try {
+    const { default: dbConnect } = await import("@/lib/dbConnect")
+    const { default: User } = await import("@/models/user")
+    await dbConnect()
+    const doc = (await User.findOne({
+      email: normalized,
+      role: "admin",
+      isDeleted: { $ne: true },
+    })
+      .select("role adminPermissions")
+      .lean()) as { role?: string; adminPermissions?: string[] } | null
+    if (!doc) {
+      return { isSuperAdmin: false, isAdmin: false, permissions: [] }
+    }
+    const permissions = sanitizeAdminPermissions(doc.adminPermissions)
+    return {
+      isSuperAdmin: false,
+      isAdmin: true,
+      permissions,
+    }
+  } catch {
+    return { isSuperAdmin: false, isAdmin: false, permissions: [] }
+  }
+}
+
+export async function isUserAdmin(email?: string | null): Promise<boolean> {
+  const access = await getAdminAccess(email)
+  return access.isAdmin
+}
+
+export async function getAdminSession(
+  requiredPermission?: AdminPermission
+): Promise<SessionPayload | null> {
   const session = await getSessionUser()
-  if (!session || !isAdminEmail(session.email)) {
+  if (!session) return null
+  const access = await getAdminAccess(session.email)
+  if (!access.isAdmin) return null
+  if (
+    requiredPermission &&
+    !access.isSuperAdmin &&
+    !access.permissions.includes(requiredPermission)
+  ) {
     return null
   }
   return session

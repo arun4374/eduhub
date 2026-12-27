@@ -5,10 +5,11 @@ import Contribution, {
   type ContributionStatus,
 } from "@/models/Contribution"
 import { getAdminSession } from "@/lib/auth"
+import { logAdminAction } from "@/lib/adminAudit"
 
 export async function GET(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("contributions")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -37,7 +38,7 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("contributions")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -67,6 +68,12 @@ export async function PATCH(req: NextRequest) {
       )
     }
 
+    await logAdminAction(admin, {
+      action: "update_status",
+      section: "contributions",
+      target: String((updated as any).submissionId || ""),
+      details: `Status → ${(updated as any).status}`,
+    })
     return NextResponse.json({ success: true, contribution: updated })
   } catch (error) {
     console.error("PATCH /api/admin/contributions error:", error)

@@ -4,11 +4,12 @@ import { NextRequest, NextResponse } from "next/server"
 import dbConnect from "@/lib/dbConnect"
 import Video from "@/models/Video"
 import { getAdminSession } from "@/lib/auth"
+import { logAdminAction } from "@/lib/adminAudit"
 import { parseYouTubeResource } from "@/lib/youtube"
 
 export async function GET() {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("videos")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -27,7 +28,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("videos")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -68,6 +69,12 @@ export async function POST(req: NextRequest) {
     })
 
     revalidatePath("/videos")
+    await logAdminAction(admin, {
+      action: "create",
+      section: "videos",
+      target: created.title,
+      details: `${created.department}${created.subjectCode ? ` · ${created.subjectCode}` : ""}`,
+    })
     return NextResponse.json({ success: true, video: created }, { status: 201 })
   } catch (error) {
     console.error("POST /api/admin/videos error:", error)
@@ -80,7 +87,7 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("videos")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -130,6 +137,11 @@ export async function PATCH(req: NextRequest) {
     }
 
     revalidatePath("/videos")
+    await logAdminAction(admin, {
+      action: "update",
+      section: "videos",
+      target: String((updated as any).title || id),
+    })
     return NextResponse.json({ success: true, video: updated })
   } catch (error) {
     console.error("PATCH /api/admin/videos error:", error)
@@ -142,7 +154,7 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("videos")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -159,6 +171,11 @@ export async function DELETE(req: NextRequest) {
     }
 
     revalidatePath("/videos")
+    await logAdminAction(admin, {
+      action: "delete",
+      section: "videos",
+      target: String((deleted as any).title || id),
+    })
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error("DELETE /api/admin/videos error:", error)

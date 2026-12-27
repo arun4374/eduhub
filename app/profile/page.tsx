@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
-import { getSessionUser, isAdminEmail } from "@/lib/auth"
+import { getSessionUser, isUserAdmin } from "@/lib/auth"
 import dbConnect from "@/lib/dbConnect"
 import User from "@/models/user"
 import Profile from "@/models/profile"
@@ -181,7 +181,7 @@ export default async function ProfilePage() {
 
         <ProfileDashboard
           initialUser={initialUser}
-          isAdmin={isAdminEmail(session.email)}
+          isAdmin={await isUserAdmin(session.email)}
           bookmarks={bookmarks}
           reports={reports}
           contributions={contributions}

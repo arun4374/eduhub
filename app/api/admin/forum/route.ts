@@ -3,10 +3,11 @@ import { NextRequest, NextResponse } from "next/server"
 import dbConnect from "@/lib/dbConnect"
 import ForumPost from "@/models/ForumPost"
 import { getAdminSession } from "@/lib/auth"
+import { logAdminAction } from "@/lib/adminAudit"
 
 export async function GET() {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("forum")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -29,7 +30,7 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("forum")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -60,6 +61,11 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Post not found" }, { status: 404 })
     }
 
+    await logAdminAction(admin, {
+      action: "update",
+      section: "forum",
+      target: String((updated as any).title || id),
+    })
     return NextResponse.json({ success: true, post: updated })
   } catch (error) {
     console.error("PATCH /api/admin/forum error:", error)
@@ -72,7 +78,7 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("forum")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -88,6 +94,11 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Post not found" }, { status: 404 })
     }
 
+    await logAdminAction(admin, {
+      action: "delete",
+      section: "forum",
+      target: String((deleted as any).title || id),
+    })
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error("DELETE /api/admin/forum error:", error)

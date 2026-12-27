@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server"
 import dbConnect from "@/lib/dbConnect"
 import Update from "@/models/updates"
 import { getAdminSession } from "@/lib/auth"
+import { logAdminAction } from "@/lib/adminAudit"
 import { sendMobilePushNotification, type PushResult } from "@/lib/fcm"
 
 const VALID_TYPES = ["news", "results", "notes", "exams", "marks"] as const
@@ -19,7 +20,7 @@ function isValidHttpUrl(value: string): boolean {
 
 export async function GET() {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("updates")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -42,7 +43,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("updates")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -118,7 +119,7 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("updates")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -203,6 +204,11 @@ export async function PATCH(req: NextRequest) {
       )
     }
 
+    await logAdminAction(admin, {
+      action: "update",
+      section: "updates",
+      target: String((updated as any).title || id),
+    })
     return NextResponse.json({ success: true, update: updated })
   } catch (error) {
     console.error("PATCH /api/admin/updates error:", error)
@@ -215,7 +221,7 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("updates")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -237,6 +243,11 @@ export async function DELETE(req: NextRequest) {
       )
     }
 
+    await logAdminAction(admin, {
+      action: "delete",
+      section: "updates",
+      target: String((deleted as any).title || id),
+    })
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error("DELETE /api/admin/updates error:", error)

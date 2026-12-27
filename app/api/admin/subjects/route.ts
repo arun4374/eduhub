@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server"
 import dbConnect from "@/lib/dbConnect"
 import Subject from "@/models/subject"
 import { getAdminSession } from "@/lib/auth"
+import { logAdminAction } from "@/lib/adminAudit"
 import {
   generateRandomCounts,
   generateSubjectDescription,
@@ -40,7 +41,7 @@ function normalizeStringList(raw: unknown): string[] {
 
 export async function GET() {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("subjects")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -62,7 +63,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("subjects")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -212,7 +213,7 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("subjects")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -310,6 +311,12 @@ export async function PATCH(req: NextRequest) {
     revalidatePath(`/department/${String((updated as any).department || "").toLowerCase()}`)
     revalidatePath("/sitemap")
 
+    await logAdminAction(admin, {
+      action: "update",
+      section: "subjects",
+      target: String((updated as any).code || id),
+      details: String((updated as any).name || ""),
+    })
     return NextResponse.json({ success: true, subject: updated })
   } catch (error) {
     console.error("PATCH /api/admin/subjects error:", error)
@@ -322,7 +329,7 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("subjects")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -349,6 +356,12 @@ export async function DELETE(req: NextRequest) {
     revalidatePath(`/department/${String((deleted as any).department || "").toLowerCase()}`)
     revalidatePath("/sitemap")
 
+    await logAdminAction(admin, {
+      action: "delete",
+      section: "subjects",
+      target: String((deleted as any).code || id),
+      details: String((deleted as any).name || ""),
+    })
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error("DELETE /api/admin/subjects error:", error)

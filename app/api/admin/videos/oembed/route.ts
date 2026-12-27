@@ -17,7 +17,7 @@ function formatIsoDuration(iso: string): string {
 
 export async function GET(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("videos")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }

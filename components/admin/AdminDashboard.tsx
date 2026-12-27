@@ -35,6 +35,9 @@ import {
   MessageSquare,
   BookOpen,
   Video,
+  ShieldCheck,
+  ShieldOff,
+  History,
 } from "lucide-react"
 import {
   AdminSubjectsPanel,
@@ -48,6 +51,11 @@ import {
   AdminVideosPanel,
   type AdminVideoItem,
 } from "@/components/admin/AdminVideosPanel"
+import {
+  ADMIN_PERMISSION_LIST,
+  ALL_ADMIN_PERMISSIONS,
+  type AdminPermission,
+} from "@/lib/adminPermissions"
 import {
   AdminDocumentsPanel,
   type AdminDocumentItem,
@@ -106,13 +114,28 @@ export interface AdminUserItem {
   semester?: string
   institute?: string
   bookmarkCount: number
+  isSuperAdmin?: boolean
   isAdmin: boolean
+  adminPermissions?: AdminPermission[]
 }
 
-type AdminTab = "overview" | "subjects" | "documents" | "videos" | "forum" | "contributions" | "reports" | "updates" | "users"
+export interface AdminAuditLogItem {
+  _id: string
+  actorEmail: string
+  actorName?: string
+  action: string
+  section: string
+  target?: string
+  details?: string
+  createdAt: string
+}
+
+type AdminTab = "overview" | "subjects" | "documents" | "videos" | "forum" | "contributions" | "reports" | "updates" | "users" | "audit"
 
 interface AdminDashboardProps {
   adminEmail: string
+  isSuperAdmin?: boolean
+  adminPermissions?: AdminPermission[]
   totalUsers: number
   initialContributions: AdminContributionItem[]
   initialReports: AdminReportItem[]
@@ -125,6 +148,7 @@ interface AdminDashboardProps {
   })[]
   initialForumPosts?: AdminForumItem[]
   initialVideos?: AdminVideoItem[]
+  initialAuditLogs?: AdminAuditLogItem[]
 }
 
 const STATUS_BADGE: Record<string, string> = {
@@ -179,10 +203,16 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
     title: "User Management",
     subtitle: "Search accounts, manage status, and view 30-day deactivation timers.",
   },
+  audit: {
+    title: "Admin Audit Log",
+    subtitle: "Track admin changes across the platform (auto-clears after 90 days).",
+  },
 }
 
 export function AdminDashboard({
   adminEmail,
+  isSuperAdmin = false,
+  adminPermissions = [],
   totalUsers,
   initialContributions,
   initialReports,
@@ -192,6 +222,7 @@ export function AdminDashboard({
   initialSubjects = [],
   initialForumPosts = [],
   initialVideos = [],
+  initialAuditLogs = [],
 }: AdminDashboardProps) {
   const { resolvedTheme, setTheme } = useTheme()
 
@@ -205,6 +236,7 @@ export function AdminDashboard({
   const [subjects, setSubjects] = useState<AdminSubjectItem[]>(initialSubjects)
   const [forumPosts, setForumPosts] = useState(initialForumPosts)
   const [videos, setVideos] = useState<AdminVideoItem[]>(initialVideos)
+  const [auditLogs] = useState<AdminAuditLogItem[]>(initialAuditLogs)
   const [statusFilter, setStatusFilter] = useState("all")
   const [query, setQuery] = useState("")
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -241,6 +273,16 @@ export function AdminDashboard({
   const [confirmDeactivateUserId, setConfirmDeactivateUserId] = useState<
     string | null
   >(null)
+  const [confirmRoleUserId, setConfirmRoleUserId] = useState<string | null>(
+    null
+  )
+  const [editingPermUserId, setEditingPermUserId] = useState<string | null>(
+    null
+  )
+  const [permDraft, setPermDraft] = useState<AdminPermission[]>([])
+
+  const can = (perm: AdminPermission) =>
+    isSuperAdmin || adminPermissions.includes(perm)
 
   const pendingContributions = useMemo(
     () => contributions.filter((c) => c.status === "pending").length,
@@ -664,13 +706,128 @@ export function AdminDashboard({
     }
   }
 
+  const handleUserRoleChange = async (
+    userId: string,
+    action: "make_admin" | "revoke_admin"
+  ) => {
+    setBusyId(userId)
+    setFeedback(null)
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, action }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        setFeedback({
+          type: "error",
+          message: data?.message || "Failed to update admin permission.",
+        })
+        return
+      }
+      setUsers((prev) =>
+        prev.map((u) =>
+          u._id === userId
+            ? {
+                ...u,
+                isAdmin: Boolean(data.user.isAdmin),
+                isSuperAdmin: Boolean(data.user.isSuperAdmin),
+              }
+            : u
+        )
+      )
+      setConfirmRoleUserId(null)
+      setFeedback({
+        type: "success",
+        message:
+          action === "make_admin"
+            ? "User granted Admin access."
+            : "Admin access revoked.",
+      })
+    } catch {
+      setFeedback({
+        type: "error",
+        message: "Network error while updating admin permission.",
+      })
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const openPermEditor = (u: AdminUserItem) => {
+    setEditingPermUserId(u._id)
+    setConfirmRoleUserId(null)
+    setConfirmDeactivateUserId(null)
+    setPermDraft(Array.isArray(u.adminPermissions) ? [...u.adminPermissions] : [])
+  }
+
+  const togglePermDraft = (perm: AdminPermission) => {
+    setPermDraft((prev) =>
+      prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm]
+    )
+  }
+
+  const handleSavePermissions = async (userId: string) => {
+    setBusyId(userId)
+    setFeedback(null)
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId,
+          action: "set_permissions",
+          permissions: permDraft,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        setFeedback({
+          type: "error",
+          message: data?.message || "Failed to save permissions.",
+        })
+        return
+      }
+      setUsers((prev) =>
+        prev.map((u) =>
+          u._id === userId
+            ? {
+                ...u,
+                isAdmin: Boolean(data.user.isAdmin),
+                isSuperAdmin: Boolean(data.user.isSuperAdmin),
+                adminPermissions: Array.isArray(data.user.adminPermissions)
+                  ? data.user.adminPermissions
+                  : [],
+              }
+            : u
+        )
+      )
+      setEditingPermUserId(null)
+      setFeedback({
+        type: "success",
+        message:
+          permDraft.length > 0
+            ? `Saved ${permDraft.length} admin permission${permDraft.length === 1 ? "" : "s"}.`
+            : "All admin permissions removed (reverted to regular user).",
+      })
+    } catch {
+      setFeedback({
+        type: "error",
+        message: "Network error while saving permissions.",
+      })
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   const getDaysRemaining = (deletedAt: string | null) => {
     if (!deletedAt) return 30
     const elapsedMs = Date.now() - new Date(deletedAt).getTime()
     return Math.max(0, Math.ceil(30 - elapsedMs / (1000 * 60 * 60 * 24)))
   }
 
-  const navItems: {
+  const allNavItems: {
     id: AdminTab
     label: string
     icon: React.ComponentType<{ className?: string }>
@@ -742,7 +899,21 @@ export function AdminDashboard({
       badgeTone:
         "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300",
     },
+    {
+      id: "audit",
+      label: "Audit Log",
+      icon: History,
+      badge: auditLogs.length,
+      badgeTone:
+        "bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-slate-300",
+    },
   ]
+
+  const navItems = allNavItems.filter((item) => {
+    if (item.id === "overview") return true
+    if (item.id === "audit") return isSuperAdmin
+    return can(item.id as AdminPermission)
+  })
 
   return (
     <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0B0B0D] text-gray-900 dark:text-gray-100 flex">
@@ -862,7 +1033,9 @@ export function AdminDashboard({
               <p className="text-[11px] font-semibold text-gray-900 dark:text-gray-100 truncate">
                 {adminEmail}
               </p>
-              <p className="text-[10px] text-gray-400">Administrator</p>
+              <p className="text-[10px] text-gray-400">
+                {isSuperAdmin ? "Super Admin" : "Administrator"}
+              </p>
             </div>
             <button
               type="button"
@@ -941,6 +1114,31 @@ export function AdminDashboard({
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                   {
+                    perm: "subjects" as AdminPermission,
+                    label: "Subjects",
+                    value: subjects.length,
+                    icon: BookOpen,
+                    color: "text-emerald-500 bg-emerald-50 dark:bg-emerald-500/15",
+                    target: "subjects" as AdminTab,
+                  },
+                  {
+                    perm: "documents" as AdminPermission,
+                    label: "QPs & Notes",
+                    value: documents.length,
+                    icon: FileText,
+                    color: "text-sky-500 bg-sky-50 dark:bg-sky-500/15",
+                    target: "documents" as AdminTab,
+                  },
+                  {
+                    perm: "videos" as AdminPermission,
+                    label: "Study Videos",
+                    value: videos.length,
+                    icon: Video,
+                    color: "text-red-500 bg-red-50 dark:bg-red-500/15",
+                    target: "videos" as AdminTab,
+                  },
+                  {
+                    perm: "contributions" as AdminPermission,
                     label: "Pending Materials",
                     value: pendingContributions,
                     icon: UploadCloud,
@@ -948,6 +1146,7 @@ export function AdminDashboard({
                     target: "contributions" as AdminTab,
                   },
                   {
+                    perm: "reports" as AdminPermission,
                     label: "Open Reports",
                     value: pendingReports,
                     icon: Bug,
@@ -955,6 +1154,7 @@ export function AdminDashboard({
                     target: "reports" as AdminTab,
                   },
                   {
+                    perm: "updates" as AdminPermission,
                     label: "Live Updates",
                     value: updates.length,
                     icon: Megaphone,
@@ -962,13 +1162,17 @@ export function AdminDashboard({
                     target: "updates" as AdminTab,
                   },
                   {
+                    perm: "users" as AdminPermission,
                     label: "Active Accounts",
                     value: activeUsersCount,
                     icon: Users,
                     color: "text-emerald-500 bg-emerald-50 dark:bg-emerald-500/15",
                     target: "users" as AdminTab,
                   },
-                ].map((stat) => {
+                ]
+                  .filter((s) => can(s.perm))
+                  .slice(0, isSuperAdmin ? 4 : 8)
+                  .map((stat) => {
                   const Icon = stat.icon
                   return (
                     <button
@@ -994,8 +1198,10 @@ export function AdminDashboard({
                 })}
               </div>
 
+              {(can("contributions") || can("reports")) && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Recent Pending Contributions */}
+                {can("contributions") && (
                 <section className="rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-white dark:bg-[#141417] overflow-hidden shadow-xs">
                   <div className="px-5 py-4 border-b border-gray-100 dark:border-zinc-800/80 flex items-center justify-between">
                     <h2 className="text-sm font-bold">Recent Contributions</h2>
@@ -1041,8 +1247,10 @@ export function AdminDashboard({
                     )}
                   </div>
                 </section>
+                )}
 
                 {/* Recent Open Reports */}
+                {can("reports") && (
                 <section className="rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-white dark:bg-[#141417] overflow-hidden shadow-xs">
                   <div className="px-5 py-4 border-b border-gray-100 dark:border-zinc-800/80 flex items-center justify-between">
                     <h2 className="text-sm font-bold">Recent Issue Reports</h2>
@@ -1088,9 +1296,12 @@ export function AdminDashboard({
                     )}
                   </div>
                 </section>
+                )}
               </div>
+              )}
 
               {/* Quick Live Update Callout */}
+              {can("updates") && (
               <div className="p-5 rounded-2xl border border-indigo-200/70 dark:border-indigo-500/25 bg-indigo-50/50 dark:bg-indigo-500/10 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
@@ -1114,6 +1325,7 @@ export function AdminDashboard({
                   New Live Update
                 </button>
               </div>
+              )}
             </div>
           )}
 
@@ -1759,8 +1971,9 @@ export function AdminDashboard({
                     return (
                       <div
                         key={u._id}
-                        className="p-4 sm:p-5 rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-white dark:bg-[#141417] flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs"
+                        className="p-4 sm:p-5 rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-white dark:bg-[#141417] space-y-4 shadow-xs"
                       >
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div className="flex items-start gap-3 min-w-0">
                           {u.profilePicture ? (
                             <img
@@ -1778,11 +1991,15 @@ export function AdminDashboard({
                               <p className="text-sm font-bold text-gray-900 dark:text-gray-100 truncate">
                                 {u.name}
                               </p>
-                              {u.isAdmin && (
+                              {u.isSuperAdmin ? (
+                                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/30">
+                                  Super Admin
+                                </span>
+                              ) : u.isAdmin ? (
                                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30">
                                   Admin
                                 </span>
-                              )}
+                              ) : null}
                               {u.isDeleted ? (
                                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border border-red-200/70 dark:border-red-500/30">
                                   Deactivated · {daysLeft}d left
@@ -1817,10 +2034,54 @@ export function AdminDashboard({
                                   : "—"}
                               </span>
                             </div>
+                            {!u.isSuperAdmin && u.isAdmin && (
+                              <div className="flex flex-wrap items-center gap-1 pt-1">
+                                {(u.adminPermissions?.length || 0) === 0 ? (
+                                  <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300">
+                                    No permissions selected yet
+                                  </span>
+                                ) : u.adminPermissions?.length === ALL_ADMIN_PERMISSIONS.length ? (
+                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                                    All Admin Permissions
+                                  </span>
+                                ) : (
+                                  ADMIN_PERMISSION_LIST.filter((p) =>
+                                    u.adminPermissions?.includes(p.id)
+                                  ).map((p) => (
+                                    <span
+                                      key={p.id}
+                                      className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50/80 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-500/25"
+                                    >
+                                      {p.label}
+                                    </span>
+                                  ))
+                                )}
+                              </div>
+                            )}
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          {isSuperAdmin && !u.isSuperAdmin && !u.isDeleted && (
+                            <button
+                              type="button"
+                              disabled={busyId === u._id}
+                              onClick={() =>
+                                editingPermUserId === u._id
+                                  ? setEditingPermUserId(null)
+                                  : openPermEditor(u)
+                              }
+                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-40 ${
+                                editingPermUserId === u._id
+                                  ? "bg-indigo-600 text-white border-indigo-600"
+                                  : "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-500/30 hover:bg-indigo-600 hover:text-white"
+                              }`}
+                            >
+                              <ShieldCheck className="h-3.5 w-3.5" />
+                              Permissions
+                            </button>
+                          )}
+
                           {u.isDeleted ? (
                             <button
                               type="button"
@@ -1852,7 +2113,12 @@ export function AdminDashboard({
                           ) : (
                             <button
                               type="button"
-                              disabled={isSelf || busyId === u._id}
+                              disabled={
+                                isSelf ||
+                                u.isSuperAdmin ||
+                                (!isSuperAdmin && u.isAdmin) ||
+                                busyId === u._id
+                              }
                               onClick={() => setConfirmDeactivateUserId(u._id)}
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400 border border-red-200/70 dark:border-red-500/30 hover:bg-red-600 hover:text-white transition-colors disabled:opacity-40 cursor-pointer"
                             >
@@ -1861,11 +2127,164 @@ export function AdminDashboard({
                             </button>
                           )}
                         </div>
+                        </div>
+
+                        {/* Granular Permission Editor (Super Admin only) */}
+                        {isSuperAdmin && editingPermUserId === u._id && (
+                          <div className="pt-4 border-t border-gray-100 dark:border-zinc-800 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div>
+                                <p className="text-xs font-bold text-gray-900 dark:text-white">
+                                  Choose Admin Permissions for {u.name}
+                                </p>
+                                <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                                  Unchecking all boxes revokes admin access and reverts this account to a regular student.
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setPermDraft([...ALL_ADMIN_PERMISSIONS])}
+                                  className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                                >
+                                  Select All
+                                </button>
+                                <span className="text-gray-300 dark:text-zinc-700">|</span>
+                                <button
+                                  type="button"
+                                  onClick={() => setPermDraft([])}
+                                  className="text-[11px] font-semibold text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:underline cursor-pointer"
+                                >
+                                  Clear All
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                              {ADMIN_PERMISSION_LIST.map((perm) => {
+                                const checked = permDraft.includes(perm.id)
+                                return (
+                                  <label
+                                    key={perm.id}
+                                    className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-colors ${
+                                      checked
+                                        ? "bg-indigo-50/70 dark:bg-indigo-500/15 border-indigo-300 dark:border-indigo-500/40"
+                                        : "bg-gray-50/60 dark:bg-zinc-900/60 border-gray-200/80 dark:border-zinc-800 hover:border-indigo-300"
+                                    }`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      onChange={() => togglePermDraft(perm.id)}
+                                      className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                    />
+                                    <div className="min-w-0">
+                                      <p className="text-xs font-bold text-gray-900 dark:text-gray-100">
+                                        {perm.label}
+                                      </p>
+                                      <p className="text-[10px] text-gray-500 dark:text-gray-400 leading-snug">
+                                        {perm.description}
+                                      </p>
+                                    </div>
+                                  </label>
+                                )
+                              })}
+                            </div>
+
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                disabled={busyId === u._id}
+                                onClick={() => setEditingPermUserId(null)}
+                                className="h-8 px-3 rounded-xl border border-gray-200 dark:border-zinc-700 text-xs font-semibold text-gray-600 dark:text-gray-300 cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busyId === u._id}
+                                onClick={() => handleSavePermissions(u._id)}
+                                className="inline-flex items-center gap-1.5 h-8 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                              >
+                                <Check className="h-3.5 w-3.5" />
+                                {busyId === u._id ? "Saving..." : "Save Permissions"}
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )
                   })
                 )}
               </div>
+            </div>
+          )}
+
+          {/* AUDIT LOG (Super Admin only) */}
+          {tab === "audit" && isSuperAdmin && (
+            <div className="space-y-3">
+              {auditLogs.filter((l) => {
+                const q = query.trim().toLowerCase()
+                if (!q) return true
+                return (
+                  l.actorEmail.toLowerCase().includes(q) ||
+                  l.action.toLowerCase().includes(q) ||
+                  l.section.toLowerCase().includes(q) ||
+                  (l.target || "").toLowerCase().includes(q) ||
+                  (l.details || "").toLowerCase().includes(q)
+                )
+              }).length === 0 ? (
+                <div className="py-12 text-center rounded-2xl border border-dashed border-gray-200 dark:border-zinc-800 text-sm text-gray-500">
+                  No admin audit logs recorded yet.
+                </div>
+              ) : (
+                auditLogs
+                  .filter((l) => {
+                    const q = query.trim().toLowerCase()
+                    if (!q) return true
+                    return (
+                      l.actorEmail.toLowerCase().includes(q) ||
+                      l.action.toLowerCase().includes(q) ||
+                      l.section.toLowerCase().includes(q) ||
+                      (l.target || "").toLowerCase().includes(q) ||
+                      (l.details || "").toLowerCase().includes(q)
+                    )
+                  })
+                  .map((log) => (
+                    <div
+                      key={log._id}
+                      className="p-4 rounded-2xl border border-gray-200/80 dark:border-zinc-800 bg-white dark:bg-[#141417] flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-500/25">
+                            {log.section}
+                          </span>
+                          <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-gray-300">
+                            {log.action}
+                          </span>
+                          {log.target && (
+                            <span className="text-xs font-semibold text-gray-900 dark:text-gray-100 truncate">
+                              {log.target}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                          by <span className="font-mono text-gray-700 dark:text-gray-300">{log.actorEmail}</span>
+                          {log.details ? ` · ${log.details}` : ""}
+                        </p>
+                      </div>
+                      <span className="text-[11px] font-mono text-gray-400 shrink-0">
+                        {log.createdAt
+                          ? new Date(log.createdAt).toLocaleString("en-IN", {
+                              dateStyle: "medium",
+                              timeStyle: "short",
+                            })
+                          : ""}
+                      </span>
+                    </div>
+                  ))
+              )}
             </div>
           )}
         </main>

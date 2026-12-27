@@ -34,6 +34,10 @@ const userSchema = new mongoose.Schema({
     enum: ['user', 'admin'],
     default: 'user'
   },
+  adminPermissions: {
+    type: [String],
+    default: []
+  },
   // Subscription details
   subscription: {
     plan: {

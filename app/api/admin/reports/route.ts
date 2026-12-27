@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from "next/server"
 import dbConnect from "@/lib/dbConnect"
 import Report, { REPORT_STATUSES, type ReportStatus } from "@/models/Report"
 import { getAdminSession } from "@/lib/auth"
+import { logAdminAction } from "@/lib/adminAudit"
 
 export async function GET(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("reports")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -34,7 +35,7 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const admin = await getAdminSession()
+    const admin = await getAdminSession("reports")
     if (!admin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 })
     }
@@ -74,6 +75,12 @@ export async function PATCH(req: NextRequest) {
       )
     }
 
+    await logAdminAction(admin, {
+      action: "update_status",
+      section: "reports",
+      target: String((updated as any).ticketId || ""),
+      details: `Status → ${(updated as any).status}`,
+    })
     return NextResponse.json({ success: true, report: updated })
   } catch (error) {
     console.error("PATCH /api/admin/reports error:", error)

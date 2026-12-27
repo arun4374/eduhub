@@ -2,7 +2,11 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { ShieldAlert, ArrowLeft } from "lucide-react"
-import { getSessionUser, isAdminEmail } from "@/lib/auth"
+import { getSessionUser, getAdminAccess, isAdminEmail } from "@/lib/auth"
+import {
+  ALL_ADMIN_PERMISSIONS,
+  sanitizeAdminPermissions,
+} from "@/lib/adminPermissions"
 import dbConnect from "@/lib/dbConnect"
 import Contribution from "@/models/Contribution"
 import Report from "@/models/Report"
@@ -13,6 +17,7 @@ import DocumentModel from "@/models/document"
 import Subject from "@/models/subject"
 import ForumPost from "@/models/ForumPost"
 import Video from "@/models/Video"
+import AdminAuditLog from "@/models/AdminAuditLog"
 import { AdminDashboard } from "@/components/admin/AdminDashboard"
 
 export const dynamic = "force-dynamic"
@@ -29,7 +34,8 @@ export default async function AdminPage() {
     redirect("/login?next=/admin")
   }
 
-  if (!isAdminEmail(session.email)) {
+  const access = await getAdminAccess(session.email)
+  if (!access.isAdmin) {
     return (
       <main className="min-h-screen bg-slate-50 dark:bg-[#0B0B0D] px-4 sm:px-6 flex items-center justify-center">
         <div className="max-w-md w-full p-8 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#141417] text-center space-y-5 shadow-xl shadow-gray-900/5 dark:shadow-black/40">
@@ -41,8 +47,7 @@ export default async function AdminPage() {
               Admin Access Required
             </h1>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-              Your signed-in account (<span className="font-mono">{session.email}</span>) is not listed in{" "}
-              <code className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-zinc-800">ADMIN_EMAILS</code>.
+              Your signed-in account (<span className="font-mono">{session.email}</span>) does not have admin permissions.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -65,38 +70,71 @@ export default async function AdminPage() {
     )
   }
 
+  const can = (perm: (typeof ALL_ADMIN_PERMISSIONS)[number]) =>
+    access.isSuperAdmin || access.permissions.includes(perm)
+
   await dbConnect()
 
-  const [contributionsRaw, reportsRaw, totalUsers, updatesRaw, usersRaw, documentsRaw, subjectsRaw, forumRaw, videosRaw] = await Promise.all([
-    Contribution.find({}).sort({ createdAt: -1 }).limit(100).lean(),
-    Report.find({}).sort({ createdAt: -1 }).limit(100).lean(),
-    User.countDocuments({ isDeleted: { $ne: true } }),
-    Update.find({}).sort({ createdAt: -1 }).limit(50).lean(),
-    User.find({})
-      .select("name email profilePicture lastLogin createdAt isDeleted deletedAt")
-      .sort({ lastLogin: -1, createdAt: -1 })
-      .limit(200)
-      .lean(),
-    DocumentModel.find({})
-      .sort({ createdAt: -1 })
-      .lean(),
-    Subject.find({})
-      .select("code name department semester regulation slug description syllabus_markdown")
-      .sort({ department: 1, semester: 1, code: 1 })
-      .lean(),
-    ForumPost.find({})
-      .sort({ isPinned: -1, createdAt: -1 })
-      .limit(100)
-      .lean(),
-    Video.find({})
-      .sort({ createdAt: -1 })
-      .lean(),
+  const [
+    contributionsRaw,
+    reportsRaw,
+    totalUsers,
+    updatesRaw,
+    usersRaw,
+    documentsRaw,
+    subjectsRaw,
+    forumRaw,
+    videosRaw,
+    auditLogsRaw,
+  ] = await Promise.all([
+    can("contributions")
+      ? Contribution.find({}).sort({ createdAt: -1 }).limit(100).lean()
+      : Promise.resolve([]),
+    can("reports")
+      ? Report.find({}).sort({ createdAt: -1 }).limit(100).lean()
+      : Promise.resolve([]),
+    can("users")
+      ? User.countDocuments({ isDeleted: { $ne: true } })
+      : Promise.resolve(0),
+    can("updates")
+      ? Update.find({}).sort({ createdAt: -1 }).limit(50).lean()
+      : Promise.resolve([]),
+    can("users")
+      ? User.find({})
+          .select(
+            "name email profilePicture lastLogin createdAt isDeleted deletedAt role adminPermissions"
+          )
+          .sort({ lastLogin: -1, createdAt: -1 })
+          .limit(200)
+          .lean()
+      : Promise.resolve([]),
+    can("documents")
+      ? DocumentModel.find({}).sort({ createdAt: -1 }).lean()
+      : Promise.resolve([]),
+    can("subjects") || can("documents")
+      ? Subject.find({})
+          .select("code name department semester regulation slug description syllabus_markdown")
+          .sort({ department: 1, semester: 1, code: 1 })
+          .lean()
+      : Promise.resolve([]),
+    can("forum")
+      ? ForumPost.find({}).sort({ isPinned: -1, createdAt: -1 }).limit(100).lean()
+      : Promise.resolve([]),
+    can("videos")
+      ? Video.find({}).sort({ createdAt: -1 }).lean()
+      : Promise.resolve([]),
+    access.isSuperAdmin
+      ? AdminAuditLog.find({}).sort({ createdAt: -1 }).limit(100).lean()
+      : Promise.resolve([]),
   ])
 
   const userIds = (usersRaw as any[]).map((u) => u._id)
-  const profilesRaw = await Profile.find({ userId: { $in: userIds } })
-    .select("userId department semester institute bookmarks")
-    .lean()
+  const profilesRaw =
+    can("users") && userIds.length > 0
+      ? await Profile.find({ userId: { $in: userIds } })
+          .select("userId department semester institute bookmarks")
+          .lean()
+      : []
   const profileMap = new Map<string, any>()
   for (const p of profilesRaw as any[]) {
     profileMap.set(String(p.userId), p)
@@ -143,6 +181,7 @@ export default async function AdminPage() {
 
   const initialUsers = (usersRaw as any[]).map((u) => {
     const p = profileMap.get(String(u._id))
+    const isSuper = isAdminEmail(u.email)
     return {
       _id: String(u._id),
       name: u.name || "Student",
@@ -156,7 +195,11 @@ export default async function AdminPage() {
       semester: p?.semester || "",
       institute: p?.institute || "",
       bookmarkCount: Array.isArray(p?.bookmarks) ? p.bookmarks.length : 0,
-      isAdmin: isAdminEmail(u.email),
+      isSuperAdmin: isSuper,
+      isAdmin: isSuper || u.role === "admin",
+      adminPermissions: isSuper
+        ? [...ALL_ADMIN_PERMISSIONS]
+        : sanitizeAdminPermissions(u.adminPermissions),
     }
   })
 
@@ -223,9 +266,22 @@ export default async function AdminPage() {
     createdAt: v.createdAt ? new Date(v.createdAt).toISOString() : "",
   }))
 
+  const initialAuditLogs = (auditLogsRaw as any[]).map((l) => ({
+    _id: String(l._id),
+    actorEmail: l.actorEmail,
+    actorName: l.actorName || "",
+    action: l.action,
+    section: l.section,
+    target: l.target || "",
+    details: l.details || "",
+    createdAt: l.createdAt ? new Date(l.createdAt).toISOString() : "",
+  }))
+
   return (
     <AdminDashboard
       adminEmail={session.email}
+      isSuperAdmin={access.isSuperAdmin}
+      adminPermissions={access.permissions}
       totalUsers={totalUsers}
       initialContributions={initialContributions}
       initialReports={initialReports}
@@ -235,6 +291,7 @@ export default async function AdminPage() {
       initialSubjects={initialSubjects}
       initialForumPosts={initialForumPosts}
       initialVideos={initialVideos}
+      initialAuditLogs={initialAuditLogs}
     />
   )
 }
