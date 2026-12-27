@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import {
   ExternalLink,
@@ -11,6 +12,10 @@ import {
   Server,
   Info,
   ArrowUpRight,
+  Smartphone,
+  Sparkles,
+  FileText,
+  Video,
 } from "lucide-react"
 import dbConnect from "@/lib/dbConnect"
 import Update from "@/models/updates"
@@ -58,18 +63,18 @@ export const metadata: Metadata = {
 
 const OFFICIAL_SERVERS = [
   {
-    name: "Server 1 — COE1",
-    url: "https://coe1.annauniv.edu/home/",
+    name: "Server 1 — Primary (COE)",
+    url: "https://coe.annauniv.edu",
     note: "Primary official Anna University result portal",
   },
   {
-    name: "Server 2 — COE2",
-    url: "https://coe2.annauniv.edu/home/",
+    name: "Server 2 — Secondary (COE1)",
+    url: "https://coe1.annauniv.edu",
     note: "Alternate official portal (use if Server 1 is slow)",
   },
   {
     name: "Server 3 — AUCOE",
-    url: "https://aucoe.annauniv.edu/",
+    url: "https://aucoe.annauniv.edu",
     note: "Office of the Controller of Examinations portal",
   },
 ]
@@ -205,25 +210,81 @@ export default async function ResultsPage() {
 
   return (
     <main className="min-h-screen bg-[#F5F6FA] dark:bg-[#0B0B0D] pb-16 transition-colors duration-200">
-      {/* Clean Header */}
-      <section className="relative bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white pt-28 pb-16 sm:pt-32 sm:pb-20 px-4 sm:px-6 overflow-hidden">
-        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-64 w-[44rem] rounded-full bg-indigo-500/20 blur-3xl" />
-        <div className="relative z-10 max-w-3xl mx-auto text-center space-y-2.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+      {/* Clean Compact Header */}
+      <section className="relative bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white pt-20 pb-8 sm:pt-24 sm:pb-10 px-4 sm:px-6 overflow-hidden">
+        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-48 w-[36rem] rounded-full bg-indigo-500/20 blur-3xl" />
+        <div className="relative z-10 max-w-3xl mx-auto text-center space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
             <span>Official Result Links</span>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+          <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight">
             Anna University Results
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
-            Fast, direct access to official COE1, COE2, and AUCOE result servers
-            for UG &amp; PG affiliated engineering colleges.
+          <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-snug">
+            Fast, direct access to official COE &amp; COE1 result portals.
           </p>
         </div>
       </section>
 
-      <div className="relative z-20 max-w-4xl mx-auto px-4 sm:px-6 -mt-8 sm:-mt-10 space-y-6">
+      <div className="relative z-20 max-w-[1380px] mx-auto px-4 sm:px-6 mt-5 grid grid-cols-1 lg:grid-cols-[210px_minmax(0,1fr)_210px] xl:grid-cols-[230px_minmax(0,1fr)_230px] gap-6 items-start">
+        {/* LEFT ASIDE — Desktop Only: Arivon Google Play App Promo */}
+        <aside
+          aria-label="Arivon App Promotion"
+          className="hidden lg:block sticky top-24 space-y-4"
+        >
+          <div className="rounded-2xl border border-indigo-200/80 dark:border-indigo-500/30 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 text-white p-4 text-center space-y-3 shadow-sm">
+            <div className="mx-auto h-12 w-12 rounded-2xl overflow-hidden border border-white/15 bg-white/10">
+              <Image
+                src="/app_icon.png"
+                alt="Arivon App"
+                width={48}
+                height={48}
+                className="w-full h-full object-cover scale-110"
+              />
+            </div>
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold uppercase tracking-wider text-indigo-200">
+                <Smartphone className="h-3 w-3" />
+                Android App
+              </span>
+              <h3 className="text-sm font-extrabold leading-snug">
+                Instant Result Alerts
+              </h3>
+              <p className="text-[11px] text-slate-300 leading-relaxed">
+                Get Anna University circulars, results, notes &amp; QPs right on your phone.
+              </p>
+            </div>
+            <a
+              href={
+                process.env.NEXT_PUBLIC_PLAY_STORE_URL?.trim() ||
+                "/#mobile-app-section"
+              }
+              target={
+                process.env.NEXT_PUBLIC_PLAY_STORE_URL?.trim()
+                  ? "_blank"
+                  : undefined
+              }
+              rel={
+                process.env.NEXT_PUBLIC_PLAY_STORE_URL?.trim()
+                  ? "noopener noreferrer"
+                  : undefined
+              }
+              className="inline-flex justify-center transition-transform hover:-translate-y-0.5"
+            >
+              <Image
+                src="/App/GetItOnGooglePlay.svg"
+                alt="Get Arivon on Google Play"
+                width={154}
+                height={45}
+                className="h-10 w-auto"
+              />
+            </a>
+          </div>
+        </aside>
+
+        {/* CENTER MAIN COLUMN */}
+        <div className="min-w-0 max-w-4xl w-full mx-auto space-y-5">
         {/* SINGLE DYNAMIC FIRST LINE (from /api/updates type="results") */}
         <section
           aria-label="Latest result announcement"
@@ -494,6 +555,49 @@ export default async function ResultsPage() {
             Arivon links directly to official Anna University COE portals. Always verify final results with your college.
           </span>
         </p>
+        </div>
+
+        {/* RIGHT ASIDE — Desktop Only: Quick Study Hub Promotion */}
+        <aside
+          aria-label="Explore Arivon Resources"
+          className="hidden lg:block sticky top-24 space-y-4"
+        >
+          <div className="rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#141417] p-4 space-y-3 shadow-xs">
+            <div className="space-y-0.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Explore Arivon
+              </p>
+              <h3 className="text-sm font-bold text-gray-900 dark:text-white leading-snug">
+                Prepare for Your Next Semester
+              </h3>
+            </div>
+            <div className="space-y-2">
+              {[
+                { label: "Question Papers", href: "/question-papers", icon: FileText },
+                { label: "Important Qs", href: "/important-questions", icon: Sparkles },
+                { label: "Study Videos", href: "/videos", icon: Video },
+                { label: "GPA Calculator", href: "/tools/gpa-calculator", icon: Calculator },
+                { label: "CGPA Calculator", href: "/tools/cgpa-calculator", icon: Percent },
+                { label: "Live Exam News", href: "/updates", icon: Bell },
+              ].map((item) => {
+                const Icon = item.icon
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-gray-100 dark:border-zinc-800 bg-gray-50/70 dark:bg-zinc-900/60 hover:border-indigo-400 text-xs font-semibold text-gray-700 dark:text-gray-200 transition-colors"
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <Icon className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    <ArrowUpRight className="h-3 w-3 text-gray-400 shrink-0" />
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        </aside>
       </div>
 
       {/* BreadcrumbList + FAQPage JSON-LD */}
