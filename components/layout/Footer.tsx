@@ -59,6 +59,7 @@ function VisitorCounter() {
 
 const resourceLinks = [
   { id: "footer-link-updates", label: "Live Exam News", href: "/updates" },
+  { id: "footer-link-results", label: "Results (COE1)", href: "/results" },
   { id: "footer-link-notes-qp", label: "Question Papers", href: "/question-papers" },
   { id: "footer-link-important-q", label: "Important Questions", href: "/important-questions" },
   { id: "footer-link-dept", label: "Departments", href: "/department" },

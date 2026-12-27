@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: SITE_URL, lastModified: now, changeFrequency: "daily", priority: 1.0 },
     { url: `${SITE_URL}/question-papers`, lastModified: now, changeFrequency: "daily", priority: 0.95 },
     { url: `${SITE_URL}/updates`, lastModified: now, changeFrequency: "hourly", priority: 0.95 },
+    { url: `${SITE_URL}/results`, lastModified: now, changeFrequency: "daily", priority: 0.95 },
     { url: `${SITE_URL}/important-questions`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/department`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/syllabus/r2025`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
