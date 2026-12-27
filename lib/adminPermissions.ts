@@ -15,6 +15,11 @@ export const ADMIN_PERMISSION_LIST = [
     description: "Add, edit, or delete YouTube videos and playlists",
   },
   {
+    id: "important_questions",
+    label: "Important Qs",
+    description: "Add, edit, or delete Unit-wise Important Questions pages",
+  },
+  {
     id: "forum",
     label: "Forum",
     description: "Pin, lock, solve, or delete forum threads",

@@ -16,7 +16,7 @@ interface Comment {
 }
 
 interface CommentSectionProps {
-  pageType: "subject" | "department"
+  pageType: "subject" | "department" | "important_questions"
   pageId: string
 }
 

@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
 export interface IComment extends Document {
-  pageType: 'subject' | 'department';
+  pageType: 'subject' | 'department' | 'important_questions';
   pageId: string;
   userId?: mongoose.Schema.Types.ObjectId; // Optional link to a logged-in user
   name: string; // From user session or guest input
@@ -14,7 +14,7 @@ export interface IComment extends Document {
 const commentSchema: Schema = new Schema({
   pageType: {
     type: String,
-    enum: ['subject', 'department'],
+    enum: ['subject', 'department', 'important_questions'],
     required: true,
     index: true,
   },

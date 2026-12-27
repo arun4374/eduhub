@@ -38,7 +38,12 @@ import {
   ShieldCheck,
   ShieldOff,
   History,
+  Sparkles,
 } from "lucide-react"
+import {
+  AdminImportantQuestionsPanel,
+  type AdminImportantQuestionItem,
+} from "@/components/admin/AdminImportantQuestionsPanel"
 import {
   AdminSubjectsPanel,
   type AdminSubjectItem,
@@ -130,7 +135,7 @@ export interface AdminAuditLogItem {
   createdAt: string
 }
 
-type AdminTab = "overview" | "subjects" | "documents" | "videos" | "forum" | "contributions" | "reports" | "updates" | "users" | "audit"
+type AdminTab = "overview" | "subjects" | "documents" | "videos" | "important_questions" | "forum" | "contributions" | "reports" | "updates" | "users" | "audit"
 
 interface AdminDashboardProps {
   adminEmail: string
@@ -148,6 +153,7 @@ interface AdminDashboardProps {
   })[]
   initialForumPosts?: AdminForumItem[]
   initialVideos?: AdminVideoItem[]
+  initialImportantQuestions?: AdminImportantQuestionItem[]
   initialAuditLogs?: AdminAuditLogItem[]
 }
 
@@ -182,6 +188,10 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
   videos: {
     title: "Study Videos",
     subtitle: "Curate YouTube study videos with topics and creator attribution for /videos.",
+  },
+  important_questions: {
+    title: "Important Questions",
+    subtitle: "Create unit-wise Part A, Part B, Part C & High Priority pages for /important-questions.",
   },
   forum: {
     title: "Student Forum",
@@ -222,6 +232,7 @@ export function AdminDashboard({
   initialSubjects = [],
   initialForumPosts = [],
   initialVideos = [],
+  initialImportantQuestions = [],
   initialAuditLogs = [],
 }: AdminDashboardProps) {
   const { resolvedTheme, setTheme } = useTheme()
@@ -236,6 +247,9 @@ export function AdminDashboard({
   const [subjects, setSubjects] = useState<AdminSubjectItem[]>(initialSubjects)
   const [forumPosts, setForumPosts] = useState(initialForumPosts)
   const [videos, setVideos] = useState<AdminVideoItem[]>(initialVideos)
+  const [importantQuestions, setImportantQuestions] = useState<
+    AdminImportantQuestionItem[]
+  >(initialImportantQuestions)
   const [auditLogs] = useState<AdminAuditLogItem[]>(initialAuditLogs)
   const [statusFilter, setStatusFilter] = useState("all")
   const [query, setQuery] = useState("")
@@ -860,6 +874,14 @@ export function AdminDashboard({
         "bg-red-50 text-red-700 dark:bg-red-500/20 dark:text-red-300",
     },
     {
+      id: "important_questions",
+      label: "Important Qs",
+      icon: Sparkles,
+      badge: importantQuestions.length,
+      badgeTone:
+        "bg-amber-50 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
+    },
+    {
       id: "forum",
       label: "Forum",
       icon: MessageSquare,
@@ -1356,6 +1378,17 @@ export function AdminDashboard({
               videos={videos}
               query={query}
               onVideosChange={setVideos}
+              onFeedback={setFeedback}
+            />
+          )}
+
+          {/* IMPORTANT QUESTIONS */}
+          {tab === "important_questions" && (
+            <AdminImportantQuestionsPanel
+              items={importantQuestions}
+              subjects={subjects}
+              query={query}
+              onItemsChange={setImportantQuestions}
               onFeedback={setFeedback}
             />
           )}

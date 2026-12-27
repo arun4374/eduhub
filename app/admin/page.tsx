@@ -17,6 +17,7 @@ import DocumentModel from "@/models/document"
 import Subject from "@/models/subject"
 import ForumPost from "@/models/ForumPost"
 import Video from "@/models/Video"
+import ImportantQuestion from "@/models/ImportantQuestion"
 import AdminAuditLog from "@/models/AdminAuditLog"
 import { AdminDashboard } from "@/components/admin/AdminDashboard"
 
@@ -85,6 +86,7 @@ export default async function AdminPage() {
     subjectsRaw,
     forumRaw,
     videosRaw,
+    importantRaw,
     auditLogsRaw,
   ] = await Promise.all([
     can("contributions")
@@ -111,7 +113,7 @@ export default async function AdminPage() {
     can("documents")
       ? DocumentModel.find({}).sort({ createdAt: -1 }).lean()
       : Promise.resolve([]),
-    can("subjects") || can("documents")
+    can("subjects") || can("documents") || can("important_questions")
       ? Subject.find({})
           .select("code name department semester regulation slug description syllabus_markdown")
           .sort({ department: 1, semester: 1, code: 1 })
@@ -122,6 +124,9 @@ export default async function AdminPage() {
       : Promise.resolve([]),
     can("videos")
       ? Video.find({}).sort({ createdAt: -1 }).lean()
+      : Promise.resolve([]),
+    can("important_questions")
+      ? ImportantQuestion.find({}).sort({ updatedAt: -1 }).lean()
       : Promise.resolve([]),
     access.isSuperAdmin
       ? AdminAuditLog.find({}).sort({ createdAt: -1 }).limit(100).lean()
@@ -277,6 +282,27 @@ export default async function AdminPage() {
     createdAt: l.createdAt ? new Date(l.createdAt).toISOString() : "",
   }))
 
+  const initialImportantQuestions = (importantRaw as any[]).map((iq) => ({
+    _id: String(iq._id),
+    title: iq.title,
+    slug: iq.slug,
+    subjectCode: iq.subjectCode,
+    subjectName: iq.subjectName,
+    department: iq.department,
+    semester: iq.semester || "",
+    regulation: iq.regulation || "2021",
+    examSession: iq.examSession || "",
+    authorName: iq.authorName || "Arivon Team",
+    description: iq.description || "",
+    units: Array.isArray(iq.units) ? iq.units : [],
+    partC: Array.isArray(iq.partC) ? iq.partC : [],
+    syllabusMarkdown: iq.syllabusMarkdown || "",
+    tags: Array.isArray(iq.tags) ? iq.tags : [],
+    views: Number(iq.views || 0),
+    isPublished: iq.isPublished !== false,
+    updatedAt: iq.updatedAt ? new Date(iq.updatedAt).toISOString() : "",
+  }))
+
   return (
     <AdminDashboard
       adminEmail={session.email}
@@ -291,6 +317,7 @@ export default async function AdminPage() {
       initialSubjects={initialSubjects}
       initialForumPosts={initialForumPosts}
       initialVideos={initialVideos}
+      initialImportantQuestions={initialImportantQuestions}
       initialAuditLogs={initialAuditLogs}
     />
   )

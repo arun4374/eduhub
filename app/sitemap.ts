@@ -4,6 +4,8 @@ import { getQuestionPapers } from "@/lib/documents"
 import { getAllSubjects } from "@/lib/subjects"
 import { getArticles } from "@/lib/articles"
 import { DEPARTMENTS } from "@/config/departments"
+import dbConnect from "@/lib/dbConnect"
+import ImportantQuestion from "@/models/ImportantQuestion"
 
 // Canonical production host served directly by Vercel without redirect
 const SITE_URL = "https://www.myarivon.in"
@@ -94,11 +96,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("Sitemap: failed to fetch question papers:", err)
   }
 
+  // 6. Important Questions Pages
+  let importantQuestionPages: MetadataRoute.Sitemap = []
+  try {
+    await dbConnect()
+    const iqDocs = await ImportantQuestion.find({ isPublished: true })
+      .select("slug updatedAt")
+      .lean()
+    importantQuestionPages = (iqDocs as any[])
+      .filter((d) => d.slug)
+      .map((d) => ({
+        url: `${SITE_URL}/important-questions/${d.slug}`,
+        lastModified: d.updatedAt ? new Date(d.updatedAt) : now,
+        changeFrequency: "weekly",
+        priority: 0.85,
+      }))
+  } catch (err) {
+    console.error("Sitemap: failed to fetch important questions:", err)
+  }
+
   return [
     ...staticPages,
     ...departmentPages,
     ...articlePages,
     ...subjectPages,
     ...questionPaperPages,
+    ...importantQuestionPages,
   ]
 }
