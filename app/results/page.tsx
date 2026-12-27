@@ -15,6 +15,7 @@ import {
 import dbConnect from "@/lib/dbConnect"
 import Update from "@/models/updates"
 import { SITE_URL } from "@/config/site"
+import { AppPromoBanner } from "@/components/shared/AppPromoBanner"
 
 export const revalidate = 60
 
@@ -297,6 +298,9 @@ export default async function ResultsPage() {
             ))}
           </div>
         </section>
+
+        {/* Arivon Google Play App Promotion Banner */}
+        <AppPromoBanner />
 
         {/* How to Check (Ultra Simple) */}
         <section className="rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#141417] p-5 sm:p-6 space-y-4 shadow-xs">
