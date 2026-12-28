@@ -1,8 +1,8 @@
 'use client'
 
-import React, { useRef, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { ShieldAlert, ArrowLeft, Volume2, VolumeX } from "lucide-react"
+import { ShieldAlert, ArrowLeft, Volume2 } from "lucide-react"
 
 const DEFAULT_VIDEO_SRC =
   process.env.NEXT_PUBLIC_ADMIN_DENIED_VIDEO_URL?.trim() ||
@@ -10,20 +10,31 @@ const DEFAULT_VIDEO_SRC =
 
 export function AdminDeniedView({ email }: { email: string }) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
-  const [muted, setMuted] = useState(true)
+  const [needsTap, setNeedsTap] = useState(false)
   const [videoFailed, setVideoFailed] = useState(false)
 
-  const toggleSound = () => {
+  useEffect(() => {
     const el = videoRef.current
     if (!el) return
-    const nextMuted = !muted
-    el.muted = nextMuted
-    setMuted(nextMuted)
-    if (!nextMuted) {
-      el.play().catch(() => {
-        // ignore playback errors
+    el.muted = false
+    el.volume = 1
+    el.play()
+      .then(() => setNeedsTap(false))
+      .catch(() => {
+        el.muted = true
+        setNeedsTap(true)
+        el.play().catch(() => {})
       })
-    }
+  }, [])
+
+  const playFullVolume = () => {
+    const el = videoRef.current
+    if (!el) return
+    el.muted = false
+    el.volume = 1
+    el.play()
+      .then(() => setNeedsTap(false))
+      .catch(() => {})
   }
 
   return (
@@ -42,37 +53,40 @@ export function AdminDeniedView({ email }: { email: string }) {
           </p>
         </div>
 
-        {/* Meme Video */}
+        {/* Meme Video (no controls, locked full volume) */}
         {!videoFailed && (
-          <div className="relative overflow-hidden rounded-2xl border border-gray-200 dark:border-zinc-800 bg-black aspect-video">
+          <div className="relative overflow-hidden rounded-2xl border border-gray-200 dark:border-zinc-800 bg-black aspect-video select-none">
             <video
               ref={videoRef}
               src={DEFAULT_VIDEO_SRC}
               autoPlay
               loop
-              muted={muted}
               playsInline
-              controls
+              disablePictureInPicture
               onError={() => setVideoFailed(true)}
-              className="w-full h-full object-contain"
+              onContextMenu={(e) => e.preventDefault()}
+              onVolumeChange={(e) => {
+                const v = e.currentTarget
+                if (!needsTap && (v.muted || v.volume < 1)) {
+                  v.muted = false
+                  v.volume = 1
+                }
+              }}
+              className="w-full h-full object-contain pointer-events-none"
             />
-            <button
-              type="button"
-              onClick={toggleSound}
-              className="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 hover:bg-black/90 text-white text-[11px] font-semibold backdrop-blur-sm cursor-pointer transition-colors"
-            >
-              {muted ? (
-                <>
-                  <VolumeX className="h-3.5 w-3.5" />
-                  <span>Tap for Sound</span>
-                </>
-              ) : (
-                <>
-                  <Volume2 className="h-3.5 w-3.5" />
-                  <span>Sound On</span>
-                </>
-              )}
-            </button>
+
+            {needsTap && (
+              <button
+                type="button"
+                onClick={playFullVolume}
+                className="absolute inset-0 bg-black/45 flex items-center justify-center cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-lg">
+                  <Volume2 className="h-4 w-4" />
+                  Tap for Full Sound
+                </span>
+              </button>
+            )}
           </div>
         )}
 

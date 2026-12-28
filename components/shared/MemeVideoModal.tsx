@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from "react"
-import { Volume2, VolumeX, X } from "lucide-react"
+import { Volume2, X } from "lucide-react"
 
 const DEFAULT_VIDEO_SRC =
   process.env.NEXT_PUBLIC_ADMIN_DENIED_VIDEO_URL?.trim() ||
@@ -17,7 +17,7 @@ export function MemeVideoModal({
   title?: string
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
-  const [muted, setMuted] = useState(true)
+  const [needsTap, setNeedsTap] = useState(false)
 
   useEffect(() => {
     if (!open) return
@@ -28,17 +28,31 @@ export function MemeVideoModal({
     return () => window.removeEventListener("keydown", onKey)
   }, [open, onClose])
 
-  if (!open) return null
-
-  const toggleSound = () => {
+  useEffect(() => {
+    if (!open) return
     const el = videoRef.current
     if (!el) return
-    const nextMuted = !muted
-    el.muted = nextMuted
-    setMuted(nextMuted)
-    if (!nextMuted) {
-      el.play().catch(() => {})
-    }
+    el.muted = false
+    el.volume = 1
+    el.play()
+      .then(() => setNeedsTap(false))
+      .catch(() => {
+        el.muted = true
+        setNeedsTap(true)
+        el.play().catch(() => {})
+      })
+  }, [open])
+
+  if (!open) return null
+
+  const playFullVolume = () => {
+    const el = videoRef.current
+    if (!el) return
+    el.muted = false
+    el.volume = 1
+    el.play()
+      .then(() => setNeedsTap(false))
+      .catch(() => {})
   }
 
   return (
@@ -47,7 +61,7 @@ export function MemeVideoModal({
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
-      className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -65,34 +79,37 @@ export function MemeVideoModal({
           </button>
         </div>
 
-        <div className="relative bg-black aspect-video">
+        <div className="relative bg-black aspect-video select-none">
           <video
             ref={videoRef}
             src={DEFAULT_VIDEO_SRC}
             autoPlay
             loop
-            muted={muted}
             playsInline
-            controls
-            className="w-full h-full object-contain"
+            disablePictureInPicture
+            onContextMenu={(e) => e.preventDefault()}
+            onVolumeChange={(e) => {
+              const v = e.currentTarget
+              if (!needsTap && (v.muted || v.volume < 1)) {
+                v.muted = false
+                v.volume = 1
+              }
+            }}
+            className="w-full h-full object-contain pointer-events-none"
           />
-          <button
-            type="button"
-            onClick={toggleSound}
-            className="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 hover:bg-black/90 text-white text-[11px] font-semibold backdrop-blur-sm cursor-pointer"
-          >
-            {muted ? (
-              <>
-                <VolumeX className="h-3.5 w-3.5" />
-                <span>Tap for Sound</span>
-              </>
-            ) : (
-              <>
-                <Volume2 className="h-3.5 w-3.5" />
-                <span>Sound On</span>
-              </>
-            )}
-          </button>
+
+          {needsTap && (
+            <button
+              type="button"
+              onClick={playFullVolume}
+              className="absolute inset-0 bg-black/45 flex items-center justify-center cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-lg">
+                <Volume2 className="h-4 w-4" />
+                Tap for Full Sound
+              </span>
+            </button>
+          )}
         </div>
       </div>
     </div>
