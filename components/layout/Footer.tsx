@@ -137,9 +137,9 @@ export function Footer() {
           <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
             {/* Resources */}
             <div>
-              <h4 className="text-xs font-semibold tracking-wider uppercase text-gray-900 dark:text-gray-100">
+              <h3 className="text-xs font-semibold tracking-wider uppercase text-gray-900 dark:text-gray-100">
                 Resources
-              </h4>
+              </h3>
               <ul className="mt-4 space-y-3">
                 {resourceLinks.map((link) => (
                   <li key={link.id}>
@@ -157,9 +157,9 @@ export function Footer() {
 
             {/* Tools */}
             <div>
-              <h4 className="text-xs font-semibold tracking-wider uppercase text-gray-900 dark:text-gray-100">
+              <h3 className="text-xs font-semibold tracking-wider uppercase text-gray-900 dark:text-gray-100">
                 Tools
-              </h4>
+              </h3>
               <ul className="mt-4 space-y-3">
                 {toolLinks.map((link) => (
                   <li key={link.id}>
@@ -177,9 +177,9 @@ export function Footer() {
 
             {/* Support */}
             <div className="col-span-2 sm:col-span-1">
-              <h4 className="text-xs font-semibold tracking-wider uppercase text-gray-900 dark:text-gray-100">
+              <h3 className="text-xs font-semibold tracking-wider uppercase text-gray-900 dark:text-gray-100">
                 Support
-              </h4>
+              </h3>
               <ul className="mt-4 space-y-3">
                 <li>
                   <Link
