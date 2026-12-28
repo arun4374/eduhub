@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { redirect } from "next/navigation"
-import { ShieldAlert, ArrowLeft } from "lucide-react"
 import { getSessionUser, getAdminAccess, isAdminEmail } from "@/lib/auth"
+import { AdminDeniedView } from "@/components/admin/AdminDeniedView"
 import {
   ALL_ADMIN_PERMISSIONS,
   sanitizeAdminPermissions,
@@ -37,38 +36,7 @@ export default async function AdminPage() {
 
   const access = await getAdminAccess(session.email)
   if (!access.isAdmin) {
-    return (
-      <main className="min-h-screen bg-slate-50 dark:bg-[#0B0B0D] px-4 sm:px-6 flex items-center justify-center">
-        <div className="max-w-md w-full p-8 rounded-3xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-[#141417] text-center space-y-5 shadow-xl shadow-gray-900/5 dark:shadow-black/40">
-          <div className="mx-auto h-12 w-12 rounded-2xl bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400 flex items-center justify-center">
-            <ShieldAlert className="h-6 w-6" />
-          </div>
-          <div className="space-y-1.5">
-            <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50">
-              Admin Access Required
-            </h1>
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-              Your signed-in account (<span className="font-mono">{session.email}</span>) does not have admin permissions.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <a
-              href="https://www.myarivon.in"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Open Main Site
-            </a>
-            <Link
-              href="/login?next=/admin"
-              className="inline-flex items-center px-4 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-indigo-400 transition-colors"
-            >
-              Switch Account
-            </Link>
-          </div>
-        </div>
-      </main>
-    )
+    return <AdminDeniedView email={session.email} />
   }
 
   const can = (perm: (typeof ALL_ADMIN_PERMISSIONS)[number]) =>

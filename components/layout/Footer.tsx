@@ -1,10 +1,16 @@
 "use client"
 
-import React, { Suspense, useState, useEffect } from "react"
+import React, { Suspense, useRef, useState, useEffect } from "react"
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname, useSearchParams } from "next/navigation"
 import { Users } from "lucide-react"
+
+const MemeVideoModal = dynamic(
+  () => import("@/components/shared/MemeVideoModal").then((m) => m.MemeVideoModal),
+  { ssr: false }
+)
 
 function ReportIssueLink() {
   const pathname = usePathname()
@@ -78,6 +84,23 @@ const toolLinks = [
 ]
 
 export function Footer() {
+  const [eggOpen, setEggOpen] = useState(false)
+  const tapCountRef = useRef(0)
+  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const handleSecretTap = () => {
+    tapCountRef.current += 1
+    if (tapTimerRef.current) clearTimeout(tapTimerRef.current)
+    if (tapCountRef.current >= 5) {
+      tapCountRef.current = 0
+      setEggOpen(true)
+      return
+    }
+    tapTimerRef.current = setTimeout(() => {
+      tapCountRef.current = 0
+    }, 1500)
+  }
+
   return (
     <footer
       id="main-footer"
@@ -248,7 +271,12 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="mt-12 pt-6 border-t border-gray-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3 text-xs text-gray-500 dark:text-gray-400">
-            <p>© {new Date().getFullYear()} Arivon. All rights reserved.</p>
+            <p
+              onClick={handleSecretTap}
+              className="select-none"
+            >
+              © {new Date().getFullYear()} Arivon. All rights reserved.
+            </p>
             <span className="hidden sm:inline text-gray-300 dark:text-zinc-700">•</span>
             <p>Made for Anna University Students</p>
           </div>
@@ -267,6 +295,13 @@ export function Footer() {
           </div>
         </div>
       </div>
+      {eggOpen && (
+        <MemeVideoModal
+          open={eggOpen}
+          onClose={() => setEggOpen(false)}
+          title="You found the secret!"
+        />
+      )}
     </footer>
   )
 }
