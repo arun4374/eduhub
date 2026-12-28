@@ -138,15 +138,27 @@ export function attachSessionCookie(
 }
 
 export function clearSessionCookie(res: NextResponse) {
-  const domain = getCookieDomain()
-  res.cookies.set(SESSION_COOKIE_NAME, "", {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 0,
-    ...(domain ? { domain } : {}),
-  })
+  const isProd = process.env.NODE_ENV === "production"
+  const secureFlag = isProd ? "; Secure" : ""
+  const base = `${SESSION_COOKIE_NAME}=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax${secureFlag}`
+
+  // Clear host-only cookie (e.g., www.myarivon.in or admin.myarivon.in)
+  res.headers.append("Set-Cookie", base)
+
+  // Clear configured COOKIE_DOMAIN and common root domain variants so no stale cookie survives
+  const domains = new Set<string>()
+  const configured = getCookieDomain()
+  if (configured) {
+    domains.add(configured)
+    domains.add(configured.startsWith(".") ? configured.slice(1) : `.${configured}`)
+  }
+  if (isProd) {
+    domains.add(".myarivon.in")
+    domains.add("myarivon.in")
+  }
+  for (const d of domains) {
+    res.headers.append("Set-Cookie", `${base}; Domain=${d}`)
+  }
 }
 
 export function getAdminEmails(): string[] {

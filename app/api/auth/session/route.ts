@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { getSessionUser, isAdminEmail } from "@/lib/auth"
+import { getSessionUser, isUserAdmin } from "@/lib/auth"
 import dbConnect from "@/lib/dbConnect"
 import User from "@/models/user"
 import Profile from "@/models/profile"
@@ -43,7 +43,7 @@ export async function GET() {
           department: (profile as any)?.department || "",
           semester: (profile as any)?.semester || "",
           institute: (profile as any)?.institute || "",
-          isAdmin: isAdminEmail(email),
+          isAdmin: await isUserAdmin(email),
         },
       },
       { headers: { "Cache-Control": "no-store" } }
