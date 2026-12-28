@@ -202,7 +202,6 @@ export function MobileAppSection() {
                       alt="Get it on Google Play"
                       width={186}
                       height={54}
-                      priority
                     />
                   </button>
                 ) : (

@@ -1,12 +1,29 @@
 'use client'
 
 import React, { useEffect, useState } from "react"
+import dynamic from "next/dynamic"
 import { usePathname } from "next/navigation"
 import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
-import { BackToTopButton } from "@/components/shared/BackToTopButton"
-import { LiveUpdatesFloatingButton } from "@/components/shared/LiveUpdatesFloatingButton"
-import { LiveUpdateToast } from "@/components/shared/LiveUpdateToast"
+
+// Defer non-critical floating widgets so they don't bloat the initial JS bundle
+const BackToTopButton = dynamic(
+  () =>
+    import("@/components/shared/BackToTopButton").then((m) => m.BackToTopButton),
+  { ssr: false }
+)
+const LiveUpdatesFloatingButton = dynamic(
+  () =>
+    import("@/components/shared/LiveUpdatesFloatingButton").then(
+      (m) => m.LiveUpdatesFloatingButton
+    ),
+  { ssr: false }
+)
+const LiveUpdateToast = dynamic(
+  () =>
+    import("@/components/shared/LiveUpdateToast").then((m) => m.LiveUpdateToast),
+  { ssr: false }
+)
 
 export function SiteShell({
   children,

@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
   },
 
   images: {
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       {
         protocol: 'https',
@@ -32,6 +33,24 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/assets/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/App/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/:file(app_icon\\.png|favicon\\.ico|favicon-.*\\.png|icon-.*\\.png|apple-touch-icon\\.png)',
         headers: [
           {
             key: 'Cache-Control',
